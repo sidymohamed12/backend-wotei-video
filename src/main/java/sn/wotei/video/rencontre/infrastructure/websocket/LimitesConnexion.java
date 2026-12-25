@@ -21,7 +21,7 @@ public class LimitesConnexion {
     public boolean accepte(String type) {
         return switch (type) {
             case "chat.message" -> chat.tryConsume(1);
-            case "file.rejoindre" -> entrees.tryConsume(1);
+            case "file.rejoindre", "session.reprendre" -> entrees.tryConsume(1);
             case "rtc.serveurs-ice" -> relais.tryConsume(1);
             default -> true;
         };

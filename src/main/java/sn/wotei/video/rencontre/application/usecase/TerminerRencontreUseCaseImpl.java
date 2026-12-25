@@ -12,6 +12,7 @@ import sn.wotei.video.rencontre.domain.port.in.TerminerRencontreUseCase;
 import sn.wotei.video.rencontre.domain.port.out.FileAttentePort;
 import sn.wotei.video.rencontre.domain.port.out.NotificationRencontrePort;
 import sn.wotei.video.rencontre.domain.port.out.RencontreRepository;
+import sn.wotei.video.rencontre.domain.port.out.ReprisesPort;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +21,7 @@ public class TerminerRencontreUseCaseImpl implements TerminerRencontreUseCase, Q
     private final FileAttentePort file;
     private final RencontreRepository rencontres;
     private final NotificationRencontrePort notifications;
+    private final ReprisesPort reprises;
     private final Clock clock;
 
     /** Rejouable. Un appel en retard sur une ancienne rencontre ne touche jamais la nouvelle. */
@@ -46,6 +48,8 @@ public class TerminerRencontreUseCaseImpl implements TerminerRencontreUseCase, Q
     private void cloturer(Participation participation, RaisonFin raison) {
         boolean premierAppel = rencontres.terminer(participation.rencontreId(), raison, clock.instant());
         file.liberer(participation, raison.eviteDeSeRetrouver());
+        reprises.fermer(participation.visiteurId(), participation.rencontreId());
+        reprises.fermer(participation.pairId(), participation.rencontreId());
         if (premierAppel) {
             notifications.rencontreTerminee(
                     participation.pairId(), participation.rencontreId(), raison.pourLePair());

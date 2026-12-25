@@ -48,6 +48,10 @@ class RencontreWebSocketTest {
     private static final String REJOINDRE = "{\"v\":1,\"type\":\"file.rejoindre\",\"data\":{\"pays\":\"SN\"}}";
     private static final String TROUVE = "appariement.trouve";
     private static final String TERMINEE = "session.terminee";
+    private static final String REPRENDRE = "session.reprendre";
+    private static final String REPRISE_OK = "session.reprise-ok";
+    private static final String INSTABLE = "session.pair-instable";
+    private static final String REVENU = "session.pair-revenu";
     private static final String RAISON = "raison";
     private static final String CHAT = "chat.message";
     private static final String ERREUR = "erreur";
@@ -129,6 +133,74 @@ class RencontreWebSocketTest {
         awa.fermer();
 
         assertThat(moussa.attendre(TERMINEE).path("data").path(RAISON).asString()).isEqualTo("PAIR_DECONNECTE");
+    }
+
+    @Test
+    void should_resume_encounter_after_short_loss() throws Exception {
+        String cookie = cookiePour(REGLES);
+        UUID rencontre = mettreEnRelation(cookie);
+
+        awa.couper();
+        assertThat(moussa.attendre(INSTABLE).path("data").path("delaiMax").asInt()).isEqualTo(2);
+        awa.ouvrir(FRONT, cookie);
+        awa.envoyer(REPRENDRE, rencontre, "{}");
+
+        assertThat(awa.attendre(REPRISE_OK).path("rencontreId").asString()).isEqualTo(rencontre.toString());
+        moussa.attendre(REVENU);
+        moussa.envoyer(CHAT, rencontre, "{\"texte\":\"re\"}");
+        assertThat(awa.attendre(CHAT)).isNotNull();
+        assertThat(moussa.recoitAvant(TERMINEE, 3)).as("le délai est bien annulé").isFalse();
+    }
+
+    @Test
+    void should_resume_when_server_has_not_noticed_the_loss() throws Exception {
+        String cookie = cookiePour(REGLES);
+        UUID rencontre = mettreEnRelation(cookie);
+
+        intrus.ouvrir(FRONT, cookie);
+        intrus.envoyer(REPRENDRE, rencontre, "{}");
+
+        intrus.attendre(REPRISE_OK);
+        moussa.attendre(REVENU);
+        assertThat(moussa.recoitAvant(TERMINEE, 3)).isFalse();
+    }
+
+    @Test
+    void should_end_encounter_when_visitor_does_not_come_back() throws Exception {
+        String cookie = cookiePour(REGLES);
+        UUID rencontre = mettreEnRelation(cookie);
+
+        awa.couper();
+
+        moussa.attendre(INSTABLE);
+        assertThat(moussa.attendre(TERMINEE).path("data").path(RAISON).asString()).isEqualTo("PAIR_DECONNECTE");
+        awa.ouvrir(FRONT, cookie);
+        awa.envoyer(REPRENDRE, rencontre, "{}");
+        assertThat(awa.attendre(TERMINEE).path("rencontreId").asString()).isEqualTo(rencontre.toString());
+    }
+
+    @Test
+    void should_end_suspended_encounter_when_visitor_looks_for_someone_else() throws Exception {
+        String cookie = cookiePour(REGLES);
+        mettreEnRelation(cookie);
+
+        awa.couper();
+        awa.ouvrir(FRONT, cookie);
+        awa.envoyer(REJOINDRE);
+
+        assertThat(moussa.attendre(TERMINEE).path("data").path(RAISON).asString()).isEqualTo("PAIR_DECONNECTE");
+        assertThat(awa.attendre("file.en-attente")).isNotNull();
+    }
+
+    @Test
+    void should_not_let_a_stranger_resume_an_encounter() throws Exception {
+        UUID rencontre = mettreEnRelation();
+        intrus.ouvrir(FRONT);
+
+        intrus.envoyer(REPRENDRE, rencontre, "{}");
+
+        intrus.attendre(TERMINEE);
+        assertThat(moussa.recoitAvant(TERMINEE, 1)).isFalse();
     }
 
     @Test
@@ -231,7 +303,11 @@ class RencontreWebSocketTest {
     }
 
     private UUID mettreEnRelation() throws Exception {
-        awa.ouvrir(FRONT);
+        return mettreEnRelation(cookiePour(REGLES));
+    }
+
+    private UUID mettreEnRelation(String cookieAwa) throws Exception {
+        awa.ouvrir(FRONT, cookieAwa);
         moussa.ouvrir(FRONT);
         awa.envoyer(REJOINDRE);
         assertThat(awa.attendre("file.en-attente").path("data").path("enLigneApprox").asInt()).isZero();
@@ -296,6 +372,24 @@ class RencontreWebSocketTest {
                     return message;
                 }
             }
+        }
+
+        boolean recoitAvant(String type, int secondes) throws Exception {
+            long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(secondes);
+            while (true) {
+                String recu = recus.poll(limite - System.nanoTime(), TimeUnit.NANOSECONDS);
+                if (recu == null) {
+                    return false;
+                }
+                if (type.equals(mapper.readTree(recu).path("type").asString())) {
+                    return true;
+                }
+            }
+        }
+
+        /** Comme un navigateur qui abandonne une connexion muette. */
+        void couper() throws Exception {
+            session.close(RencontreWebSocketHandler.CONNEXION_PERDUE);
         }
 
         void fermer() throws Exception {
