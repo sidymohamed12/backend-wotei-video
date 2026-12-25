@@ -1,0 +1,102 @@
+# Socle commun à tous les profils. Aucun secret ici.
+app:
+  timezone: ${APP_TIMEZONE:UTC}
+  security:
+    bloquer-navigation-directe: ${BLOQUER_NAVIGATION_DIRECTE:true}
+  cors:
+    allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+    allowed-headers: Authorization,Content-Type,X-XSRF-TOKEN,X-Request-Id,Idempotency-Key
+    exposed-headers: Location,X-Request-Id,Retry-After
+    allow-credentials: true
+    max-age-seconds: 3600
+  # Seuils larges : derrière le NAT des opérateurs, beaucoup d'abonnés partagent une même IP.
+  rate-limit:
+    defaut-par-minute: ${RATE_LIMIT_DEFAUT_PAR_MINUTE:600}
+    sensible-par-minute: ${RATE_LIMIT_SENSIBLE_PAR_MINUTE:60}
+    chemins-sensibles: /api/v1/auth/,/api/v1/acces/
+    delai-redis: 500ms
+  cache:
+    ttl-defaut: ${CACHE_TTL_DEFAUT:10m}
+
+spring:
+  application:
+    name: wotei-video-backend
+  profiles:
+    default: dev
+  autoconfigure:
+    # Aucun compte en mémoire : évite l'utilisateur et le mot de passe générés au démarrage.
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  datasource:
+    hikari:
+      pool-name: wotei-hikari
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+      connection-timeout: ${DB_POOL_CONNECTION_TIMEOUT_MS:10000}
+      idle-timeout: ${DB_POOL_IDLE_TIMEOUT_MS:600000}
+      max-lifetime: ${DB_POOL_MAX_LIFETIME_MS:1800000}
+      keepalive-time: ${DB_POOL_KEEPALIVE_MS:300000}
+      validation-timeout: 5000
+      leak-detection-threshold: ${DB_POOL_LEAK_DETECTION_MS:0}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_batch_fetch_size: 20
+        jdbc:
+          time_zone: ${app.timezone}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+    validate-migration-naming: true
+    clean-disabled: true
+    lock-retry-count: 50
+    baseline-on-migrate: false
+    out-of-order: false
+    postgresql:
+      transactional-lock: false
+    placeholders:
+      app_role: ${spring.datasource.username:wotei}
+  data:
+    redis:
+      connect-timeout: 2s
+      timeout: 2s
+      repositories:
+        enabled: false
+  cache:
+    type: redis
+  jackson:
+    time-zone: ${app.timezone}
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 2MB
+
+server:
+  shutdown: graceful
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      show-components: never
+      validate-group-membership: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,db,redis,diskSpace
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
