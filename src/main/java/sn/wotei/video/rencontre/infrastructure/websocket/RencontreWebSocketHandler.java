@@ -18,6 +18,7 @@ import org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorato
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 import sn.wotei.video.rencontre.infrastructure.config.RencontreProperties;
 import sn.wotei.video.shared.domain.exception.DomainException;
+import sn.wotei.video.shared.domain.port.out.SuspensionPort;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -49,6 +50,7 @@ public class RencontreWebSocketHandler extends TextWebSocketHandler {
 
     private final RouteurMessages routeur;
     private final ConnexionsVisiteurs connexions;
+    private final SuspensionPort suspensions;
     private final RencontreProperties properties;
     private final JsonMapper jsonMapper;
     private volatile boolean serveurEnArret;
@@ -70,6 +72,8 @@ public class RencontreWebSocketHandler extends TextWebSocketHandler {
         if (ancienne.isPresent()) {
             ancienne.get().close(OUVERT_AILLEURS);
         }
+        // Vérifié une fois la connexion connue : une sanction prononcée au même instant la trouve et la ferme.
+        suspensions.suspenduJusqua(visiteurId).ifPresent(fin -> connexions.suspendre(visiteurId, fin));
     }
 
     @Override

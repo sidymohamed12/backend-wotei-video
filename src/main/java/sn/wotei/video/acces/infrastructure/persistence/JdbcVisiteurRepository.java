@@ -1,5 +1,6 @@
 package sn.wotei.video.acces.infrastructure.persistence;
 
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
@@ -9,10 +10,11 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import sn.wotei.video.acces.domain.model.Visiteur;
 import sn.wotei.video.acces.domain.port.out.VisiteurRepository;
+import sn.wotei.video.shared.domain.port.out.PremiereVisitePort;
 
 @Repository
 @RequiredArgsConstructor
-public class JdbcVisiteurRepository implements VisiteurRepository {
+public class JdbcVisiteurRepository implements VisiteurRepository, PremiereVisitePort {
 
     private final JdbcClient jdbc;
 
@@ -26,6 +28,15 @@ public class JdbcVisiteurRepository implements VisiteurRepository {
                         ligne.getString("regles_version"),
                         ligne.getObject("regles_acceptees_le", OffsetDateTime.class).toInstant()))
                 .optional();
+    }
+
+    @Override
+    public Optional<Instant> premiereVisite(UUID visiteurId) {
+        return jdbc.sql("SELECT cree_le FROM visiteur WHERE id = ?")
+                .param(visiteurId)
+                .query(OffsetDateTime.class)
+                .optional()
+                .map(OffsetDateTime::toInstant);
     }
 
     @Override

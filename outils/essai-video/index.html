@@ -11,6 +11,7 @@
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
   button, input { font: inherit; padding: 8px 14px; }
   #chat { height: 160px; overflow: auto; border: 1px solid #ccc; padding: 8px; border-radius: 8px; }
+  [hidden] { display: none !important; }
   form { display: flex; gap: 8px; margin-top: 8px; }
   form input { flex: 1; }
 </style>
@@ -23,6 +24,10 @@
   <input id="code" placeholder="Code d'invitation" aria-label="Code d'invitation" hidden>
   <button>Entrer</button>
 </form>
+<form id="contestation" hidden>
+  <input id="explication" maxlength="1000" placeholder="Pourquoi cette suspension est une erreur" aria-label="Explication" required>
+  <button>Contester</button>
+</form>
 <div class="videos">
   <video id="pair" autoplay playsinline aria-label="Vidéo de l'autre personne"></video>
   <video id="moi" autoplay playsinline muted aria-label="Ma vidéo"></video>
@@ -31,6 +36,12 @@
   <button id="demarrer" disabled>Démarrer</button>
   <button id="suivant" disabled>Suivant</button>
   <button id="arreter" disabled>Arrêter</button>
+  <select id="motif" aria-label="Raison du signalement">
+    <option value="NUDITE">Nudité</option><option value="MINEUR">Semble mineur</option>
+    <option value="HARCELEMENT">Harcèlement</option><option value="HAINE">Haine</option>
+    <option value="CHANTAGE">Chantage</option><option value="SPAM">Publicité</option><option value="AUTRE">Autre</option>
+  </select>
+  <button id="signaler" disabled>Signaler</button>
   <label><input type="checkbox" id="factice"> Image de test au lieu de la caméra</label>
 </div>
 <div id="chat" aria-live="polite"></div>
@@ -41,7 +52,7 @@ const API = new URLSearchParams(location.search).get('api') || `http://${locatio
 const SERVEUR = `${API.replace('http', 'ws')}/ws/v1`;
 const $ = id => document.getElementById(id);
 let socket, pc, flux, rencontreId, role, actif = false, candidats = [], minuterie, battement, suite = Promise.resolve();
-let dernierRecu = 0, coupeDepuis = 0;
+let dernierRecu = 0, coupeDepuis = 0, derniereRencontre, sanctionId;
 
 const envoyer = (type, data = {}, rencontre = rencontreId) =>
   socket?.readyState === WebSocket.OPEN &&
@@ -124,7 +135,7 @@ async function recevoir(m) {
   switch (m.type) {
     case 'appariement.trouve':
       fermerAppel(); offreEnAttente = null;
-      rencontreId = m.rencontreId; role = m.data.role;
+      derniereRencontre = rencontreId = m.rencontreId; role = m.data.role; $('signaler').disabled = false;
       $('chat').replaceChildren(); $('suivant').disabled = false; etat('Trouvé, connexion…');
       limiterAttente();
       envoyer('rtc.serveurs-ice'); break;
@@ -148,6 +159,33 @@ async function recevoir(m) {
   }
 }
 
+const poster = (chemin, corps) => fetch(`${API}/api/v1${chemin}`, {
+  method: 'POST', credentials: 'include',
+  headers: { 'Content-Type': 'application/json',
+    'X-XSRF-TOKEN': document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '' },
+  body: JSON.stringify(corps),
+});
+
+// Après un signalement, on garde la rencontre sous la main : on peut signaler juste après « Suivant ».
+$('signaler').onclick = async () => {
+  $('signaler').disabled = true;
+  const reponse = await poster('/signalements', { rencontreId: derniereRencontre, motif: $('motif').value });
+  ecrire('Serveur', reponse.ok ? 'Merci, vous ne reverrez plus cette personne.' : (await reponse.json()).detail);
+};
+
+async function montrerSuspension() {
+  const [suspension] = await (await fetch(`${API}/api/v1/sanctions/moi`, { credentials: 'include' })).json();
+  if (!suspension) return;
+  sanctionId = suspension.id; $('contestation').hidden = !suspension.contestable;
+  etat(`Vous êtes suspendu jusqu'au ${new Date(suspension.fin).toLocaleString('fr')}.`);
+}
+$('contestation').onsubmit = async e => {
+  e.preventDefault();
+  const reponse = await poster(`/sanctions/${sanctionId}/contestations`, { texte: $('explication').value });
+  $('contestation').hidden = true;
+  ecrire('Serveur', reponse.ok ? 'Contestation envoyée.' : (await reponse.json()).detail);
+};
+
 let reglesVersion;
 async function consulterAcces() {
   const reponse = await fetch(`${API}/api/v1/acces`, { credentials: 'include' });
@@ -158,13 +196,8 @@ async function consulterAcces() {
 }
 $('entree').onsubmit = async e => {
   e.preventDefault();
-  const csrf = document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '';
-  const reponse = await fetch(`${API}/api/v1/acces/visiteurs`, {
-    method: 'POST', credentials: 'include',
-    headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': csrf },
-    body: JSON.stringify({ reglesVersion, majeurDeclare: $('majeur').checked, pays: 'SN',
-      codeInvitation: $('code').value || null }),
-  });
+  const reponse = await poster('/acces/visiteurs', { reglesVersion, majeurDeclare: $('majeur').checked,
+    pays: 'SN', codeInvitation: $('code').value || null });
   if (reponse.ok) await consulterAcces(); else etat((await reponse.json()).detail);
 };
 consulterAcces().catch(() => etat('Serveur injoignable.'));
@@ -206,7 +239,7 @@ addEventListener('online', verifierSocket);
 function reconnecter(code) {
   clearInterval(battement);
   coupeDepuis ||= Date.now();
-  const definitif = [4409, 4429].includes(code) || Date.now() - coupeDepuis > 30000;
+  const definitif = [4403, 4409, 4429].includes(code) || Date.now() - coupeDepuis > 30000;
   if (actif && !definitif) {
     etat('Connexion perdue, reprise…');
     setTimeout(connecter, 500 + Math.random() * 500);
@@ -214,6 +247,7 @@ function reconnecter(code) {
   }
   fermerAppel(); actif = false;
   $('demarrer').disabled = false; $('arreter').disabled = true;
+  if (code === 4403) { montrerSuspension(); return; }
   etat(code === 4409 ? 'Ouvert dans un autre onglet.' : 'Déconnecté.');
 }
 $('suivant').onclick = () => { $('suivant').disabled = true; envoyer('session.suivant'); };

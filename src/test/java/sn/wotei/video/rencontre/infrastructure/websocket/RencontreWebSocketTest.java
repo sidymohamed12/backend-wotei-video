@@ -23,6 +23,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -33,7 +34,11 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 import sn.wotei.video.acces.domain.model.Visiteur;
 import sn.wotei.video.acces.domain.port.out.VisiteurRepository;
 import sn.wotei.video.acces.infrastructure.security.CookieVisiteur;
+import sn.wotei.video.moderation.domain.command.SignalerCommand;
+import sn.wotei.video.moderation.domain.model.Motif;
+import sn.wotei.video.moderation.domain.port.in.SignalerUseCase;
 import sn.wotei.video.support.TestContainers;
+import sn.wotei.video.support.Visiteurs;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -52,6 +57,7 @@ class RencontreWebSocketTest {
     private static final String REPRISE_OK = "session.reprise-ok";
     private static final String INSTABLE = "session.pair-instable";
     private static final String REVENU = "session.pair-revenu";
+    private static final String SUSPENDU = "moderation.suspendu";
     private static final String RAISON = "raison";
     private static final String CHAT = "chat.message";
     private static final String ERREUR = "erreur";
@@ -66,6 +72,12 @@ class RencontreWebSocketTest {
 
     @Autowired
     private CookieVisiteur cookies;
+
+    @Autowired
+    private SignalerUseCase signaler;
+
+    @Autowired
+    private JdbcClient jdbc;
 
     @LocalServerPort
     private int port;
@@ -204,6 +216,49 @@ class RencontreWebSocketTest {
     }
 
     @Test
+    void should_end_encounter_and_keep_chat_when_reported() throws Exception {
+        UUID visiteurAwa = UUID.randomUUID();
+        UUID rencontre = mettreEnRelation(cookiePour(visiteurAwa, REGLES));
+        moussa.envoyer(CHAT, rencontre, "{\"texte\":\"menace\"}");
+        awa.attendre(CHAT);
+
+        UUID signalement = signaler.signaler(new SignalerCommand(visiteurAwa, rencontre, Motif.CHANTAGE)).id();
+
+        assertThat(moussa.attendre(TERMINEE).path("data").path(RAISON).asString())
+                .as("la personne signalée n'en sait rien").isEqualTo("PAIR_PARTI");
+        assertThat(awa.attendre(TERMINEE).path("data").path(RAISON).asString()).isEqualTo("SUIVANT");
+        assertThat(jdbc.sql("SELECT raison_fin FROM rencontre WHERE id = ?")
+                .param(rencontre).query(String.class).single()).isEqualTo("SIGNALEMENT");
+        assertThat(jdbc.sql("SELECT texte FROM message_signale WHERE signalement_id = ?")
+                .param(signalement).query(String.class).list()).containsExactly("menace");
+    }
+
+    @Test
+    void should_cut_suspended_visitor_and_keep_him_out() throws Exception {
+        UUID cible = UUID.randomUUID();
+        String cookie = cookiePour(cible, REGLES);
+        Visiteurs base = new Visiteurs(jdbc);
+        UUID dernierAuteur = base.fiable();
+        UUID rencontre = mettreEnRelation(cookie, cookieDe(dernierAuteur));
+
+        for (int i = 0; i < 2; i++) {
+            UUID auteur = base.fiable();
+            signaler.signaler(new SignalerCommand(
+                    auteur, base.rencontre(auteur, cible, Instant.now()), Motif.NUDITE));
+        }
+        signaler.signaler(new SignalerCommand(dernierAuteur, rencontre, Motif.NUDITE));
+
+        assertThat(awa.attendre(SUSPENDU).path("data").path("jusqua").asString()).isNotBlank();
+        assertThat(awa.fermeture.get(5, TimeUnit.SECONDS).getCode()).isEqualTo(4403);
+        assertThat(moussa.attendre(TERMINEE).path("data").path(RAISON).asString()).isEqualTo("SUIVANT");
+        assertThat(jdbc.sql("SELECT raison_fin FROM rencontre WHERE id = ?")
+                .param(rencontre).query(String.class).single()).isEqualTo("SIGNALEMENT");
+        intrus.ouvrir(FRONT, cookie);
+        intrus.attendre(SUSPENDU);
+        assertThat(intrus.fermeture.get(5, TimeUnit.SECONDS).getCode()).isEqualTo(4403);
+    }
+
+    @Test
     void should_answer_ping() throws Exception {
         awa.ouvrir(FRONT);
 
@@ -296,8 +351,15 @@ class RencontreWebSocketTest {
     }
 
     private String cookiePour(String reglesVersion) {
-        UUID visiteurId = UUID.randomUUID();
+        return cookiePour(UUID.randomUUID(), reglesVersion);
+    }
+
+    private String cookiePour(UUID visiteurId, String reglesVersion) {
         visiteurs.enregistrer(new Visiteur(visiteurId, "SN", reglesVersion, Instant.now()));
+        return cookieDe(visiteurId);
+    }
+
+    private String cookieDe(UUID visiteurId) {
         ResponseCookie cookie = cookies.creer(visiteurId);
         return cookie.getName() + "=" + cookie.getValue();
     }
@@ -307,8 +369,12 @@ class RencontreWebSocketTest {
     }
 
     private UUID mettreEnRelation(String cookieAwa) throws Exception {
+        return mettreEnRelation(cookieAwa, cookiePour(REGLES));
+    }
+
+    private UUID mettreEnRelation(String cookieAwa, String cookieMoussa) throws Exception {
         awa.ouvrir(FRONT, cookieAwa);
-        moussa.ouvrir(FRONT);
+        moussa.ouvrir(FRONT, cookieMoussa);
         awa.envoyer(REJOINDRE);
         assertThat(awa.attendre("file.en-attente").path("data").path("enLigneApprox").asInt()).isZero();
         moussa.envoyer(REJOINDRE);

@@ -35,9 +35,17 @@ app:
     duree-etat: 2m
     silence-max: ${RENCONTRE_SILENCE_MAX:30s}
     delai-reprise: 10s
+    duree-chat: 15m
     delai-retrouver: 10m
     delai-retrouver-peu-de-monde: ${RENCONTRE_DELAI_RETROUVER_PEU_DE_MONDE:2m}
     seuil-peu-de-monde: 10
+  # Sanctions automatiques (ADR 0007)
+  moderation:
+    delai-signalement: 10m
+    seuil-rapporteurs: 3
+    fenetre: 24h
+    memoire: 90d
+    durees: 24h,7d,30d
   # Relais forcé par défaut : sans lui, chaque personne pourrait lire l'adresse IP de l'autre.
   relais:
     force: true

@@ -1,6 +1,6 @@
 # Flux prévu : détection, signalement, sanction automatique, contestation et alertes graves
 
-Ce flux est **à construire** (ADR 0007, 0008 et 0012). Il n'y a **pas de modérateurs**. Les règles R0 à R2 et leur graduation sont celles de l'ADR 0007, et nulle part ailleurs.
+Les sections 2 et 3 sont **construites en partie** (ADR 0007), le reste est **à construire** (ADR 0008 et 0012). Il n'y a **pas de modérateurs**. Les règles R0 à R2 et leur graduation sont celles de l'ADR 0007, et nulle part ailleurs.
 
 ## 1. Détection sur le flux reçu
 
@@ -70,6 +70,16 @@ sequenceDiagram
         MO-->>ADM: e-mail ou Telegram (aucune donnée sensible dans le message)
     end
 ```
+
+### Tel que construit le 25/12/2026
+
+- Pas d'en-tête `Idempotency-Key` : la contrainte unique (rencontre, auteur) suffit. Un second envoi rend le même identifiant.
+- Pas encore d'images. La preuve est la copie du chat par le serveur : 100 derniers messages, oubliés 15 min après le dernier. Les numéros, liens et e-mails y sont déjà masqués.
+- La personne signalée voit seulement que l'autre est parti (`PAIR_PARTI`).
+- Une personne suspendue reçoit `moderation.suspendu {jusqua}`, puis la connexion se ferme avec le code 4403. Elle garde l'accès à `GET /sanctions/moi` et à la contestation.
+- Un signalement qui a déjà mené à une sanction ne compte pas pour la suivante.
+- **Les 24 premières heures après l'ouverture, personne n'est encore un rapporteur fiable : aucune suspension automatique n'est possible.** Le blocage entre les deux personnes marche dès le début.
+- Une alerte `MINEUR` ou `CHANTAGE` gèle les preuves, mais **personne n'est encore prévenu**.
 
 ## 3. Contestation et traitement par Sidy
 

@@ -4,12 +4,14 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Component;
 import sn.wotei.video.rencontre.domain.model.Participation;
 import sn.wotei.video.rencontre.domain.model.Role;
+import sn.wotei.video.rencontre.domain.port.out.BlocageRepository;
 import sn.wotei.video.rencontre.domain.port.out.FileAttentePort;
 import sn.wotei.video.rencontre.infrastructure.config.RencontreProperties;
 
@@ -31,11 +33,14 @@ public class RedisFileAttenteAdapter implements FileAttentePort {
 
     private final StringRedisTemplate redis;
     private final RencontreProperties properties;
+    private final BlocageRepository blocages;
     private final Clock clock;
 
-    public RedisFileAttenteAdapter(StringRedisTemplate redis, RencontreProperties properties, Clock clock) {
+    public RedisFileAttenteAdapter(
+            StringRedisTemplate redis, RencontreProperties properties, BlocageRepository blocages, Clock clock) {
         this.redis = redis;
         this.properties = properties;
+        this.blocages = blocages;
         this.clock = clock;
     }
 
@@ -52,7 +57,8 @@ public class RedisFileAttenteAdapter implements FileAttentePort {
                 CANDIDATS_MAX,
                 String.valueOf(properties.delaiRetrouver().toMillis()),
                 String.valueOf(properties.delaiRetrouverPeuDeMonde().toMillis()),
-                String.valueOf(properties.seuilPeuDeMonde()));
+                String.valueOf(properties.seuilPeuDeMonde()),
+                bloques(visiteurId));
         if (candidat == null || candidat.isEmpty()) {
             return Optional.empty();
         }
@@ -98,6 +104,10 @@ public class RedisFileAttenteAdapter implements FileAttentePort {
     private Optional<String[]> etat(UUID visiteurId) {
         return Optional.ofNullable(redis.opsForValue().get(ETAT + visiteurId))
                 .map(valeur -> valeur.split(SEPARATEUR));
+    }
+
+    private String bloques(UUID visiteurId) {
+        return blocages.bloquesAvec(visiteurId).stream().map(UUID::toString).collect(Collectors.joining(","));
     }
 
     private String maintenant() {

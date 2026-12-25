@@ -4,6 +4,8 @@
 
 proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy, en particulier les règles de sanction (« pour la suspension, pensons-y bien »).
 
+**Construit au 25/12/2026** : R0, R2, graduation, rapporteur fiable et abusif, copie du chat, dépôt d'une contestation. **Pas encore** : images et R1 (service Python), traitement des contestations, notification des alertes graves, purges, règle des « 2 signalements annulés », ancrage Google. Être invité ne suffit pas à être fiable, car les codes d'invitation sont partagés. Les réglages sont dans `app.moderation`.
+
 ## Contexte
 
 - Il n'y a **pas de modérateurs** : toute décision ordinaire est automatique. Sidy n'intervient que sur une page d'administration minimale (contestations, alertes graves), et ce n'est pas une équipe de modération.
