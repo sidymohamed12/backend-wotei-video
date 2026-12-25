@@ -66,6 +66,9 @@ class ProdProfileTest {
         registry.add("TURNSTILE_SITE_KEY", () -> "cle-de-test");
         registry.add("TURNSTILE_SECRET", () -> "secret-de-test");
         registry.add("ACCES_CODES_INVITATION", () -> "DAKAR-2026, AMIS-2026");
+        registry.add("ADMIN_MOT_DE_PASSE_HASH", () -> "$2y$10$oFkAzgcWwlG0Fp7x8U8bfuB/GvmycVQGlhMObJ8U7ri55mi/k0DJO");
+        registry.add("TELEGRAM_BOT_TOKEN", () -> "robot-de-test");
+        registry.add("TELEGRAM_CHAT_ID", () -> "1");
         registry.add("COOKIE_DOMAINE", () -> "wotei.example");
         registry.add("CORS_ALLOWED_ORIGINS", () -> "https://wotei.example");
     }

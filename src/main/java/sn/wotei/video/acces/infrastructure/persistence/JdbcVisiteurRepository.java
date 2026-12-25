@@ -52,4 +52,12 @@ public class JdbcVisiteurRepository implements VisiteurRepository, PremiereVisit
                 .params(visiteur.id(), visiteur.pays(), visiteur.reglesVersion(), date, date)
                 .update();
     }
+
+    @Override
+    public void marquerVisite(UUID visiteurId, Instant date) {
+        OffsetDateTime maintenant = date.atOffset(ZoneOffset.UTC);
+        jdbc.sql("UPDATE visiteur SET vu_le = ? WHERE id = ? AND vu_le < ?")
+                .params(maintenant, visiteurId, maintenant.minusDays(1))
+                .update();
+    }
 }

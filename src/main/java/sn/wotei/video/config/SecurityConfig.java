@@ -24,6 +24,9 @@ import org.springframework.web.util.WebUtils;
 import sn.wotei.video.acces.infrastructure.security.CookieVisiteur;
 import sn.wotei.video.acces.infrastructure.security.VisiteurAuthenticationFilter;
 import sn.wotei.video.acces.infrastructure.web.controller.AccesController;
+import sn.wotei.video.administration.infrastructure.security.AdminAuthenticationFilter;
+import sn.wotei.video.administration.infrastructure.security.CookieAdmin;
+import sn.wotei.video.administration.infrastructure.web.controller.ConnexionAdminController;
 import sn.wotei.video.shared.infrastructure.exception.SecurityProblemHandler;
 import sn.wotei.video.shared.infrastructure.ratelimit.RateLimitFilter;
 import sn.wotei.video.shared.infrastructure.web.filter.BrowserNavigationBlockFilter;
@@ -69,12 +72,14 @@ public class SecurityConfig {
             OriginCheckFilter originCheckFilter,
             RateLimitFilter rateLimitFilter,
             VisiteurAuthenticationFilter visiteurFilter,
+            AdminAuthenticationFilter adminFilter,
             @Value("${app.security.cookie-domaine}") String cookieDomaine) throws Exception {
         // Ces filtres passent après CORS et avant CSRF, dans l'ordre où ils sont ajoutés.
         navigationBlockFilter.ifAvailable(filter -> http.addFilterBefore(filter, CsrfFilter.class));
         return http
                 .addFilterBefore(originCheckFilter, CsrfFilter.class)
                 .addFilterBefore(rateLimitFilter, CsrfFilter.class)
+                .addFilterBefore(adminFilter, AnonymousAuthenticationFilter.class)
                 .addFilterBefore(visiteurFilter, AnonymousAuthenticationFilter.class)
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.spa()
@@ -93,6 +98,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, AccesController.BASE_PATH).permitAll()
                         .requestMatchers(HttpMethod.POST, AccesController.BASE_PATH + AccesController.VISITEURS)
                         .permitAll()
+                        .requestMatchers(HttpMethod.POST, ConnexionAdminController.BASE_PATH,
+                                ConnexionAdminController.BASE_PATH + ConnexionAdminController.CODES).permitAll()
+                        .requestMatchers(CookieAdmin.CHEMIN + "/**").hasRole("ADMIN")
                         .requestMatchers("/api/**", WEBSOCKET).authenticated()
                         .anyRequest().denyAll())
                 .exceptionHandling(errors -> errors
@@ -116,6 +124,7 @@ public class SecurityConfig {
     /** Le CSRF n'existe que si le navigateur joint tout seul une preuve d'identité, donc le cookie. */
     private static boolean isMutatingRequestWithAuthCookie(HttpServletRequest request) {
         boolean mutating = !SAFE_METHODS.contains(request.getMethod());
-        return mutating && WebUtils.getCookie(request, CookieVisiteur.NOM) != null;
+        return mutating && (WebUtils.getCookie(request, CookieVisiteur.NOM) != null
+                || WebUtils.getCookie(request, CookieAdmin.NOM) != null);
     }
 }

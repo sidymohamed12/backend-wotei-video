@@ -15,7 +15,7 @@ app:
   rate-limit:
     defaut-par-minute: ${RATE_LIMIT_DEFAUT_PAR_MINUTE:600}
     sensible-par-minute: ${RATE_LIMIT_SENSIBLE_PAR_MINUTE:60}
-    chemins-sensibles: /api/v1/auth/,/api/v1/acces/
+    chemins-sensibles: /api/v1/auth/,/api/v1/acces/,/api/v1/admin/connexions
     delai-redis: 500ms
   cache:
     ttl-defaut: ${CACHE_TTL_DEFAUT:10m}
@@ -46,6 +46,27 @@ app:
     fenetre: 24h
     memoire: 90d
     durees: 24h,7d,30d
+    delai-alertes: PT1M
+  # Administrateur unique : mot de passe, puis code envoyé sur Telegram
+  admin:
+    mot-de-passe-hash: ${ADMIN_MOT_DE_PASSE_HASH:}
+    duree-session: 2h
+    duree-code: 5m
+    essais-code: 5
+    codes-par-heure: 5
+  telegram:
+    obligatoire: true
+    jeton: ${TELEGRAM_BOT_TOKEN:}
+    discussion: ${TELEGRAM_CHAT_ID:}
+    url: https://api.telegram.org
+    delai-appel: 3s
+  # Suppression automatique chaque nuit (ADR 0008). Les rencontres suivent la durée de leur pays.
+  retention:
+    cron: "0 30 3 * * *"
+    visiteur-inactif: 90d
+    signalement: 30d
+    sanction-terminee: 90d
+    journal-admin: 365d
   # Relais forcé par défaut : sans lui, chaque personne pourrait lire l'adresse IP de l'autre.
   relais:
     force: true

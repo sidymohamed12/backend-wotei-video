@@ -35,6 +35,20 @@ public class SanctionAutomatique {
                 : Optional.empty();
     }
 
+    /**
+     * Décidée par l'administrateur sur un motif grave : durée la plus longue, même après une suspension plus courte.
+     * Vide si la personne est déjà suspendue au moins aussi longtemps.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<Sanction> suspendre(UUID visiteurId, Instant date) {
+        sanctions.verrouiller(visiteurId);
+        Sanction sanction = politique.sanctionner(visiteurId, politique.regles().durees().size(), date);
+        boolean dejaSuspendu = sanctions.enCours(visiteurId, date)
+                .filter(enCours -> !enCours.sanction().fin().isBefore(sanction.fin()))
+                .isPresent();
+        return dejaSuspendu ? Optional.empty() : Optional.of(enregistrer(sanction));
+    }
+
     /** Un signalement qui a déjà mené à une sanction ne compte pas une seconde fois. */
     private Instant debutDuCompte(UUID visiteurId, Instant date) {
         Instant fenetre = date.minus(politique.regles().fenetre());
@@ -43,7 +57,10 @@ public class SanctionAutomatique {
 
     private Sanction prononcer(UUID visiteurId, Instant date) {
         long passees = sanctions.compterDepuis(visiteurId, date.minus(politique.regles().memoire()));
-        Sanction sanction = politique.sanctionner(visiteurId, passees, date);
+        return enregistrer(politique.sanctionner(visiteurId, passees, date));
+    }
+
+    private Sanction enregistrer(Sanction sanction) {
         sanctions.enregistrer(sanction);
         log.info("Sanction {} de rang {} prononcée", sanction.id(), sanction.rang());
         return sanction;
