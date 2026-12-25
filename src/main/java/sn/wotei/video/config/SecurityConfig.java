@@ -31,6 +31,8 @@ public class SecurityConfig {
 
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "TRACE", "OPTIONS");
     private static final String[] PUBLIC_PROBES = {"/actuator/health/liveness", "/actuator/health/readiness"};
+    /** Ouvert sans compte. L'origine et le débit sont contrôlés à l'ouverture de la connexion. */
+    private static final String RENCONTRE_WEBSOCKET = "/ws/v1";
     private static final String[] API_DOCUMENTATION = {"/", "/swagger-ui/**", "/v3/api-docs/**"};
     private static final String API_CSP = "default-src 'none'; frame-ancestors 'none'";
 
@@ -81,6 +83,7 @@ public class SecurityConfig {
                 .requestCache(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, PUBLIC_PROBES).permitAll()
+                        .requestMatchers(HttpMethod.GET, RENCONTRE_WEBSOCKET).permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())
                 .exceptionHandling(errors -> errors

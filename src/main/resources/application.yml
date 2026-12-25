@@ -17,6 +17,21 @@ app:
     delai-redis: 500ms
   cache:
     ttl-defaut: ${CACHE_TTL_DEFAUT:10m}
+  rencontre:
+    duree-etat: 2m
+    silence-max: ${RENCONTRE_SILENCE_MAX:30s}
+    delai-retrouver: 10m
+    delai-retrouver-peu-de-monde: ${RENCONTRE_DELAI_RETROUVER_PEU_DE_MONDE:2m}
+    seuil-peu-de-monde: 10
+  # Relais forcé par défaut : sans lui, chaque personne pourrait lire l'adresse IP de l'autre.
+  relais:
+    force: true
+    cle-id: ${CLOUDFLARE_TURN_KEY_ID:}
+    cle-secret: ${CLOUDFLARE_TURN_KEY_SECRET:}
+    url: https://rtc.live.cloudflare.com
+    duree-identifiants: 4h
+    delai-appel: 3s
+    stun-secours: stun:stun.cloudflare.com:3478
 
 spring:
   application:
