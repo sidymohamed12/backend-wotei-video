@@ -1,6 +1,7 @@
 package sn.wotei.video.rencontre.infrastructure.websocket;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -65,6 +66,24 @@ public class ConnexionsVisiteurs implements NotificationRencontrePort {
                 "role", participation.role(), "pair", Map.of("pays", participation.pays()));
         return envoyer(participation.visiteurId(),
                 MessageServeur.de("appariement.trouve", participation.rencontreId(), data));
+    }
+
+    @Override
+    public void pairInstable(Participation participation, Duration delai) {
+        envoyer(participation.visiteurId(), MessageServeur.de(
+                "session.pair-instable", participation.rencontreId(), Map.of("delaiMax", delai.toSeconds())));
+    }
+
+    @Override
+    public void repriseAcceptee(Participation participation, boolean pairPresent) {
+        envoyer(participation.visiteurId(), MessageServeur.de(
+                "session.reprise-ok", participation.rencontreId(), Map.of("pairPresent", pairPresent)));
+    }
+
+    @Override
+    public boolean pairRevenu(Participation participation) {
+        return envoyer(participation.visiteurId(),
+                MessageServeur.de("session.pair-revenu", participation.rencontreId(), Map.of()));
     }
 
     @Override

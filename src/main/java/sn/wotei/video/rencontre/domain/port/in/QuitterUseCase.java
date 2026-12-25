@@ -7,6 +7,6 @@ public interface QuitterUseCase {
     /** Sort de la file d'attente, sans effet sur une rencontre en cours. */
     void quitterFile(UUID visiteurId);
 
-    /** La connexion est perdue : sort de la file et termine la rencontre en cours. */
+    /** Le visiteur est parti pour de bon : sort de la file et termine la rencontre en cours. */
     void deconnecter(UUID visiteurId);
 }

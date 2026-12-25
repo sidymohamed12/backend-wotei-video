@@ -41,6 +41,7 @@ const API = new URLSearchParams(location.search).get('api') || `http://${locatio
 const SERVEUR = `${API.replace('http', 'ws')}/ws/v1`;
 const $ = id => document.getElementById(id);
 let socket, pc, flux, rencontreId, role, actif = false, candidats = [], minuterie, battement, suite = Promise.resolve();
+let dernierRecu = 0, coupeDepuis = 0;
 
 const envoyer = (type, data = {}, rencontre = rencontreId) =>
   socket?.readyState === WebSocket.OPEN &&
@@ -81,12 +82,30 @@ async function preparer({ iceServers, iceTransportPolicy }) {
   appel.onconnectionstatechange = () => {
     if (appel !== pc) return;
     if (appel.connectionState === 'connected') { clearTimeout(minuterie); etat('En appel.'); }
-    if (appel.connectionState === 'failed') envoyer('session.echec');
+    if (['disconnected', 'failed'].includes(appel.connectionState)) {
+      etat('Image coupée, reprise…'); limiterAttente(); verifierSocket();
+      setTimeout(() => appel === pc && appel.connectionState !== 'connected' && relancerImage(),
+        appel.connectionState === 'failed' ? 0 : 2000);
+    }
   };
-  if (role === 'INITIATEUR') {
-    await appel.setLocalDescription();
-    envoyer('rtc.offre', { sdp: appel.localDescription.sdp });
-  }
+  if (role === 'INITIATEUR') await offrir();
+}
+
+async function offrir() {
+  await pc.setLocalDescription();
+  envoyer('rtc.offre', { sdp: pc.localDescription.sdp });
+}
+
+function limiterAttente() {
+  clearTimeout(minuterie);
+  minuterie = setTimeout(() => envoyer('session.echec'), 15000);
+}
+
+// Un seul des deux relance, sinon les deux offres se croisent.
+async function relancerImage() {
+  if (!pc) { envoyer('rtc.serveurs-ice'); return; }
+  if (pc.connectionState === 'connected') etat('En appel.'); else limiterAttente();
+  if (role === 'INITIATEUR') { pc.restartIce(); await offrir(); }
 }
 
 async function decrire(type, sdp) {
@@ -107,18 +126,23 @@ async function recevoir(m) {
       fermerAppel(); offreEnAttente = null;
       rencontreId = m.rencontreId; role = m.data.role;
       $('chat').replaceChildren(); $('suivant').disabled = false; etat('Trouvé, connexion…');
-      minuterie = setTimeout(() => envoyer('session.echec'), 15000);
+      limiterAttente();
       envoyer('rtc.serveurs-ice'); break;
     case 'rtc.serveurs-ice':
       await preparer(m.data);
       if (offreEnAttente) { await decrire('offer', offreEnAttente); offreEnAttente = null; }
       break;
     case 'rtc.offre': if (pc) await decrire('offer', m.data.sdp); else offreEnAttente = m.data.sdp; break;
-    case 'rtc.reponse': await decrire('answer', m.data.sdp); break;
+    case 'rtc.reponse': if (pc?.signalingState === 'have-local-offer') await decrire('answer', m.data.sdp); break;
     case 'rtc.ice':
       if (pc?.remoteDescription) await pc.addIceCandidate(m.data.candidate); else candidats.push(m.data.candidate);
       break;
     case 'chat.message': ecrire('Autre', m.data.texte); break;
+    case 'session.pair-instable': etat(`L'autre personne a une coupure, elle a ${m.data.delaiMax} s pour revenir…`); break;
+    case 'session.reprise-ok':
+      if (!m.data.pairPresent) { etat('En attente du retour de l\'autre personne…'); break; }
+      // suite : l'autre est là, comme pour pair-revenu
+    case 'session.pair-revenu': etat('Reprise de l\'appel…'); await relancerImage(); break;
     case 'session.terminee': fermerAppel(); if (actif) setTimeout(rejoindre, 1000); break;
     case 'erreur': ecrire('Serveur', m.data.message); break;
   }
@@ -149,15 +173,52 @@ $('demarrer').onclick = async () => {
   try { flux ??= await ouvrirCamera(); } catch (e) { etat(`Caméra indisponible : ${e.message}`); return; }
   $('moi').srcObject = flux; actif = true;
   $('demarrer').disabled = true; $('arreter').disabled = false;
-  socket = new WebSocket(SERVEUR);
-  socket.onopen = () => { battement = setInterval(() => envoyer('ping', {}, null), 10000); rejoindre(); };
-  // Un message à la fois, dans l'ordre reçu.
-  socket.onmessage = e => { suite = suite.then(() => recevoir(JSON.parse(e.data))).catch(e => etat(e.message)); };
-  socket.onclose = ({ code }) => { clearInterval(battement); fermerAppel(); actif = false;
-    $('demarrer').disabled = false; $('arreter').disabled = true; etat(code === 4409 ? 'Ouvert dans un autre onglet.' : 'Déconnecté.'); };
+  coupeDepuis = 0; connecter();
 };
+
+function connecter() {
+  if (!actif) return;
+  const s = socket = new WebSocket(SERVEUR);
+  s.onopen = () => {
+    battement = setInterval(verifierSocket, 10000);
+    if (rencontreId) envoyer('session.reprendre'); else rejoindre();
+  };
+  // Un message à la fois, dans l'ordre reçu.
+  s.onmessage = e => {
+    if (s !== socket) return;
+    dernierRecu = Date.now(); coupeDepuis = 0;
+    suite = suite.then(() => recevoir(JSON.parse(e.data))).catch(e => etat(e.message));
+  };
+  s.onclose = ({ code }) => { if (s === socket) reconnecter(code); };
+}
+
+// Le navigateur ne signale pas toujours une coupure : sans réponse au ping, on ouvre une autre connexion.
+function verifierSocket() {
+  const s = socket, avant = Date.now();
+  envoyer('ping', {}, null);
+  setTimeout(() => {
+    if (s !== socket || s?.readyState !== WebSocket.OPEN || dernierRecu >= avant) return;
+    socket = null; s.close(4000); reconnecter(4000);
+  }, 3000);
+}
+addEventListener('online', verifierSocket);
+
+function reconnecter(code) {
+  clearInterval(battement);
+  coupeDepuis ||= Date.now();
+  const definitif = [4409, 4429].includes(code) || Date.now() - coupeDepuis > 30000;
+  if (actif && !definitif) {
+    etat('Connexion perdue, reprise…');
+    setTimeout(connecter, 500 + Math.random() * 500);
+    return;
+  }
+  fermerAppel(); actif = false;
+  $('demarrer').disabled = false; $('arreter').disabled = true;
+  etat(code === 4409 ? 'Ouvert dans un autre onglet.' : 'Déconnecté.');
+}
 $('suivant').onclick = () => { $('suivant').disabled = true; envoyer('session.suivant'); };
-$('arreter').onclick = () => { actif = false; if (rencontreId) envoyer('session.arreter'); socket.close(); };
+$('arreter').onclick = () => { actif = false; if (rencontreId) envoyer('session.arreter');
+  const s = socket; socket = null; s?.close(); reconnecter(1000); };
 $('formulaire').onsubmit = e => {
   e.preventDefault();
   const texte = $('texte').value.trim();

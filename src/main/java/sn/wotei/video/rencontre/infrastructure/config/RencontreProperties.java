@@ -9,6 +9,7 @@ import org.springframework.validation.annotation.Validated;
 /**
  * @param dureeEtat        oubli d'un visiteur qui ne donne plus signe de vie
  * @param silenceMax       fermeture d'une connexion sans aucun message
+ * @param delaiReprise     temps laissé pour revenir dans la rencontre après une coupure
  * @param delaiRetrouver   temps avant de pouvoir retomber sur la même personne
  * @param delaiRetrouverPeuDeMonde même délai quand peu de personnes attendent
  */
@@ -17,6 +18,7 @@ import org.springframework.validation.annotation.Validated;
 public record RencontreProperties(
         @NotNull Duration dureeEtat,
         @NotNull Duration silenceMax,
+        @NotNull Duration delaiReprise,
         @NotNull Duration delaiRetrouver,
         @NotNull Duration delaiRetrouverPeuDeMonde,
         @Positive int seuilPeuDeMonde) {

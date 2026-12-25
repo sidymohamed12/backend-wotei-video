@@ -6,6 +6,8 @@ app:
     cookie-secret: cle-reservee-aux-tests-automatiques-0123456789
   turnstile:
     obligatoire: false
+  rencontre:
+    delai-reprise: 2s
   relais:
     force: false
   rate-limit:

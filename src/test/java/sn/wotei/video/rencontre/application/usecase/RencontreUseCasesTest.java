@@ -29,6 +29,7 @@ import sn.wotei.video.rencontre.domain.port.out.FileAttentePort;
 import sn.wotei.video.rencontre.domain.port.out.NotificationRencontrePort;
 import sn.wotei.video.shared.domain.port.out.PaysOuvertPort;
 import sn.wotei.video.rencontre.domain.port.out.RencontreRepository;
+import sn.wotei.video.rencontre.domain.port.out.ReprisesPort;
 import sn.wotei.video.rencontre.domain.port.out.ServeursIcePort;
 
 class RencontreUseCasesTest {
@@ -45,11 +46,12 @@ class RencontreUseCasesTest {
     private final PaysOuvertPort pays = mock(PaysOuvertPort.class);
     private final RencontreRepository rencontres = mock(RencontreRepository.class);
     private final NotificationRencontrePort notifications = mock(NotificationRencontrePort.class);
+    private final ReprisesPort reprises = mock(ReprisesPort.class);
     private final ServeursIcePort serveursIce = mock(ServeursIcePort.class);
     private final Clock clock = Clock.fixed(MAINTENANT, ZoneOffset.UTC);
 
     private final TerminerRencontreUseCaseImpl terminer =
-            new TerminerRencontreUseCaseImpl(file, rencontres, notifications, clock);
+            new TerminerRencontreUseCaseImpl(file, rencontres, notifications, reprises, clock);
     private final RejoindreFileUseCaseImpl rejoindre =
             new RejoindreFileUseCaseImpl(file, pays, rencontres, notifications, terminer, clock);
     private final EchangerUseCaseImpl echanger = new EchangerUseCaseImpl(file, serveursIce);
@@ -159,6 +161,8 @@ class RencontreUseCasesTest {
 
         verify(file).quitter(MOI);
         verify(file).liberer(PARTICIPATION, false);
+        verify(reprises).fermer(MOI, RENCONTRE);
+        verify(reprises).fermer(PAIR, RENCONTRE);
         verify(notifications).rencontreTerminee(PAIR, RENCONTRE, RaisonAnnoncee.PAIR_DECONNECTE);
     }
 

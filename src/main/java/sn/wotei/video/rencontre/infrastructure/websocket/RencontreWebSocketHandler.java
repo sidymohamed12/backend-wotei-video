@@ -3,9 +3,12 @@ package sn.wotei.video.rencontre.infrastructure.websocket;
 import jakarta.websocket.Session;
 import java.io.IOException;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.event.ContextClosedEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -28,6 +31,16 @@ public class RencontreWebSocketHandler extends TextWebSocketHandler {
 
     public static final CloseStatus OUVERT_AILLEURS = new CloseStatus(4409, "Ouvert dans un autre onglet");
 
+    /** Code envoyé par le navigateur quand il abandonne une connexion muette pour en ouvrir une autre. */
+    public static final CloseStatus CONNEXION_PERDUE = new CloseStatus(4000, "Connexion perdue");
+
+    /** Tout autre code est un départ voulu : onglet fermé, page rechargée, arrêt demandé. */
+    private static final Set<Integer> COUPURES = Set.of(
+            CONNEXION_PERDUE.getCode(),
+            CloseStatus.NO_CLOSE_FRAME.getCode(),
+            CloseStatus.SERVER_ERROR.getCode(),
+            CloseStatus.SESSION_NOT_RELIABLE.getCode());
+
     private static final String CONNEXION = "connexion";
     private static final String LIMITES = "limites";
     private static final int TAILLE_MESSAGE_MAX = 20_000;
@@ -38,6 +51,7 @@ public class RencontreWebSocketHandler extends TextWebSocketHandler {
     private final ConnexionsVisiteurs connexions;
     private final RencontreProperties properties;
     private final JsonMapper jsonMapper;
+    private volatile boolean serveurEnArret;
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws IOException {
@@ -51,8 +65,8 @@ public class RencontreWebSocketHandler extends TextWebSocketHandler {
                 new ConcurrentWebSocketSessionDecorator(session, DELAI_ENVOI_MS, TAMPON_ENVOI);
         session.getAttributes().put(CONNEXION, connexion);
         Optional<WebSocketSession> ancienne = connexions.ajouter(visiteurId, connexion);
-        // Efface aussi ce qu'un arrêt brutal du serveur aurait laissé.
-        routeur.deconnecter(visiteurId);
+        // Une rencontre en cours attend que le visiteur la reprenne ou cherche quelqu'un d'autre.
+        routeur.suspendre(visiteurId);
         if (ancienne.isPresent()) {
             ancienne.get().close(OUVERT_AILLEURS);
         }
@@ -84,9 +98,21 @@ public class RencontreWebSocketHandler extends TextWebSocketHandler {
         UUID visiteurId = visiteur(session);
         // Retiré d'abord : un appariement simultané voit alors que ce visiteur est parti.
         WebSocketSession connexion = (WebSocketSession) session.getAttributes().get(CONNEXION);
-        if (connexion != null && connexions.retirer(visiteurId, connexion)) {
+        boolean remplacee = connexion == null || !connexions.retirer(visiteurId, connexion);
+        if (remplacee || serveurEnArret) {
+            return;
+        }
+        if (COUPURES.contains(status.getCode())) {
+            routeur.suspendre(visiteurId);
+        } else {
             routeur.deconnecter(visiteurId);
         }
+    }
+
+    /** Le serveur ferme lui-même les connexions en s'arrêtant : les rencontres reprendront après son retour. */
+    @EventListener(ContextClosedEvent.class)
+    public void preparerArret() {
+        serveurEnArret = true;
     }
 
     private void traiter(UUID visiteurId, MessageClient message) {

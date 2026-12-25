@@ -34,6 +34,7 @@ app:
   rencontre:
     duree-etat: 2m
     silence-max: ${RENCONTRE_SILENCE_MAX:30s}
+    delai-reprise: 10s
     delai-retrouver: 10m
     delai-retrouver-peu-de-monde: ${RENCONTRE_DELAI_RETROUVER_PEU_DE_MONDE:2m}
     seuil-peu-de-monde: 10

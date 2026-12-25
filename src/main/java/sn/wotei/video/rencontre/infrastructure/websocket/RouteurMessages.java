@@ -10,6 +10,7 @@ import sn.wotei.video.rencontre.domain.port.in.MaintenirPresenceUseCase;
 import sn.wotei.video.rencontre.domain.port.in.ObtenirAccesIceUseCase;
 import sn.wotei.video.rencontre.domain.port.in.QuitterUseCase;
 import sn.wotei.video.rencontre.domain.port.in.RejoindreFileUseCase;
+import sn.wotei.video.rencontre.domain.port.in.ReprendreUseCase;
 import sn.wotei.video.rencontre.domain.port.in.TerminerRencontreUseCase;
 import sn.wotei.video.rencontre.domain.port.in.TrouverPairUseCase;
 import sn.wotei.video.rencontre.domain.service.FiltreChat;
@@ -28,17 +29,17 @@ public class RouteurMessages {
     private static final int CHAT_MAX = 500;
 
     private final RejoindreFileUseCase rejoindreFile;
-    private final MaintenirPresenceUseCase presence;
     private final TerminerRencontreUseCase terminerRencontre;
-    private final QuitterUseCase quitter;
+    private final Presence presence;
     private final Echanges echanges;
     private final ConnexionsVisiteurs connexions;
 
     public void traiter(UUID visiteurId, MessageClient message) {
         switch (message.type()) {
             case "ping" -> repondreAuPing(visiteurId);
-            case "file.rejoindre" -> rejoindreFile.rejoindre(visiteurId, message.texte("pays"));
-            case "file.quitter" -> quitter.quitterFile(visiteurId);
+            case "file.rejoindre" -> rejoindre(visiteurId, message);
+            case "file.quitter" -> presence.quitter().quitterFile(visiteurId);
+            case "session.reprendre" -> presence.reprendre().reprendre(visiteurId, rencontreObligatoire(message));
             case "session.suivant" -> terminer(visiteurId, message, RaisonFin.SUIVANT);
             case "session.arreter" -> terminer(visiteurId, message, RaisonFin.ARRET);
             case "session.echec" -> terminer(visiteurId, message, RaisonFin.ECHEC_MEDIA);
@@ -52,13 +53,24 @@ public class RouteurMessages {
         }
     }
 
+    /** Départ voulu : la rencontre se termine tout de suite. */
     public void deconnecter(UUID visiteurId) {
-        quitter.deconnecter(visiteurId);
+        presence.quitter().deconnecter(visiteurId);
+    }
+
+    /** Coupure : la rencontre attend le retour du visiteur. */
+    public void suspendre(UUID visiteurId) {
+        presence.reprendre().suspendre(visiteurId);
+    }
+
+    private void rejoindre(UUID visiteurId, MessageClient message) {
+        presence.reprendre().renoncer(visiteurId);
+        rejoindreFile.rejoindre(visiteurId, message.texte("pays"));
     }
 
     private void repondreAuPing(UUID visiteurId) {
         connexions.envoyer(visiteurId, MessageServeur.de("pong", null, Map.of()));
-        presence.maintenir(visiteurId);
+        presence.maintenir().maintenir(visiteurId);
     }
 
     private void terminer(UUID visiteurId, MessageClient message, RaisonFin raison) {
@@ -101,6 +113,12 @@ public class RouteurMessages {
             throw new MessageInvalideException();
         }
         return candidat;
+    }
+
+    /** Arrivée, départ et coupures d'un visiteur. */
+    @Component
+    public record Presence(
+            MaintenirPresenceUseCase maintenir, QuitterUseCase quitter, ReprendreUseCase reprendre) {
     }
 
     /** Ce qui n'est permis qu'entre les deux participants d'une rencontre. */
