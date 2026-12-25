@@ -1,6 +1,7 @@
 package sn.wotei.video.rencontre.domain.port.out;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 import sn.wotei.video.rencontre.domain.model.Participation;
 import sn.wotei.video.rencontre.domain.model.RaisonAnnoncee;
@@ -20,6 +21,9 @@ public interface NotificationRencontrePort {
 
     /** Prévient que l'autre personne est revenue. Rend faux si le destinataire n'est plus connecté. */
     boolean pairRevenu(Participation participation);
+
+    /** Annonce la suspension, puis ferme la connexion. */
+    void suspendre(UUID visiteurId, Instant fin);
 
     void rencontreTerminee(UUID visiteurId, UUID rencontreId, RaisonAnnoncee raison);
 }

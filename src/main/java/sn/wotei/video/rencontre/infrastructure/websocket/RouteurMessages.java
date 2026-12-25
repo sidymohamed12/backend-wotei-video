@@ -5,7 +5,9 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import sn.wotei.video.rencontre.domain.model.AccesIce;
+import sn.wotei.video.rencontre.domain.model.MessageRelaye;
 import sn.wotei.video.rencontre.domain.model.RaisonFin;
+import sn.wotei.video.rencontre.domain.port.in.ConverserUseCase;
 import sn.wotei.video.rencontre.domain.port.in.MaintenirPresenceUseCase;
 import sn.wotei.video.rencontre.domain.port.in.ObtenirAccesIceUseCase;
 import sn.wotei.video.rencontre.domain.port.in.QuitterUseCase;
@@ -13,7 +15,6 @@ import sn.wotei.video.rencontre.domain.port.in.RejoindreFileUseCase;
 import sn.wotei.video.rencontre.domain.port.in.ReprendreUseCase;
 import sn.wotei.video.rencontre.domain.port.in.TerminerRencontreUseCase;
 import sn.wotei.video.rencontre.domain.port.in.TrouverPairUseCase;
-import sn.wotei.video.rencontre.domain.service.FiltreChat;
 import tools.jackson.databind.JsonNode;
 
 /** Traduit chaque message reçu en un appel de use case. */
@@ -47,8 +48,7 @@ public class RouteurMessages {
             case "rtc.offre", "rtc.reponse" -> relayer(visiteurId, message,
                     Map.of(SDP, texteObligatoire(message, SDP, SDP_MAX)));
             case "rtc.ice" -> relayer(visiteurId, message, Map.of(CANDIDAT, candidat(message)));
-            case "chat.message" -> relayer(visiteurId, message,
-                    Map.of(TEXTE, FiltreChat.filtrer(texteObligatoire(message, TEXTE, CHAT_MAX))));
+            case "chat.message" -> converser(visiteurId, message);
             default -> throw new MessageInvalideException();
         }
     }
@@ -83,6 +83,14 @@ public class RouteurMessages {
         connexions.envoyer(visiteurId, MessageServeur.de(message.type(), rencontreId, Map.of(
                 "iceServers", acces.serveurs(),
                 "iceTransportPolicy", acces.relaisForce() ? "relay" : "all")));
+    }
+
+    private void converser(UUID visiteurId, MessageClient message) {
+        UUID rencontreId = rencontreObligatoire(message);
+        MessageRelaye relaye = echanges.converser()
+                .envoyer(visiteurId, rencontreId, texteObligatoire(message, TEXTE, CHAT_MAX));
+        connexions.envoyer(relaye.pairId(),
+                MessageServeur.de(message.type(), rencontreId, Map.of(TEXTE, relaye.texte())));
     }
 
     /** Seules les données validées passent, jamais le message d'origine. */
@@ -123,6 +131,7 @@ public class RouteurMessages {
 
     /** Ce qui n'est permis qu'entre les deux participants d'une rencontre. */
     @Component
-    public record Echanges(TrouverPairUseCase pair, ObtenirAccesIceUseCase accesIce) {
+    public record Echanges(
+            TrouverPairUseCase pair, ObtenirAccesIceUseCase accesIce, ConverserUseCase converser) {
     }
 }

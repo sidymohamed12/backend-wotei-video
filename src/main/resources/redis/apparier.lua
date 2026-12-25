@@ -1,7 +1,7 @@
 -- Met un visiteur en relation avec le plus ancien candidat possible, sinon le met en attente.
 -- KEYS : file du pays, état du visiteur, récents du visiteur
 -- ARGV : visiteur, heure en ms, rencontre, pays, préfixe des états, durée de vie en s,
---        candidats au plus, délai long en ms, délai court en ms, seuil de monde
+--        candidats au plus, délai long en ms, délai court en ms, seuil de monde, visiteurs bloqués
 -- Retour : le candidat, ou une chaîne vide
 local moi, maintenant, rencontre, pays = ARGV[1], tonumber(ARGV[2]), ARGV[3], ARGV[4]
 local prefixe, vie = ARGV[5], tonumber(ARGV[6])
@@ -18,7 +18,7 @@ if redis.call('ZCARD', KEYS[1]) < tonumber(ARGV[10]) then
 end
 
 for _, candidat in ipairs(redis.call('ZRANGE', KEYS[1], 0, tonumber(ARGV[7]) - 1)) do
-    if candidat ~= moi then
+    if candidat ~= moi and not string.find(ARGV[11], candidat, 1, true) then
         local cle = prefixe .. candidat
         if redis.call('GET', cle) ~= attente then
             redis.call('ZREM', KEYS[1], candidat)

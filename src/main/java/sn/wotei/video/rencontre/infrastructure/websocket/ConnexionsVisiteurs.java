@@ -2,6 +2,7 @@ package sn.wotei.video.rencontre.infrastructure.websocket;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -9,6 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.SessionLimitExceededException;
@@ -22,6 +24,8 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 @RequiredArgsConstructor
 public class ConnexionsVisiteurs implements NotificationRencontrePort {
+
+    public static final CloseStatus SUSPENDU = new CloseStatus(4403, "Suspendu");
 
     private static final int ARRONDI = 10;
 
@@ -84,6 +88,20 @@ public class ConnexionsVisiteurs implements NotificationRencontrePort {
     public boolean pairRevenu(Participation participation) {
         return envoyer(participation.visiteurId(),
                 MessageServeur.de("session.pair-revenu", participation.rencontreId(), Map.of()));
+    }
+
+    @Override
+    public void suspendre(UUID visiteurId, Instant fin) {
+        envoyer(visiteurId, MessageServeur.de("moderation.suspendu", null, Map.of("jusqua", fin)));
+        WebSocketSession session = sessions.get(visiteurId);
+        if (session == null) {
+            return;
+        }
+        try {
+            session.close(SUSPENDU);
+        } catch (IOException exception) {
+            log.warn("Connexion d'un visiteur suspendu mal fermée", exception);
+        }
     }
 
     @Override

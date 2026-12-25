@@ -1,0 +1,23 @@
+# Le cookie visiteur et le jeton CSRF viennent de acces.http.
+
+### Signaler l'autre personne
+POST http://localhost:8080/api/v1/signalements
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrf}}
+
+{
+  "rencontreId": "{{rencontreId}}",
+  "motif": "HARCELEMENT"
+}
+
+### Ma suspension en cours
+GET http://localhost:8080/api/v1/sanctions/moi
+
+### Contester
+POST http://localhost:8080/api/v1/sanctions/{{sanctionId}}/contestations
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrf}}
+
+{
+  "texte": "Je n'ai rien fait de mal."
+}
