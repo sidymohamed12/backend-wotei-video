@@ -159,7 +159,7 @@ Enveloppe de chaque message : `{ "v": 1, "type": "…", "id": "…", "rencontreI
 | Client → serveur | `session.connectee`, `session.echec` | `{typeCandidat, rttMs}` / `{raison}` |
 | Client → serveur | `session.suivant`, `session.arreter`, `session.reprendre` | `{}` |
 | Serveur → client | `session.terminee` | `{raison: SUIVANT / ARRET / PAIR_PARTI / PAIR_DECONNECTE / MODERATION / ECHEC_MEDIA / DELAI_REPRISE_DEPASSE}` |
-| Serveur → client | `session.pair-instable`, `session.pair-revenu`, `session.reprise-ok` | `{delaiMax?}` |
+| Serveur → client | `session.pair-instable`, `session.pair-revenu`, `session.reprise-ok` | `{delaiMax}`, `{}`, `{pairPresent}` |
 | Serveur → client | `moderation.suspendu` | `{jusqua, motifPublic}`, puis fermeture 4403 |
 | Serveur → client | `serveur.redemarrage` | `{reconnecterDans}` |
 | Dans les deux sens | `ping` / `pong`, `erreur` | `{}` / `{code, message}` |
@@ -360,3 +360,4 @@ Entre features, les références se font par UUID sans `@ManyToOne`. Il n'y a au
 | 25/12/2026 | Java 21 au lieu de Java 25. Projet Spring Boot 4.2.1 vide créé. Documentation placée dans le dépôt du back-end (`docs/`) | Choix de Sidy |
 | 25/12/2026 | `rencontre` construite avant `acces`, sans accès invité : la connexion WebSocket est anonyme et le serveur donne à chacune un identifiant temporaire. Pas de ticket pour l'instant. Les serveurs de relais sont demandés par la socket, et seulement pendant une rencontre, car ils sont payants. L'appariement est retenté à chaque `ping` et non par une tâche planifiée. Restent à faire : reprise après coupure, « Je suis », copie du chat pour les signalements, blocages. `V3` et `V4` sont échangées | Choix de Sidy : commencer directement par la vidéo |
 | 25/12/2026 | Accès construit avec un seul cookie signé (ADR 0013) : `GET /acces` et `POST /acces/visiteurs`. Les jetons, `/auth/*` et `/rtc/tickets` du §4.1 ne sont plus prévus | Bloc 2 demandé par Sidy, simplifié faute de compte |
+| 25/12/2026 | Reprise après coupure construite : délai en mémoire au lieu d'une tâche ShedLock, `pairPresent` ajouté à `session.reprise-ok`, pas de message `serveur.redemarrage` | Bloc 1 demandé par Sidy ; une seule instance |
