@@ -11,6 +11,14 @@ proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy. Avis du juri
 - Une image représentant un mineur relève des art. 431-34 et suivants du Code pénal (loi 2008-11).
 - Avec des invités, la plupart des données sont **éphémères** par nature.
 
+## Construit au 25/12/2026
+
+Purges chaque nuit à 3 h 30 (`app.retention`) : visiteurs, rencontres (durée fixée par pays), signalements, sanctions, journal. Deux écarts avec le tableau :
+- un signalement qui a mené à une sanction part avec elle, 90 jours après sa fin, et non 6 mois : on garde moins longtemps ;
+- une preuve gelée n'a pas de limite automatique. Le réexamen à 2 ans reste à faire à la main.
+
+Pas encore : effacement à la demande, journal de connexion, images.
+
 ## Décision proposée
 
 | Données | Mode | Durée |

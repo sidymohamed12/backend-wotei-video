@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Essai administration wotei (développement)</title>
+<style>
+  [hidden] { display: none !important; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+  form { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+  input, button { font: inherit; padding: .4rem .7rem; }
+  article { border: 1px solid #ccc; border-radius: 8px; padding: .5rem 1rem; margin: .75rem 0; }
+  #info { min-height: 1.5em; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Administration (essai)</h1>
+<p id="info" role="status"></p>
+<form id="motDePasse">
+  <input name="valeur" type="password" aria-label="Mot de passe" placeholder="Mot de passe" autocomplete="current-password" required>
+  <button>Recevoir le code</button>
+</form>
+<form id="code" hidden>
+  <input name="valeur" inputmode="numeric" pattern="\d{6}" aria-label="Code" placeholder="Code Telegram" autocomplete="one-time-code" required>
+  <button>Entrer</button>
+</form>
+<main id="dossiers" hidden>
+  <button id="actualiser">Actualiser</button> <button id="sortir">Se déconnecter</button>
+  <h2>Alertes graves</h2><div id="alertes"></div>
+  <h2>Contestations</h2><div id="contestations"></div>
+</main>
+<script>
+// Page de développement. Le chat vient d'inconnus : toujours textContent, jamais innerHTML.
+const $ = id => document.getElementById(id);
+const API = new URLSearchParams(location.search).get('api') || `http://${location.hostname}:8080`;
+let demandeId;
+
+async function appeler(methode, chemin, corps) {
+  if (methode !== 'GET') await fetch(API + '/api/v1/acces', { credentials: 'include' });
+  const jeton = document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '';
+  const reponse = await fetch(API + '/api/v1/admin/' + chemin, {
+    method: methode, credentials: 'include',
+    headers: { 'X-XSRF-TOKEN': jeton, ...(corps && { 'Content-Type': 'application/json' }) },
+    body: corps && JSON.stringify(corps),
+  });
+  const texte = await reponse.text();
+  const json = texte ? JSON.parse(texte) : null;
+  if (!reponse.ok) throw new Error(json?.detail ?? reponse.status);
+  return json;
+}
+const essayer = action => async evenement => {
+  evenement?.preventDefault();
+  $('info').textContent = '';
+  try { await action(evenement); } catch (erreur) { $('info').textContent = erreur.message; }
+};
+function element(nom, texte, parent) {
+  const e = document.createElement(nom); e.textContent = texte; parent.append(e); return e;
+}
+const date = valeur => new Date(valeur).toLocaleString('fr-FR');
+
+function montrerDossier(dossier, parent) {
+  element('p', `${dossier.motif}, le ${date(dossier.creeLe)}`, parent);
+  const liste = element('ul', '', parent);
+  for (const m of dossier.messages) element('li', `${m.deLaCible ? 'Signalé' : 'Auteur'} : ${m.texte}`, liste);
+}
+function carte(parent, titre, ouvrir) {
+  const c = element('article', '', $(parent));
+  element('p', titre, c);
+  const bouton = element('button', 'Ouvrir', c);
+  bouton.onclick = essayer(async () => { bouton.remove(); await ouvrir(c); });
+}
+function choix(parent, boutons) {
+  const note = element('input', '', parent);
+  note.placeholder = 'Note (obligatoire)'; note.maxLength = 1000; note.setAttribute('aria-label', 'Note');
+  for (const [libelle, envoyer] of boutons)
+    element('button', libelle, parent).onclick = essayer(async () => { await envoyer(note.value); await charger(); });
+}
+async function charger() {
+  const [alertes, contestations] = await Promise.all([appeler('GET', 'alertes'), appeler('GET', 'contestations')]);
+  $('motDePasse').hidden = $('code').hidden = true; $('dossiers').hidden = false;
+  $('alertes').replaceChildren(); $('contestations').replaceChildren();
+  if (!alertes.length) element('p', 'Aucune.', $('alertes'));
+  if (!contestations.length) element('p', 'Aucune.', $('contestations'));
+  for (const a of alertes) carte('alertes', `${a.motif}, le ${date(a.creeLe)}`, async c => {
+    const d = await appeler('GET', 'alertes/' + a.id);
+    montrerDossier(d.dossier, c);
+    element('p', `${d.signalementsRecus} signalement(s) reçu(s). ${d.cibleSuspendue ? 'Déjà suspendu.' : ''}`, c);
+    const traiter = (suspendre, conserver) => note =>
+      appeler('POST', `alertes/${a.id}/traitement`, { note, suspendre, conserver });
+    choix(c, [['Suspendre et garder la preuve', traiter(true, true)], ['Classer sans suite', traiter(false, false)]]);
+  });
+  for (const k of contestations) carte('contestations', `Suspension n° ${k.rang}, jusqu'au ${date(k.finSanction)}`, async c => {
+    const d = await appeler('GET', 'contestations/' + k.id);
+    element('p', `« ${d.texte} »`, c);
+    d.dossiers.forEach(x => montrerDossier(x, c));
+    const decider = decision => note => appeler('POST', `contestations/${k.id}/decision`, { decision, note });
+    choix(c, [['Lever la suspension', decider('ANNULEE')], ['Maintenir', decider('MAINTENUE')]]);
+  });
+}
+$('motDePasse').onsubmit = essayer(async e => {
+  ({ demandeId } = await appeler('POST', 'connexions', { motDePasse: e.target.valeur.value }));
+  e.target.reset(); $('code').hidden = false; $('info').textContent = 'Code envoyé sur Telegram.';
+});
+$('code').onsubmit = essayer(async e => {
+  await appeler('POST', 'connexions/codes', { demandeId, code: e.target.valeur.value });
+  e.target.reset(); await charger();
+});
+$('actualiser').onclick = essayer(charger);
+$('sortir').onclick = essayer(async () => { await appeler('DELETE', 'connexions'); location.reload(); });
+charger().catch(() => { });
+</script>
+</body>
+</html>

@@ -79,7 +79,8 @@ sequenceDiagram
 - Une personne suspendue reçoit `moderation.suspendu {jusqua}`, puis la connexion se ferme avec le code 4403. Elle garde l'accès à `GET /sanctions/moi` et à la contestation.
 - Un signalement qui a déjà mené à une sanction ne compte pas pour la suivante.
 - **Les 24 premières heures après l'ouverture, personne n'est encore un rapporteur fiable : aucune suspension automatique n'est possible.** Le blocage entre les deux personnes marche dès le début.
-- Une alerte `MINEUR` ou `CHANTAGE` gèle les preuves, mais **personne n'est encore prévenu**.
+- Une alerte `MINEUR` ou `CHANTAGE` gèle les preuves et prévient Sidy sur Telegram en une minute environ, sans aucune donnée personnelle.
+- Sidy ouvre le dossier et décide : suspendre ou non, garder la preuve ou non. Une contestation annulée lève la suspension tout de suite.
 
 ## 3. Contestation et traitement par Sidy
 
