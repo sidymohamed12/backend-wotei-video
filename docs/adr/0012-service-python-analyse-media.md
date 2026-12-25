@@ -1,0 +1,65 @@
+# 0012 — Service Python interne `analyse-media` : détection de nudité dès le MVP, contrat prévu pour l'âge et l'OCR
+
+## Statut
+
+proposé (25/12/2026). À VALIDER par Sidy. L'idée du service Python à part vient de Sidy. Le choix du modèle, le contrat et les conventions sont des propositions.
+
+## Contexte
+
+- Le serveur doit noter les images suspectes envoyées par les clients (ADR 0007), soit environ 227 000 par mois au maximum, environ 0,25 par seconde au pic.
+- Plus tard, Sidy veut aussi estimer l'âge (selfie) et lire des documents (OCR), probablement en Python.
+- Le service ne doit **jamais** être exposé à Internet.
+
+## Options
+
+| Option | Avantages | Coûts et risques |
+|---|---|---|
+| **A. Service Python interne** (FastAPI + ONNX Runtime, conteneur dédié) | L'écosystème des modèles et de l'évaluation des biais est en Python. Prêt pour l'âge et l'OCR. Le CPU de la signalisation reste isolé | Deuxième langage, sans skill de Sidy ni agent dédié. Un conteneur et une CI de plus |
+| B. ONNX Runtime en Java, dans le monolithe | Une seule pile, aucun appel réseau | L'inférence partage la JVM de la signalisation (pool à borner). L'âge et l'OCR seront plus difficiles à intégrer. L'évaluation resterait en Python de toute façon |
+| C. API tierce (Rekognition, Sightengine) | Qualité industrielle, rien à héberger | Environ 227 $ par mois chez Rekognition (barème 2021) et environ 470 $ chez Sightengine, au volume maximal. Les images partent chez un tiers, à l'étranger |
+
+## Décision proposée
+
+**A.**
+
+**Contrat interne (v1)**, sur le réseau Docker `interne` seulement, sans port publié, avec un en-tête `X-Service-Token` (secret partagé) en défense en profondeur :
+
+- `POST /v1/images/analyses` : multipart, JPEG de 100 Ko au plus. Réponse `200` `{ "modele": "…", "version": "…", "scores": { "nudite_explicite": 0.97, "suggestif": 0.40 }, "dureeMs": 180 }`. `413` si l'image est trop lourde, `415` si le type est refusé, `503` si le service est surchargé.
+- `GET /health/liveness` et `GET /health/readiness` (modèle chargé).
+- **Réservés pour plus tard** (déclarés `501` en v1) :
+  - `POST /v1/ages/estimations` : `{ ageEstime, intervalle, vivant }` ;
+  - `POST /v1/documents/lectures` : OCR d'une pièce d'identité, avec masquage des champs inutiles.
+
+Côté Java : port `ClassifieurImagePort` avec l'adaptateur `AnalyseMediaHttpAdapter`, une couche anticorruption qui traduit les scores en `VerdictImage`. Délai maximal de 2 s, pool borné, disjoncteur. **Si le service est indisponible, aucune sanction automatique n'est prise.** Le flou reste côté client, et la rencontre n'est jamais bloquée.
+
+**Modèle serveur** : à départager sur le jeu d'évaluation de la phase A.
+
+| Modèle | Licence vérifiée | Commentaire |
+|---|---|---|
+| `Falconsai/nsfw_image_detection` (ViT) | **Apache-2.0** (fiche Hugging Face) | Usage commercial permis par la licence. **Données d'entraînement non documentées**, donc biais à mesurer. **Candidat recommandé** |
+| NSFWJS (MobileNetV2), même modèle que le client | **MIT** | Cohérent avec le client, mais un second avis venant du même modèle a peu de valeur |
+| NudeNet 3.4.2 (détecteur YOLOv8) | **Contradiction** : PyPI indique MIT, mais le fichier `LICENSE` de la branche `v3` est en **AGPL-3.0**. Les poids reposent sur Ultralytics YOLOv8, dont la licence est à vérifier | **À écarter** tant que la licence n'est pas clarifiée |
+| OpenNSFW2 | Code MIT. **Licence des poids non indiquée** (ils dérivent du modèle Yahoo open_nsfw, aujourd'hui abandonné) | À écarter tant que ce point n'est pas éclairci |
+
+**Conventions minimales**, puisqu'aucun skill de Sidy ne couvre Python :
+- Python 3.12, `uv` ;
+- FastAPI, ONNX Runtime CPU ;
+- `pytest` avec un test du contrat, et un test de non-régression sur un petit jeu d'images synthétiques non sensibles ;
+- `ruff` ;
+- image Docker légère, utilisateur non root, `HEALTHCHECK` ;
+- **aucune image écrite sur disque**, aucune image dans les journaux ;
+- modèle épinglé par empreinte SHA-256.
+
+## Conséquences
+
+- Le service est codé par `backend-dev` avec ces conventions. À confirmer par Sidy, car aucun agent n'est dédié à Python.
+- Consommation estimée : 1 vCPU et environ 1,5 Go de RAM pour un ViT-base sur CPU. Il tient sur le VPS commun (ADR 0009).
+- Avant d'ajouter l'estimation d'âge en phase B : vérifier la licence du modèle retenu et sa précision sur des visages d'Afrique de l'Ouest. Le traitement est biométrique : autorisation de la CDP (loi 2008-12, art. 20).
+
+## Sources
+
+- Falconsai, licence Apache-2.0 : https://huggingface.co/Falconsai/nsfw_image_detection (consulté le 25/12/2026, fiche officielle du modèle).
+- NudeNet : https://pypi.org/project/nudenet/ (3.4.2 du 03/07/2024, « MIT ») et https://raw.githubusercontent.com/notAI-tech/NudeNet/v3/LICENSE (AGPL-3.0), consultés le 25/12/2026, officiels mais **contradictoires**.
+- OpenNSFW2 : https://github.com/bhky/opennsfw2 (code MIT, poids sans licence indiquée, consulté le 25/12/2026).
+- NSFWJS (MIT) : https://github.com/infinitered/nsfwjs.
+- Barème Rekognition (2021) : https://aws.amazon.com/about-aws/whats-new/2021/11/amazon-rekognition-pricing-apis. Sightengine : https://sightengine.com/pricing (officiels, à reconfirmer).
