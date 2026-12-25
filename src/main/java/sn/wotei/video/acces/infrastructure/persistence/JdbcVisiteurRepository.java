@@ -1,0 +1,44 @@
+package sn.wotei.video.acces.infrastructure.persistence;
+
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.Optional;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+import sn.wotei.video.acces.domain.model.Visiteur;
+import sn.wotei.video.acces.domain.port.out.VisiteurRepository;
+
+@Repository
+@RequiredArgsConstructor
+public class JdbcVisiteurRepository implements VisiteurRepository {
+
+    private final JdbcClient jdbc;
+
+    @Override
+    public Optional<Visiteur> trouver(UUID visiteurId) {
+        return jdbc.sql("SELECT id, pays, regles_version, regles_acceptees_le FROM visiteur WHERE id = ?")
+                .param(visiteurId)
+                .query((ligne, numero) -> new Visiteur(
+                        ligne.getObject("id", UUID.class),
+                        ligne.getString("pays"),
+                        ligne.getString("regles_version"),
+                        ligne.getObject("regles_acceptees_le", OffsetDateTime.class).toInstant()))
+                .optional();
+    }
+
+    @Override
+    public void enregistrer(Visiteur visiteur) {
+        OffsetDateTime date = visiteur.reglesAccepteesLe().atOffset(ZoneOffset.UTC);
+        jdbc.sql("""
+                        INSERT INTO visiteur (id, pays, regles_version, regles_acceptees_le, cree_le)
+                        VALUES (?, ?, ?, ?, ?)
+                        ON CONFLICT (id) DO UPDATE SET
+                            pays = EXCLUDED.pays,
+                            regles_version = EXCLUDED.regles_version,
+                            regles_acceptees_le = EXCLUDED.regles_acceptees_le""")
+                .params(visiteur.id(), visiteur.pays(), visiteur.reglesVersion(), date, date)
+                .update();
+    }
+}

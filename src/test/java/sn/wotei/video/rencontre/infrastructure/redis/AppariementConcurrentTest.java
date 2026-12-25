@@ -85,6 +85,22 @@ class AppariementConcurrentTest {
     }
 
     @Test
+    void should_match_again_after_a_crash_left_an_encounter_open() {
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        Participation oubliee = apparierDeux(a, b);
+        rencontres.enregistrer(oubliee, Instant.now());
+        file.liberer(oubliee, false);
+
+        Participation nouvelle = apparierDeux(a, b);
+        rencontres.enregistrer(nouvelle, Instant.now());
+
+        assertThat(jdbc.sql("SELECT raison_fin FROM rencontre WHERE id = ?")
+                .param(oubliee.rencontreId()).query(String.class).single()).isEqualTo("ERREUR_SERVEUR");
+        assertThat(rencontres.terminer(nouvelle.rencontreId(), RaisonFin.ARRET, Instant.now())).isTrue();
+    }
+
+    @Test
     void should_not_reunite_visitors_who_just_left_each_other() {
         UUID a = UUID.randomUUID();
         UUID b = UUID.randomUUID();

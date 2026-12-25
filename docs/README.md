@@ -99,6 +99,7 @@ Une ADR explique un choix : le contexte, les options comparées, la décision et
 | [0010](adr/0010-conventions-schema-donnees.md) | Conventions de base de données | proposé |
 | [0011](adr/0011-paiement-mobile-money.md) | Paiement mobile | **abandonné** |
 | [0012](adr/0012-service-python-analyse-media.md) | Service Python `analyse-media` | proposé |
+| [0013](adr/0013-visiteur-par-cookie-signe.md) | Visiteur reconnu par un seul cookie signé, sans JWT ni ticket | proposé |
 
 Une ADR validée passe au statut `accepté`. Si un choix change ensuite, on écrit une nouvelle ADR qui remplace l'ancienne.
 

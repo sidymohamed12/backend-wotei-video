@@ -2,7 +2,7 @@
 
 ## Statut
 
-proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy.
+proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy. **Jetons et tickets remplacés par l'ADR 0013.**
 
 **Interprétation à confirmer** : le message de Sidy « pas connexion facultatif » a été compris comme un accès en invité sans compte, avec une connexion facultative. Ce point doit être confirmé. L'e-mail est écarté, puisqu'au Sénégal tout le monde n'en a pas.
 

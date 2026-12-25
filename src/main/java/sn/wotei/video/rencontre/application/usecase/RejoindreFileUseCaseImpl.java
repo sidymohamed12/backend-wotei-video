@@ -6,7 +6,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import sn.wotei.video.rencontre.domain.exception.PaysFermeException;
+import sn.wotei.video.shared.domain.exception.PaysFermeException;
 import sn.wotei.video.rencontre.domain.model.Participation;
 import sn.wotei.video.rencontre.domain.model.RaisonAnnoncee;
 import sn.wotei.video.rencontre.domain.model.RaisonFin;
@@ -15,7 +15,7 @@ import sn.wotei.video.rencontre.domain.port.in.RejoindreFileUseCase;
 import sn.wotei.video.rencontre.domain.port.in.TerminerRencontreUseCase;
 import sn.wotei.video.rencontre.domain.port.out.FileAttentePort;
 import sn.wotei.video.rencontre.domain.port.out.NotificationRencontrePort;
-import sn.wotei.video.rencontre.domain.port.out.PaysOuvertPort;
+import sn.wotei.video.shared.domain.port.out.PaysOuvertPort;
 import sn.wotei.video.rencontre.domain.port.out.RencontreRepository;
 
 @Slf4j

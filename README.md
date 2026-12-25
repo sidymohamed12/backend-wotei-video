@@ -9,7 +9,7 @@ Deux visiteurs anonymes peuvent être mis en relation, se voir en vidéo, discut
 | Feature | Rôle | État |
 |---|---|---|
 | `shared`, `config` | erreurs, filtres, limitation de débit, sécurité | fait |
-| `acces` | visiteurs invités, connexion | prévu |
+| `acces` | entrée sans compte : règles, 18 ans déclarés, anti-robot, cookie signé | fait, sans Google |
 | `rencontre` | mise en relation, vidéo, chat, Suivant et Arrêter | fait, sans reprise après coupure |
 | `moderation` | signalements, sanctions | prévu |
 
@@ -41,7 +41,7 @@ Le service `analyse-media` de ces fichiers est **factice** : il ne regarde pas l
 
 ## Essayer la vidéo
 
-Avec l'application lancée, servir la page d'essai, puis l'ouvrir dans deux onglets sur http://localhost:4200 :
+Avec l'application lancée, servir la page d'essai, puis ouvrir **une fois http://localhost:4200 et une fois http://127.0.0.1:4200**. Ces deux adresses ont chacune leur cookie, donc deux visiteurs différents. Deux onglets de la même adresse seraient le même visiteur, et le second fermerait le premier :
 
 ```bash
 python3 -m http.server 4200 --bind 127.0.0.1 -d outils/essai-video
@@ -85,6 +85,10 @@ L'application n'écoute que sur `127.0.0.1:8080`, derrière un proxy HTTPS à in
 
 - **remplacer** l'en-tête `X-Forwarded-For` reçu, sinon un client peut choisir son IP et échapper à la limitation de débit ;
 - n'ouvrir que `/api` et `/ws` vers l'extérieur, `/ws` en WebSocket.
+
+Le front et l'API doivent être sur le même domaine, par exemple `wotei.example` et `api.wotei.example`, avec `COOKIE_DOMAINE=wotei.example`. Sinon le navigateur n'envoie pas le cookie du visiteur (ADR 0013).
+
+`ACCES_CODES_INVITATION` limite l'entrée aux personnes qui ont un code. Laisser vide ouvre le site à tous. Turnstile (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`) est obligatoire.
 
 Le relais vidéo Cloudflare est obligatoire en production (`CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_KEY_SECRET`). Sans lui, chaque personne pourrait lire l'adresse IP de l'autre : l'application refuse donc de démarrer.
 

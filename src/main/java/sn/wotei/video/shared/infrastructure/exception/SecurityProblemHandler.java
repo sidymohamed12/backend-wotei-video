@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 public class SecurityProblemHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
 
     private static final String API_PREFIX = "/api/";
+    private static final String WEBSOCKET_PREFIX = "/ws/";
 
     private final ProblemDetailWriter writer;
 
@@ -23,7 +24,8 @@ public class SecurityProblemHandler implements AuthenticationEntryPoint, AccessD
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException exception)
             throws IOException {
-        if (request.getRequestURI().startsWith(API_PREFIX)) {
+        String path = request.getRequestURI();
+        if (path.startsWith(API_PREFIX) || path.startsWith(WEBSOCKET_PREFIX)) {
             writer.write(response, HttpStatus.UNAUTHORIZED, "NON_AUTHENTIFIE", "Authentification requise.");
             return;
         }

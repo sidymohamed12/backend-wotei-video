@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.net.URI;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
@@ -21,6 +22,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -28,6 +30,9 @@ import org.springframework.web.socket.WebSocketHttpHeaders;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
+import sn.wotei.video.acces.domain.model.Visiteur;
+import sn.wotei.video.acces.domain.port.out.VisiteurRepository;
+import sn.wotei.video.acces.infrastructure.security.CookieVisiteur;
 import sn.wotei.video.support.TestContainers;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -38,6 +43,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Import(TestContainers.class)
 class RencontreWebSocketTest {
 
+    private static final String REGLES = "2026-12";
     private static final String FRONT = "https://front.test";
     private static final String REJOINDRE = "{\"v\":1,\"type\":\"file.rejoindre\",\"data\":{\"pays\":\"SN\"}}";
     private static final String TROUVE = "appariement.trouve";
@@ -50,6 +56,12 @@ class RencontreWebSocketTest {
     private final Client awa = new Client();
     private final Client moussa = new Client();
     private final Client intrus = new Client();
+
+    @Autowired
+    private VisiteurRepository visiteurs;
+
+    @Autowired
+    private CookieVisiteur cookies;
 
     @LocalServerPort
     private int port;
@@ -174,8 +186,48 @@ class RencontreWebSocketTest {
     }
 
     @Test
+    void should_refuse_visitor_without_valid_cookie() {
+        assertThatThrownBy(() -> awa.ouvrir(FRONT, null)).hasStackTraceContaining("401");
+        assertThatThrownBy(() -> awa.ouvrir(FRONT, "visiteur=" + UUID.randomUUID() + ".faux"))
+                .hasStackTraceContaining("401");
+    }
+
+    @Test
+    void should_refuse_visitor_who_has_not_accepted_current_rules() {
+        String cookie = cookiePour("2020-01");
+
+        assertThatThrownBy(() -> awa.ouvrir(FRONT, cookie)).hasStackTraceContaining("401");
+    }
+
+    @Test
+    void should_keep_only_last_connection_of_a_visitor() throws Exception {
+        String cookie = cookiePour(REGLES);
+        awa.ouvrir(FRONT, cookie);
+        awa.envoyer(REJOINDRE);
+        awa.attendre("file.en-attente");
+
+        moussa.ouvrir(FRONT, cookie);
+
+        assertThat(awa.fermeture.get(5, TimeUnit.SECONDS).getCode()).isEqualTo(4409);
+        moussa.envoyer("{\"v\":1,\"type\":\"ping\"}");
+        assertThat(moussa.attendre("pong")).isNotNull();
+        intrus.ouvrir(FRONT);
+        intrus.envoyer(REJOINDRE);
+        intrus.attendre("file.en-attente");
+        moussa.envoyer(REJOINDRE);
+        assertThat(moussa.attendre(TROUVE)).isNotNull();
+    }
+
+    @Test
     void should_refuse_foreign_origin() {
         assertThatThrownBy(() -> awa.ouvrir("https://mechant.test")).hasStackTraceContaining("403");
+    }
+
+    private String cookiePour(String reglesVersion) {
+        UUID visiteurId = UUID.randomUUID();
+        visiteurs.enregistrer(new Visiteur(visiteurId, "SN", reglesVersion, Instant.now()));
+        ResponseCookie cookie = cookies.creer(visiteurId);
+        return cookie.getName() + "=" + cookie.getValue();
     }
 
     private UUID mettreEnRelation() throws Exception {
@@ -201,8 +253,15 @@ class RencontreWebSocketTest {
         private WebSocketSession session;
 
         void ouvrir(String origine) throws Exception {
+            ouvrir(origine, cookiePour(REGLES));
+        }
+
+        void ouvrir(String origine, String cookie) throws Exception {
             WebSocketHttpHeaders entetes = new WebSocketHttpHeaders();
             entetes.set(HttpHeaders.ORIGIN, origine);
+            if (cookie != null) {
+                entetes.set(HttpHeaders.COOKIE, cookie);
+            }
             session = new StandardWebSocketClient()
                     .execute(this, entetes, URI.create("ws://localhost:" + port + "/ws/v1"))
                     .get(ATTENTE_SECONDES, TimeUnit.SECONDS);

@@ -190,7 +190,7 @@ Le service interne Python est joint par `ClassifieurImagePort`, propre à `moder
 |---|---|
 | `V1__socle_technique.sql` | `shedlock`, `idempotency_key`, `processed_event` |
 | `V2__politique_pays.sql` | `politique_pays` (code ISO en PK, `actif`, langues, rétentions, contacts des autorités) + ligne `SN` active |
-| `V4__acces.sql` | `invitation`, `visiteur`, `appareil`, `refresh_token`, `journal_connexion` |
+| `V4__visiteur.sql` | `visiteur` (fait, voir l'ADR 0013). Prévus au départ, non construits : `invitation`, `visiteur`, `appareil`, `refresh_token`, `journal_connexion` |
 | `V3__rencontre.sql` | `rencontre`, `participant_rencontre` (fait) ; `blocage` viendra avec la modération |
 | `V5__moderation.sql` | `signalement`, `analyse_image`, `preuve`, `sanction`, `sanction_ancre`, `contestation`, `alerte_grave`, `journal_admin` |
 
@@ -359,3 +359,4 @@ Entre features, les références se font par UUID sans `@ManyToOne`. Il n'y a au
 | 25/12/2026 | Documentation placée dans le projet `wotei-video` et renommée. Trois incohérences corrigées : R1 bis sans effet (ADR 0007), blocage par ancre (visiteur, appareil, Google), index de `sanction_ancre` (ADR 0010) | Relecture avant installation dans le projet |
 | 25/12/2026 | Java 21 au lieu de Java 25. Projet Spring Boot 4.2.1 vide créé. Documentation placée dans le dépôt du back-end (`docs/`) | Choix de Sidy |
 | 25/12/2026 | `rencontre` construite avant `acces`, sans accès invité : la connexion WebSocket est anonyme et le serveur donne à chacune un identifiant temporaire. Pas de ticket pour l'instant. Les serveurs de relais sont demandés par la socket, et seulement pendant une rencontre, car ils sont payants. L'appariement est retenté à chaque `ping` et non par une tâche planifiée. Restent à faire : reprise après coupure, « Je suis », copie du chat pour les signalements, blocages. `V3` et `V4` sont échangées | Choix de Sidy : commencer directement par la vidéo |
+| 25/12/2026 | Accès construit avec un seul cookie signé (ADR 0013) : `GET /acces` et `POST /acces/visiteurs`. Les jetons, `/auth/*` et `/rtc/tickets` du §4.1 ne sont plus prévus | Bloc 2 demandé par Sidy, simplifié faute de compte |

@@ -1,6 +1,4 @@
-package sn.wotei.video.rencontre.domain.exception;
-
-import sn.wotei.video.shared.domain.exception.BusinessRuleException;
+package sn.wotei.video.shared.domain.exception;
 
 public class PaysFermeException extends BusinessRuleException {
 

@@ -3,6 +3,9 @@ package sn.wotei.video.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Duration;
@@ -15,6 +18,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -58,6 +62,11 @@ class ProdProfileTest {
         registry.add("REDIS_PASSWORD", () -> REDIS_PASSWORD);
         registry.add("CLOUDFLARE_TURN_KEY_ID", () -> "cle-de-test");
         registry.add("CLOUDFLARE_TURN_KEY_SECRET", () -> "secret-de-test");
+        registry.add("VISITEUR_COOKIE_SECRET", () -> "secret-de-test-secret-de-test-secret-de-test");
+        registry.add("TURNSTILE_SITE_KEY", () -> "cle-de-test");
+        registry.add("TURNSTILE_SECRET", () -> "secret-de-test");
+        registry.add("ACCES_CODES_INVITATION", () -> "DAKAR-2026, AMIS-2026");
+        registry.add("COOKIE_DOMAINE", () -> "wotei.example");
         registry.add("CORS_ALLOWED_ORIGINS", () -> "https://wotei.example");
     }
 
@@ -70,6 +79,20 @@ class ProdProfileTest {
     @ValueSource(strings = {"/", "/v3/api-docs", "/swagger-ui/index.html", "/actuator/env"})
     void should_hide_documentation_and_internals(String path) throws Exception {
         mockMvc.perform(get(path).with(user("visiteur"))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void should_ask_for_invitation_and_protect_cookies() throws Exception {
+        mockMvc.perform(get("/api/v1/acces"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.surInvitation").value(true))
+                .andExpect(jsonPath("$.cleTurnstile").value("cle-de-test"))
+                .andExpect(cookie().domain("XSRF-TOKEN", "wotei.example"));
+
+        mockMvc.perform(post("/api/v1/acces/visiteurs").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"reglesVersion": "2026-12", "majeurDeclare": true, "pays": "SN", "codeInvitation": "FAUX"}"""))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("INVITATION_INVALIDE"));
     }
 
     @Test

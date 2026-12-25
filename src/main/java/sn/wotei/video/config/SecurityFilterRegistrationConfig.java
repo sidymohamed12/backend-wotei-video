@@ -5,6 +5,7 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.filter.OncePerRequestFilter;
+import sn.wotei.video.acces.infrastructure.security.VisiteurAuthenticationFilter;
 import sn.wotei.video.shared.infrastructure.ratelimit.RateLimitFilter;
 import sn.wotei.video.shared.infrastructure.web.filter.BrowserNavigationBlockFilter;
 import sn.wotei.video.shared.infrastructure.web.filter.OriginCheckFilter;
@@ -15,6 +16,12 @@ public class SecurityFilterRegistrationConfig {
 
     @Bean
     public FilterRegistrationBean<RateLimitFilter> rateLimitRegistration(RateLimitFilter filter) {
+        return disabled(filter);
+    }
+
+    @Bean
+    public FilterRegistrationBean<VisiteurAuthenticationFilter> visiteurRegistration(
+            VisiteurAuthenticationFilter filter) {
         return disabled(filter);
     }
 
