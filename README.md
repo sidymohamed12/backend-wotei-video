@@ -11,7 +11,7 @@ Deux visiteurs anonymes peuvent être mis en relation, se voir en vidéo, discut
 | `shared`, `config` | erreurs, filtres, limitation de débit, sécurité | fait |
 | `acces` | entrée sans compte : règles, 18 ans déclarés, anti-robot, cookie signé | fait, sans Google |
 | `rencontre` | mise en relation, vidéo, chat, Suivant et Arrêter | fait, l'appel survit à une coupure de 10 s |
-| `moderation` | signalements, sanctions | prévu |
+| `moderation` | signalement, blocage, suspension automatique, contestation | fait en partie : ni images, ni administration, ni alertes |
 
 ## Architecture
 
