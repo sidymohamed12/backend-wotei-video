@@ -18,12 +18,17 @@
 <body>
 <h1>Essai vidéo</h1>
 <p id="etat" role="status">Prêt.</p>
+<form id="entree" hidden>
+  <label><input type="checkbox" id="majeur"> J'ai 18 ans ou plus et j'accepte les règles</label>
+  <input id="code" placeholder="Code d'invitation" aria-label="Code d'invitation" hidden>
+  <button>Entrer</button>
+</form>
 <div class="videos">
   <video id="pair" autoplay playsinline aria-label="Vidéo de l'autre personne"></video>
   <video id="moi" autoplay playsinline muted aria-label="Ma vidéo"></video>
 </div>
 <div class="actions">
-  <button id="demarrer">Démarrer</button>
+  <button id="demarrer" disabled>Démarrer</button>
   <button id="suivant" disabled>Suivant</button>
   <button id="arreter" disabled>Arrêter</button>
   <label><input type="checkbox" id="factice"> Image de test au lieu de la caméra</label>
@@ -32,7 +37,8 @@
 <form id="formulaire"><input id="texte" maxlength="500" placeholder="Message" aria-label="Message"><button>Envoyer</button></form>
 <script>
 // Page de développement seulement. Le vrai site sera l'application Angular.
-const SERVEUR = new URLSearchParams(location.search).get('serveur') || 'ws://localhost:8080/ws/v1';
+const API = new URLSearchParams(location.search).get('api') || `http://${location.hostname}:8080`;
+const SERVEUR = `${API.replace('http', 'ws')}/ws/v1`;
 const $ = id => document.getElementById(id);
 let socket, pc, flux, rencontreId, role, actif = false, candidats = [], minuterie, battement, suite = Promise.resolve();
 
@@ -118,6 +124,27 @@ async function recevoir(m) {
   }
 }
 
+let reglesVersion;
+async function consulterAcces() {
+  const reponse = await fetch(`${API}/api/v1/acces`, { credentials: 'include' });
+  const acces = await reponse.json();
+  reglesVersion = acces.reglesVersion;
+  $('entree').hidden = acces.pret; $('code').hidden = !acces.surInvitation; $('demarrer').disabled = !acces.pret;
+  etat(acces.pret ? 'Prêt.' : 'Acceptez les règles pour entrer.');
+}
+$('entree').onsubmit = async e => {
+  e.preventDefault();
+  const csrf = document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '';
+  const reponse = await fetch(`${API}/api/v1/acces/visiteurs`, {
+    method: 'POST', credentials: 'include',
+    headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': csrf },
+    body: JSON.stringify({ reglesVersion, majeurDeclare: $('majeur').checked, pays: 'SN',
+      codeInvitation: $('code').value || null }),
+  });
+  if (reponse.ok) await consulterAcces(); else etat((await reponse.json()).detail);
+};
+consulterAcces().catch(() => etat('Serveur injoignable.'));
+
 $('demarrer').onclick = async () => {
   try { flux ??= await ouvrirCamera(); } catch (e) { etat(`Caméra indisponible : ${e.message}`); return; }
   $('moi').srcObject = flux; actif = true;
@@ -126,8 +153,8 @@ $('demarrer').onclick = async () => {
   socket.onopen = () => { battement = setInterval(() => envoyer('ping', {}, null), 10000); rejoindre(); };
   // Un message à la fois, dans l'ordre reçu.
   socket.onmessage = e => { suite = suite.then(() => recevoir(JSON.parse(e.data))).catch(e => etat(e.message)); };
-  socket.onclose = () => { clearInterval(battement); fermerAppel(); actif = false;
-    $('demarrer').disabled = false; $('arreter').disabled = true; etat('Déconnecté.'); };
+  socket.onclose = ({ code }) => { clearInterval(battement); fermerAppel(); actif = false;
+    $('demarrer').disabled = false; $('arreter').disabled = true; etat(code === 4409 ? 'Ouvert dans un autre onglet.' : 'Déconnecté.'); };
 };
 $('suivant').onclick = () => { $('suivant').disabled = true; envoyer('session.suivant'); };
 $('arreter').onclick = () => { actif = false; if (rencontreId) envoyer('session.arreter'); socket.close(); };
