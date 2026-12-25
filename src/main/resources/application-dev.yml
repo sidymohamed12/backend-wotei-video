@@ -1,0 +1,32 @@
+# Développement local. Valeurs pratiques, sans aucun usage en production.
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://localhost:8080}
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/wotei}
+    username: ${DB_USERNAME:wotei}
+    password: ${DB_PASSWORD:wotei}
+    hikari:
+      leak-detection-threshold: 20000
+  jpa:
+    properties:
+      hibernate:
+        generate_statistics: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG

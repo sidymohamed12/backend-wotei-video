@@ -1,0 +1,17 @@
+# Tests : PostgreSQL et Redis viennent de Testcontainers.
+app:
+  cors:
+    allowed-origins: https://front.test
+  rate-limit:
+    defaut-par-minute: 100000
+    sensible-par-minute: 100000
+
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 3
+  jpa:
+    properties:
+      hibernate:
+        query:
+          fail_on_pagination_over_collection_fetch: true
