@@ -1,0 +1,121 @@
+# Flux prévu : détection, signalement, sanction automatique, contestation et alertes graves
+
+Ce flux est **à construire** (ADR 0007, 0008 et 0012). Il n'y a **pas de modérateurs**. Les règles R0 à R2 et leur graduation sont celles de l'ADR 0007, et nulle part ailleurs.
+
+## 1. Détection sur le flux reçu
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Visiteur B (récepteur)
+    participant API as API /moderation/echantillons
+    participant MO as moderation
+    participant PY as analyse-media (Python, interne)
+    participant R as rencontre
+    participant A as Visiteur A (émetteur)
+
+    B->>B: NSFWJS : 1 image toutes les 3 s, puis toutes les 10 s
+    alt score local ≥ 0,3, ou modèle local absent ou lent (verdict demandé)
+        B->>B: flou maintenu ou rétabli
+        B->>API: POST {rencontreId, sens: RECU, motif: SUSPECT | VERDICT, image}
+        API->>MO: AnalyserEchantillonUseCase (pool borné)
+        MO->>MO: B participant de la rencontre, active ou finie depuis moins de 2 min ?
+        MO->>PY: POST /v1/images/analyses (délai max 2 s)
+        PY-->>MO: scores {nudite_explicite: 0,95}
+        MO-->>B: verdict {sur: false} (réponse synchrone si VERDICT)
+        alt nudite_explicite ≥ 0,9 et B est un rapporteur fiable
+            MO->>MO: image conservée comme preuve (S3 chiffré, sha256)
+            MO->>MO: PolitiqueSanction : R1, graduation 24 h / 7 j / 30 j
+            MO-->>R: event SanctionPrononcee {ancres de A, fin}
+            R->>R: fin de la rencontre (MODERATION) et blocage réciproque
+            R-->>A: moderation.suspendu {jusqua}, fermeture 4403
+            R-->>B: session.terminee {raison: MODERATION}
+        else score élevé, mais B n'est pas fiable
+            MO->>MO: image supprimée, seul le score est gardé, aucun effet (R1 bis)
+        else score < 0,9
+            MO->>MO: image supprimée, seul le score est gardé
+        end
+    end
+```
+
+Si `analyse-media` est indisponible, aucune sanction n'est prise et le flou reste côté client. Après 3 s sans verdict, le visiteur voit le bouton « Afficher quand même ».
+
+## 2. Signalement : effet immédiat R0, jamais de suspension sur le seul motif
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Visiteur B
+    participant API as API REST
+    participant MO as moderation
+    participant RD as Redis
+    participant PG as PostgreSQL
+    participant R as rencontre
+    participant ADM as Sidy (notification)
+
+    B->>B: capture de la vidéo reçue au moment du clic + 3 images en mémoire
+    B->>API: POST /api/v1/signalements (Idempotency-Key) {rencontreId, motif}
+    API->>MO: CreerSignalementUseCase
+    MO->>MO: B participant ? rencontre terminée depuis moins de 10 min ?
+    MO->>PG: INSERT signalement (UNIQUE rencontre_id, auteur_id)
+    MO->>RD: copie de chat:{rencontreId} (messages relayés par le serveur, non falsifiables)
+    MO-->>R: event SignalementCree
+    R->>R: R0 : fin de la rencontre et blocage réciproque (visiteur, appareil, sub)
+    API-->>B: 201 {signalementId}
+    B->>API: POST /signalements/{id}/preuves (≤ 4 JPEG)
+    MO->>MO: preuves → analyse-media, R1 possible si B est fiable
+    MO->>MO: R2 : 3 rapporteurs fiables distincts en 24 h ?
+    alt motif MINEUR ou CHANTAGE
+        MO->>MO: preuves gelées, alerte_grave OUVERTE
+        MO-->>ADM: e-mail ou Telegram (aucune donnée sensible dans le message)
+    end
+```
+
+## 3. Contestation et traitement par Sidy
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant A as Visiteur sanctionné
+    participant API as API REST
+    participant MO as moderation
+    participant S as Sidy (page admin)
+
+    A->>API: GET /api/v1/sanctions/moi
+    A->>API: POST /api/v1/sanctions/{id}/contestations {texte}
+    API->>MO: une contestation par sanction (UNIQUE)
+    S->>API: GET /api/v1/admin/contestations (projection)
+    S->>API: GET /api/v1/admin/contestations/{id} (preuves floutées, URL de 5 min, accès journalisé)
+    S->>API: POST /api/v1/admin/contestations/{id}/decisions {MAINTENUE | ANNULEE}
+    alt ANNULEE
+        MO->>MO: sanction levée, compteur de graduation corrigé
+        MO->>MO: les rapporteurs à l'origine perdent en fiabilité
+        MO-->>A: event SanctionLevee
+    end
+```
+
+Si Sidy ne traite pas la contestation, la sanction expire d'elle-même : il n'y a pas de bannissement définitif.
+
+## 4. Contournement des sanctions (limite connue)
+
+```mermaid
+flowchart TD
+    V["Nouvelle visite"] --> G{"sub Google sanctionné ?"}
+    G -- oui --> X["Refus jusqu'à la fin de la sanction"]
+    G -- non --> D{"Cookie d'appareil sanctionné ?"}
+    D -- oui --> X
+    D -- non --> N["Accès normal"]
+    N -.-> L["Limite : cookies vidés ou navigation privée<br/>= nouvel invité non sanctionné"]
+```
+
+Atténuations :
+- Turnstile à la création de chaque invité ;
+- rate-limit par IP, avec des seuils larges à cause du CGNAT ;
+- un nouvel invité n'est jamais rapporteur fiable pendant 24 h ;
+- jamais de sanction par IP.
+
+En phase B, il faudra un ancrage plus fort : numéro de téléphone, ou vérification d'âge (porte de la phase B dans le plan).
+
+## 5. Alerte grave : ce qui est préparé
+
+En phase A, une alerte `MINEUR` ou `CHANTAGE` gèle les preuves et prévient Sidy. Sidy marque l'alerte `TRAITEE` sur la page d'administration, avec une note. Le signalement aux autorités (DSC : https://signalementcyber.dgpn.sn/, portail CAPE / IWF) suit une procédure qui reste à écrire avec un juriste. C'est une condition de la phase B.

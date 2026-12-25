@@ -1,0 +1,52 @@
+# 0007 — Modération automatique sans modérateurs : flou protecteur côté client, analyse serveur, sanctions graduées et protégées contre les faux rapporteurs
+
+## Statut
+
+proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy, en particulier les règles de sanction (« pour la suspension, pensons-y bien »).
+
+## Contexte
+
+- Il n'y a **pas de modérateurs** : toute décision ordinaire est automatique. Sidy n'intervient que sur une page d'administration minimale (contestations, alertes graves), et ce n'est pas une équipe de modération.
+- Le média est chiffré de bout en bout et relayé (ADR 0002) : le serveur ne voit pas les flux. La détection repose sur le **client récepteur**, qui est honnête quand il appartient à la victime.
+- Les visiteurs sont pour la plupart des **invités** (ADR 0006). Un abuseur peut donc multiplier les identités pour faire sanctionner quelqu'un, et derrière le CGNAT une même IP ne prouve rien.
+- OmeTV bannit automatiquement après plusieurs plaintes rapprochées, et « tient compte de facteurs visant à éviter les bans injustifiés », sans dire lesquels.
+
+Volume au maximum (calculs dans l'annexe des coûts) :
+- 540 000 minutes-utilisateur par mois ;
+- environ **3,78 millions d'images analysées sur les téléphones** ;
+- environ **227 000 images envoyées au serveur** (5 % de cas suspects, le repli quand le modèle local manque, et les captures jointes aux signalements).
+
+## Chaîne de détection
+
+1. **Flou protecteur sur le client récepteur.** La vidéo distante reste floutée **tant qu'aucune image n'a été jugée sûre**. Pas de plafond de durée : le flou ne se lève jamais tout seul. Le modèle local est NSFWJS (MobileNetV2, licence MIT), chargé à la demande et mis en cache par le service worker. Il analyse une image toutes les 3 s au début de l'appel, puis toutes les 10 s.
+2. **Si le modèle local ne se charge pas, ou s'il met plus de 2 s à rendre son verdict** sur un appareil lent : la première image est envoyée au serveur pour un verdict, rendu en moins d'une seconde la plupart du temps. Si le serveur ne répond pas non plus en 3 s, le flou reste et un bouton **« Afficher quand même »** apparaît. C'est le choix explicite d'un adulte, valable pour cette rencontre seulement.
+3. **Image suspecte** (score local ≥ 0,3) : le flou est remis immédiatement et l'image part au serveur (`POST /moderation/echantillons`).
+4. **Analyse serveur** par le service Python `analyse-media` (ADR 0012). L'image est **supprimée dès qu'elle a été analysée**. Seuls restent le score, le modèle et sa version, l'horodatage et les identifiants. **Il n'y a pas d'échantillon d'audit** : le calibrage se fait hors ligne, sur des jeux de test, jamais sur des images d'utilisateurs. Seule exception : une image au-dessus du seuil de sanction devient une **preuve** (ADR 0008).
+
+## Règles de sanction (identiques partout dans le plan, les flux et l'admin)
+
+**Rapporteur fiable** : un visiteur rattaché à un compte Google, ou invité en phase A, ou dont l'appareil a au moins 24 h et au moins 3 rencontres de plus de 30 s. Il ne doit pas être lui-même sanctionné ni marqué « rapporteur abusif ». Est marqué abusif un visiteur qui signale plus de 50 % de ses rencontres sur 24 h (au moins 6 signalements), ou dont 2 signalements ont mené à une sanction ensuite annulée.
+
+| # | Déclencheur | Effet |
+|---|---|---|
+| R0 | **N'importe quel signalement**, quel qu'en soit le motif | Fin immédiate de la rencontre et blocage réciproque des deux visiteurs, de leurs appareils et de leurs `sub` Google (ils ne se recroiseront plus). **Aucune suspension.** |
+| R1 | Image venue d'un **rapporteur fiable** avec un score serveur ≥ 0,9 en « nudité explicite » | Sanction graduée sur l'ancre de la personne signalée |
+| R2 | **3 signalements** de **3 rapporteurs fiables distincts** (appareils distincts, `sub` Google distincts s'il y en a) en **24 h glissantes** | Sanction graduée |
+| R1 bis | Même image, mais venue d'un rapporteur non fiable | Image supprimée, seul le score est gardé. **Aucun effet** : elle ne compte pas dans R2, réservée aux rapporteurs fiables |
+
+**Graduation**, calculée sur 90 jours glissants pour la même ancre : 1re sanction **24 h**, 2e **7 jours**, 3e et suivantes **30 jours**. **Pas de bannissement définitif automatique.** Il n'y a aucune revue humaine avant la sanction, puisqu'il n'y a pas de modérateurs. Le garde-fou est **après coup** : une contestation par sanction, traitée par Sidy sur la page d'administration. Une sanction annulée pénalise la fiabilité de ceux qui l'ont provoquée.
+
+**Pourquoi c'est difficile à détourner** : l'appariement est aléatoire, donc un abuseur ne choisit pas qui il rencontre. Pour atteindre R2, il lui faudrait retomber sur sa cible avec 3 identités fiables différentes, chacune âgée d'au moins 24 h, en moins de 24 h. Pour R1, il lui faudrait une identité fiable et une fausse image. Ce risque reste possible : il est mesuré (taux d'annulation des sanctions) et borné par la graduation et la contestation.
+
+**Alertes graves** : les motifs `MINEUR` (l'interlocuteur semble mineur) et `CHANTAGE` (sextorsion, menaces) appliquent R0, gèlent automatiquement les preuves et **notifient Sidy** par e-mail ou par Telegram. **Aucune suspension automatique sur le seul motif.** La suite (signalement à la police, conservation) relève de la procédure de la phase B.
+
+## Conséquences
+
+- Feature `moderation` : `ClassifieurImagePort`, `StockagePreuvePort`, service de domaine `PolitiqueSanction` (règles R0 à R2, graduation), `NotificationAlertePort`.
+- Indicateurs : taux de sanctions annulées (au-delà de 10 %, on relève les seuils), rapporteurs abusifs, part des appareils sans modèle local.
+- **Évaluation obligatoire avant la phase B** : taux de faux positifs et de faux négatifs du modèle local et du modèle serveur, sur des images non sexuelles de personnes à peau foncée en lumière faible, et sur un jeu adulte autorisé.
+
+## Sources
+
+- Règles OmeTV (bannissement automatique après plusieurs plaintes rapprochées, capture d'écran et messages joints) : https://ome.tv/rules/ (consulté le 25/12/2026).
+- NSFWJS, licence MIT : https://github.com/infinitered/nsfwjs (officiel, consulté le 25/12/2026).
