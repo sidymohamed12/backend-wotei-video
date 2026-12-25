@@ -4,13 +4,13 @@ Chat vidéo aléatoire en direct, pensé d'abord pour le Sénégal. Ce dépôt c
 
 ## État
 
-Socle technique en place : configuration, sécurité, base de données, Redis, Docker, CI. **Aucune fonctionnalité métier n'est encore écrite.** La suite est décrite dans `docs/plans/wotei-video-mvp.md`.
+Deux visiteurs anonymes peuvent être mis en relation, se voir en vidéo, discuter et passer au suivant. **Il n'y a encore ni modération, ni signalement, ni contrôle d'âge : ne pas ouvrir au public.** La suite est décrite dans `docs/plans/wotei-video-mvp.md`.
 
 | Feature | Rôle | État |
 |---|---|---|
 | `shared`, `config` | erreurs, filtres, limitation de débit, sécurité | fait |
 | `acces` | visiteurs invités, connexion | prévu |
-| `rencontre` | mise en relation, signalisation | prévu |
+| `rencontre` | mise en relation, vidéo, chat, Suivant et Arrêter | fait, sans reprise après coupure |
 | `moderation` | signalements, sanctions | prévu |
 
 ## Architecture
@@ -36,6 +36,18 @@ Sans profil explicite, l'application démarre en `dev`. Swagger est sur http://l
 `docker-compose.mid-dev.yml` lance la même chose sans PostgreSQL, pour utiliser celui de la machine. Si un port est déjà pris, changer `DEV_DB_PORT`, `DEV_REDIS_PORT` ou `DEV_ANALYSE_MEDIA_PORT`, et adapter `DB_URL` ou `REDIS_PORT` au lancement de l'application.
 
 Le service `analyse-media` de ces fichiers est **factice** : il ne regarde pas les images et les déclare toutes saines. Il n'existe pas en production.
+
+## Essayer la vidéo
+
+Avec l'application lancée, servir la page d'essai, puis l'ouvrir dans deux onglets sur http://localhost:4200 :
+
+```bash
+python3 -m http.server 4200 --bind 127.0.0.1 -d outils/essai-video
+```
+
+Cocher « Image de test » pour se passer de caméra. Cette page sert au développement seulement.
+
+Les messages échangés sur `/ws/v1` sont décrits au §4.2 de `docs/plans/wotei-video-mvp.md`. Le client doit envoyer un `ping` toutes les 10 secondes : sans message pendant 30 secondes, le serveur coupe la connexion.
 
 ## Configuration
 
@@ -70,7 +82,9 @@ docker compose --env-file .env -f docker-compose.prod.yml up -d
 L'application n'écoute que sur `127.0.0.1:8080`, derrière un proxy HTTPS à installer sur le serveur. Ce proxy doit :
 
 - **remplacer** l'en-tête `X-Forwarded-For` reçu, sinon un client peut choisir son IP et échapper à la limitation de débit ;
-- n'ouvrir que `/api` vers l'extérieur.
+- n'ouvrir que `/api` et `/ws` vers l'extérieur, `/ws` en WebSocket.
+
+Le relais vidéo Cloudflare est obligatoire en production (`CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_KEY_SECRET`). Sans lui, chaque personne pourrait lire l'adresse IP de l'autre : l'application refuse donc de démarrer.
 
 La CI lance les tests et construit l'image. Elle ne la publie pas encore.
 

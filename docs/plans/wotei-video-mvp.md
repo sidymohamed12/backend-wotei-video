@@ -150,6 +150,7 @@ Enveloppe de chaque message : `{ "v": 1, "type": "…", "id": "…", "rencontreI
 | Sens | Type | `data` |
 |---|---|---|
 | Client → serveur | `file.rejoindre` (Démarrer) / `file.quitter` | `{pays, autresPays}` / `{}` |
+| Dans les deux sens | `rtc.serveurs-ice` | demande `{}`, réponse `{iceServers, iceTransportPolicy}` |
 | Serveur → client | `file.en-attente` | `{enLigneApprox}` |
 | Serveur → client | `appariement.trouve` | `{role, pair:{pays}, modeMedia: RELAIS}` |
 | Client ↔ client, via le serveur | `rtc.offre`, `rtc.reponse`, `rtc.ice` | `{sdp, iceRestart?}` / `{candidate}` |
@@ -189,8 +190,8 @@ Le service interne Python est joint par `ClassifieurImagePort`, propre à `moder
 |---|---|
 | `V1__socle_technique.sql` | `shedlock`, `idempotency_key`, `processed_event` |
 | `V2__politique_pays.sql` | `politique_pays` (code ISO en PK, `actif`, langues, rétentions, contacts des autorités) + ligne `SN` active |
-| `V3__acces.sql` | `invitation`, `visiteur`, `appareil`, `refresh_token`, `journal_connexion` |
-| `V4__rencontre.sql` | `rencontre`, `participant_rencontre`, `blocage` |
+| `V4__acces.sql` | `invitation`, `visiteur`, `appareil`, `refresh_token`, `journal_connexion` |
+| `V3__rencontre.sql` | `rencontre`, `participant_rencontre` (fait) ; `blocage` viendra avec la modération |
 | `V5__moderation.sql` | `signalement`, `analyse_image`, `preuve`, `sanction`, `sanction_ancre`, `contestation`, `alerte_grave`, `journal_admin` |
 
 ### 5.2 Tables (colonnes clés, index de l'ADR 0010)
@@ -357,3 +358,4 @@ Entre features, les références se font par UUID sans `@ManyToOne`. Il n'y a au
 | 25/12/2026 | **Révision complète** : format OmeTV, web d'abord, ouverture 24 h sur 24, 900 utilisateurs par jour au maximum, aucun modérateur, aucune offre premium (ADR 0011 abandonné), aucune vérification d'âge pour l'instant, accès invité avec Google facultatif, sanctions automatiques R0 à R2, service Python (nouvel ADR 0012), relais forcé, porte entre les phases A et B. Les features `compte`, `verificationage` et `sanction` sont retirées. Le flux d'inscription par OTP est remplacé par le flux d'accès invité. Corrections de relecture 1 à 6 intégrées | Choix de Sidy et relecture du coordinateur |
 | 25/12/2026 | Documentation placée dans le projet `wotei-video` et renommée. Trois incohérences corrigées : R1 bis sans effet (ADR 0007), blocage par ancre (visiteur, appareil, Google), index de `sanction_ancre` (ADR 0010) | Relecture avant installation dans le projet |
 | 25/12/2026 | Java 21 au lieu de Java 25. Projet Spring Boot 4.2.1 vide créé. Documentation placée dans le dépôt du back-end (`docs/`) | Choix de Sidy |
+| 25/12/2026 | `rencontre` construite avant `acces`, sans accès invité : la connexion WebSocket est anonyme et le serveur donne à chacune un identifiant temporaire. Pas de ticket pour l'instant. Les serveurs de relais sont demandés par la socket, et seulement pendant une rencontre, car ils sont payants. L'appariement est retenté à chaque `ping` et non par une tâche planifiée. Restent à faire : reprise après coupure, « Je suis », copie du chat pour les signalements, blocages. `V3` et `V4` sont échangées | Choix de Sidy : commencer directement par la vidéo |
