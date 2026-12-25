@@ -56,6 +56,8 @@ class ProdProfileTest {
         registry.add("REDIS_HOST", REDIS::getHost);
         registry.add("REDIS_PORT", REDIS::getFirstMappedPort);
         registry.add("REDIS_PASSWORD", () -> REDIS_PASSWORD);
+        registry.add("CLOUDFLARE_TURN_KEY_ID", () -> "cle-de-test");
+        registry.add("CLOUDFLARE_TURN_KEY_SECRET", () -> "secret-de-test");
         registry.add("CORS_ALLOWED_ORIGINS", () -> "https://wotei.example");
     }
 

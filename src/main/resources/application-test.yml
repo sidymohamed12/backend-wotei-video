@@ -2,6 +2,8 @@
 app:
   cors:
     allowed-origins: https://front.test
+  relais:
+    force: false
   rate-limit:
     defaut-par-minute: 100000
     sensible-par-minute: 100000
