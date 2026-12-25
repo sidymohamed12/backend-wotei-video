@@ -33,7 +33,9 @@ docker compose -f docker-compose.dev.yml up -d
 
 Sans profil explicite, l'application démarre en `dev`. Swagger est sur http://localhost:8080/.
 
-`docker-compose.mid-dev.yml` lance la même chose sans PostgreSQL, pour utiliser celui de la machine. Si un port est déjà pris, changer `DEV_DB_PORT`, `DEV_REDIS_PORT` ou `DEV_ANALYSE_MEDIA_PORT`, et adapter `DB_URL` ou `REDIS_PORT` au lancement de l'application.
+`docker-compose.mid-dev.yml` lance la même chose sans PostgreSQL, pour utiliser celui de la machine : indiquer alors `DB_URL`, `DB_USERNAME` et `DB_PASSWORD`.
+
+PostgreSQL est exposé sur le port 55432 et Redis sur le 56379, pour ne pas gêner ceux déjà installés. Si un port est déjà pris, changer `DEV_DB_PORT`, `DEV_REDIS_PORT` ou `DEV_ANALYSE_MEDIA_PORT`, et adapter `DB_URL` ou `REDIS_PORT` au lancement de l'application.
 
 Le service `analyse-media` de ces fichiers est **factice** : il ne regarde pas les images et les déclare toutes saines. Il n'existe pas en production.
 
