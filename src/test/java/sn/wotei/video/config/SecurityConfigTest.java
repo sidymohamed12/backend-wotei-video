@@ -18,6 +18,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import sn.wotei.video.acces.infrastructure.security.CookieVisiteur;
 import sn.wotei.video.support.IntegrationTest;
 import sn.wotei.video.support.ProbeController;
 
@@ -128,7 +129,7 @@ class SecurityConfigTest {
     }
 
     private static Cookie authCookie() {
-        return new Cookie(SecurityConfig.REFRESH_COOKIE_NAME, "valeur");
+        return new Cookie(CookieVisiteur.NOM, "valeur");
     }
 
     private static MockHttpServletRequestBuilder write() {

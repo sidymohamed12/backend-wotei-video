@@ -3,6 +3,8 @@ app:
   timezone: ${APP_TIMEZONE:UTC}
   security:
     bloquer-navigation-directe: ${BLOQUER_NAVIGATION_DIRECTE:true}
+    # Domaine commun au front et à l'API, pour le jeton CSRF. Vide si tout est sur le même hôte.
+    cookie-domaine: ${COOKIE_DOMAINE:}
   cors:
     allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
     allowed-headers: Authorization,Content-Type,X-XSRF-TOKEN,X-Request-Id,Idempotency-Key
@@ -17,6 +19,18 @@ app:
     delai-redis: 500ms
   cache:
     ttl-defaut: ${CACHE_TTL_DEFAUT:10m}
+  acces:
+    regles-version: "2026-12"
+    codes-invitation: ${ACCES_CODES_INVITATION:}
+    cookie-secret: ${VISITEUR_COOKIE_SECRET:}
+    cookie-securise: true
+    cookie-duree: 365d
+  turnstile:
+    obligatoire: true
+    cle-site: ${TURNSTILE_SITE_KEY:}
+    secret: ${TURNSTILE_SECRET:}
+    url: https://challenges.cloudflare.com/turnstile/v0/siteverify
+    delai-appel: 3s
   rencontre:
     duree-etat: 2m
     silence-max: ${RENCONTRE_SILENCE_MAX:30s}

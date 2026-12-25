@@ -2,6 +2,10 @@
 app:
   cors:
     allowed-origins: https://front.test
+  acces:
+    cookie-secret: cle-reservee-aux-tests-automatiques-0123456789
+  turnstile:
+    obligatoire: false
   relais:
     force: false
   rate-limit:

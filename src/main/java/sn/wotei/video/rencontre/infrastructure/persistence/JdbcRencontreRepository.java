@@ -10,13 +10,12 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import sn.wotei.video.rencontre.domain.model.Participation;
 import sn.wotei.video.rencontre.domain.model.RaisonFin;
-import sn.wotei.video.rencontre.domain.port.out.PaysOuvertPort;
 import sn.wotei.video.rencontre.domain.port.out.RencontreRepository;
 
 /** SQL direct : deux insertions et une mise à jour conditionnelle, sans objet à charger. */
 @Repository
 @RequiredArgsConstructor
-public class JdbcRencontreRepository implements RencontreRepository, PaysOuvertPort {
+public class JdbcRencontreRepository implements RencontreRepository {
 
     private final JdbcClient jdbc;
 
@@ -24,6 +23,7 @@ public class JdbcRencontreRepository implements RencontreRepository, PaysOuvertP
     @Transactional
     public void enregistrer(Participation initiateur, Instant demarreeLe) {
         OffsetDateTime debut = demarreeLe.atOffset(ZoneOffset.UTC);
+        fermerRencontresOubliees(initiateur, debut);
         jdbc.sql("INSERT INTO rencontre (id, pays, demarree_le) VALUES (?, ?, ?)")
                 .params(initiateur.rencontreId(), initiateur.pays(), debut)
                 .update();
@@ -49,12 +49,25 @@ public class JdbcRencontreRepository implements RencontreRepository, PaysOuvertP
         return true;
     }
 
-    @Override
-    public boolean estOuvert(String pays) {
-        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM politique_pays WHERE code = ? AND actif)")
-                .param(pays)
-                .query(Boolean.class)
-                .single();
+    /**
+     * L'état en direct dit que ces deux visiteurs sont libres. Une rencontre encore ouverte en base vient donc
+     * d'un arrêt brutal : sans ce nettoyage, le visiteur ne pourrait plus jamais être apparié.
+     */
+    private void fermerRencontresOubliees(Participation participation, OffsetDateTime fin) {
+        jdbc.sql("""
+                        UPDATE rencontre SET terminee_le = ?, raison_fin = ?
+                        WHERE terminee_le IS NULL AND id IN (
+                            SELECT rencontre_id FROM participant_rencontre
+                            WHERE visiteur_id IN (?, ?) AND quitte_le IS NULL)""")
+                .params(fin, RaisonFin.ERREUR_SERVEUR.name(), participation.visiteurId(), participation.pairId())
+                .update();
+        jdbc.sql("""
+                        UPDATE participant_rencontre SET quitte_le = ?
+                        WHERE quitte_le IS NULL AND rencontre_id IN (
+                            SELECT rencontre_id FROM participant_rencontre
+                            WHERE visiteur_id IN (?, ?) AND quitte_le IS NULL)""")
+                .params(fin, participation.visiteurId(), participation.pairId())
+                .update();
     }
 
     private void ajouterParticipant(Participation participation, OffsetDateTime debut) {

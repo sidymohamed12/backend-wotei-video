@@ -19,7 +19,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
-import sn.wotei.video.rencontre.domain.exception.PaysFermeException;
+import sn.wotei.video.shared.domain.exception.PaysFermeException;
 import sn.wotei.video.rencontre.domain.exception.RencontreInactiveException;
 import sn.wotei.video.rencontre.domain.model.Participation;
 import sn.wotei.video.rencontre.domain.model.RaisonAnnoncee;
@@ -27,7 +27,7 @@ import sn.wotei.video.rencontre.domain.model.RaisonFin;
 import sn.wotei.video.rencontre.domain.model.Role;
 import sn.wotei.video.rencontre.domain.port.out.FileAttentePort;
 import sn.wotei.video.rencontre.domain.port.out.NotificationRencontrePort;
-import sn.wotei.video.rencontre.domain.port.out.PaysOuvertPort;
+import sn.wotei.video.shared.domain.port.out.PaysOuvertPort;
 import sn.wotei.video.rencontre.domain.port.out.RencontreRepository;
 import sn.wotei.video.rencontre.domain.port.out.ServeursIcePort;
 

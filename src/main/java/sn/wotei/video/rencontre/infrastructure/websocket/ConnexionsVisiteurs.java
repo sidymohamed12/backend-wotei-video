@@ -2,6 +2,7 @@ package sn.wotei.video.rencontre.infrastructure.websocket;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
@@ -26,12 +27,14 @@ public class ConnexionsVisiteurs implements NotificationRencontrePort {
     private final Map<UUID, WebSocketSession> sessions = new ConcurrentHashMap<>();
     private final JsonMapper jsonMapper;
 
-    public void ajouter(UUID visiteurId, WebSocketSession session) {
-        sessions.put(visiteurId, session);
+    /** Un visiteur n'a qu'une connexion : rend celle qui vient d'être remplacée. */
+    public Optional<WebSocketSession> ajouter(UUID visiteurId, WebSocketSession session) {
+        return Optional.ofNullable(sessions.put(visiteurId, session));
     }
 
-    public void retirer(UUID visiteurId) {
-        sessions.remove(visiteurId);
+    /** Rend faux si une connexion plus récente a déjà pris la place. */
+    public boolean retirer(UUID visiteurId, WebSocketSession session) {
+        return sessions.remove(visiteurId, session);
     }
 
     /** Rend faux si le visiteur n'est plus joignable. */

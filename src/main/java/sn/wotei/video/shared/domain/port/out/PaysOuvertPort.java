@@ -1,4 +1,4 @@
-package sn.wotei.video.rencontre.domain.port.out;
+package sn.wotei.video.shared.domain.port.out;
 
 public interface PaysOuvertPort {
 

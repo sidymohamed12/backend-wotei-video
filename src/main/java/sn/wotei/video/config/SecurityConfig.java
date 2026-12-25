@@ -3,6 +3,7 @@ package sn.wotei.video.config;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Set;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -15,9 +16,14 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.util.WebUtils;
+import sn.wotei.video.acces.infrastructure.security.CookieVisiteur;
+import sn.wotei.video.acces.infrastructure.security.VisiteurAuthenticationFilter;
+import sn.wotei.video.acces.infrastructure.web.controller.AccesController;
 import sn.wotei.video.shared.infrastructure.exception.SecurityProblemHandler;
 import sn.wotei.video.shared.infrastructure.ratelimit.RateLimitFilter;
 import sn.wotei.video.shared.infrastructure.web.filter.BrowserNavigationBlockFilter;
@@ -27,12 +33,9 @@ import sn.wotei.video.shared.infrastructure.web.filter.OriginCheckFilter;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    public static final String REFRESH_COOKIE_NAME = "refresh_token";
-
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "TRACE", "OPTIONS");
     private static final String[] PUBLIC_PROBES = {"/actuator/health/liveness", "/actuator/health/readiness"};
-    /** Ouvert sans compte. L'origine et le débit sont contrôlés à l'ouverture de la connexion. */
-    private static final String RENCONTRE_WEBSOCKET = "/ws/v1";
+    private static final String WEBSOCKET = "/ws/**";
     private static final String[] API_DOCUMENTATION = {"/", "/swagger-ui/**", "/v3/api-docs/**"};
     private static final String API_CSP = "default-src 'none'; frame-ancestors 'none'";
 
@@ -64,14 +67,18 @@ public class SecurityConfig {
             SecurityProblemHandler problemHandler,
             ObjectProvider<BrowserNavigationBlockFilter> navigationBlockFilter,
             OriginCheckFilter originCheckFilter,
-            RateLimitFilter rateLimitFilter) throws Exception {
+            RateLimitFilter rateLimitFilter,
+            VisiteurAuthenticationFilter visiteurFilter,
+            @Value("${app.security.cookie-domaine}") String cookieDomaine) throws Exception {
         // Ces filtres passent après CORS et avant CSRF, dans l'ordre où ils sont ajoutés.
         navigationBlockFilter.ifAvailable(filter -> http.addFilterBefore(filter, CsrfFilter.class));
         return http
                 .addFilterBefore(originCheckFilter, CsrfFilter.class)
                 .addFilterBefore(rateLimitFilter, CsrfFilter.class)
+                .addFilterBefore(visiteurFilter, AnonymousAuthenticationFilter.class)
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.spa()
+                        .csrfTokenRepository(csrfTokenRepository(cookieDomaine))
                         .requireCsrfProtectionMatcher(SecurityConfig::isMutatingRequestWithAuthCookie))
                 .headers(headers -> headers
                         .contentSecurityPolicy(csp -> csp.policyDirectives(API_CSP))
@@ -83,8 +90,10 @@ public class SecurityConfig {
                 .requestCache(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, PUBLIC_PROBES).permitAll()
-                        .requestMatchers(HttpMethod.GET, RENCONTRE_WEBSOCKET).permitAll()
-                        .requestMatchers("/api/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, AccesController.BASE_PATH).permitAll()
+                        .requestMatchers(HttpMethod.POST, AccesController.BASE_PATH + AccesController.VISITEURS)
+                        .permitAll()
+                        .requestMatchers("/api/**", WEBSOCKET).authenticated()
                         .anyRequest().denyAll())
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint(problemHandler)
@@ -92,9 +101,21 @@ public class SecurityConfig {
                 .build();
     }
 
+    /** Le front est sur un autre sous-domaine : il doit pouvoir lire ce jeton pour le renvoyer en en-tête. */
+    private static CookieCsrfTokenRepository csrfTokenRepository(String domaine) {
+        CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        repository.setCookieCustomizer(cookie -> {
+            cookie.sameSite("Strict");
+            if (!domaine.isBlank()) {
+                cookie.domain(domaine);
+            }
+        });
+        return repository;
+    }
+
     /** Le CSRF n'existe que si le navigateur joint tout seul une preuve d'identité, donc le cookie. */
     private static boolean isMutatingRequestWithAuthCookie(HttpServletRequest request) {
         boolean mutating = !SAFE_METHODS.contains(request.getMethod());
-        return mutating && WebUtils.getCookie(request, REFRESH_COOKIE_NAME) != null;
+        return mutating && WebUtils.getCookie(request, CookieVisiteur.NOM) != null;
     }
 }

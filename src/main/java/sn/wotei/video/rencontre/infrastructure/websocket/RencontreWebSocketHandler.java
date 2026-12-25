@@ -2,6 +2,7 @@ package sn.wotei.video.rencontre.infrastructure.websocket;
 
 import jakarta.websocket.Session;
 import java.io.IOException;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +18,7 @@ import sn.wotei.video.shared.domain.exception.DomainException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Une connexion = un visiteur anonyme, avec un identifiant créé par le serveur et jamais transmis. */
+/** Une connexion par visiteur. Son identité vient du cookie vérifié à l'ouverture, jamais des messages. */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -25,7 +26,9 @@ public class RencontreWebSocketHandler extends TextWebSocketHandler {
 
     public static final CloseStatus TROP_DE_MESSAGES = new CloseStatus(4429, "Trop de messages");
 
-    private static final String VISITEUR = "visiteurId";
+    public static final CloseStatus OUVERT_AILLEURS = new CloseStatus(4409, "Ouvert dans un autre onglet");
+
+    private static final String CONNEXION = "connexion";
     private static final String LIMITES = "limites";
     private static final int TAILLE_MESSAGE_MAX = 20_000;
     private static final int DELAI_ENVOI_MS = 10_000;
@@ -37,16 +40,22 @@ public class RencontreWebSocketHandler extends TextWebSocketHandler {
     private final JsonMapper jsonMapper;
 
     @Override
-    public void afterConnectionEstablished(WebSocketSession session) {
-        UUID visiteurId = UUID.randomUUID();
+    public void afterConnectionEstablished(WebSocketSession session) throws IOException {
+        UUID visiteurId = visiteur(session);
         session.setTextMessageSizeLimit(TAILLE_MESSAGE_MAX);
         if (session instanceof StandardWebSocketSession standard) {
             standard.getNativeSession(Session.class).setMaxIdleTimeout(properties.silenceMax().toMillis());
         }
-        session.getAttributes().put(VISITEUR, visiteurId);
         session.getAttributes().put(LIMITES, new LimitesConnexion());
-        connexions.ajouter(visiteurId,
-                new ConcurrentWebSocketSessionDecorator(session, DELAI_ENVOI_MS, TAMPON_ENVOI));
+        WebSocketSession connexion =
+                new ConcurrentWebSocketSessionDecorator(session, DELAI_ENVOI_MS, TAMPON_ENVOI);
+        session.getAttributes().put(CONNEXION, connexion);
+        Optional<WebSocketSession> ancienne = connexions.ajouter(visiteurId, connexion);
+        // Efface aussi ce qu'un arrêt brutal du serveur aurait laissé.
+        routeur.deconnecter(visiteurId);
+        if (ancienne.isPresent()) {
+            ancienne.get().close(OUVERT_AILLEURS);
+        }
     }
 
     @Override
@@ -74,8 +83,10 @@ public class RencontreWebSocketHandler extends TextWebSocketHandler {
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
         UUID visiteurId = visiteur(session);
         // Retiré d'abord : un appariement simultané voit alors que ce visiteur est parti.
-        connexions.retirer(visiteurId);
-        routeur.deconnecter(visiteurId);
+        WebSocketSession connexion = (WebSocketSession) session.getAttributes().get(CONNEXION);
+        if (connexion != null && connexions.retirer(visiteurId, connexion)) {
+            routeur.deconnecter(visiteurId);
+        }
     }
 
     private void traiter(UUID visiteurId, MessageClient message) {
@@ -108,6 +119,6 @@ public class RencontreWebSocketHandler extends TextWebSocketHandler {
     }
 
     private static UUID visiteur(WebSocketSession session) {
-        return (UUID) session.getAttributes().get(VISITEUR);
+        return UUID.fromString(session.getPrincipal().getName());
     }
 }
