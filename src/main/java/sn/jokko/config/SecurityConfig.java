@@ -27,6 +27,7 @@ import sn.jokko.acces.infrastructure.web.controller.AccesController;
 import sn.jokko.administration.infrastructure.security.AdminAuthenticationFilter;
 import sn.jokko.administration.infrastructure.security.CookieAdmin;
 import sn.jokko.administration.infrastructure.web.controller.ConnexionAdminController;
+import sn.jokko.rencontre.infrastructure.web.controller.StatistiquesController;
 import sn.jokko.shared.infrastructure.exception.SecurityProblemHandler;
 import sn.jokko.shared.infrastructure.ratelimit.RateLimitFilter;
 import sn.jokko.shared.infrastructure.web.filter.BrowserNavigationBlockFilter;
@@ -95,7 +96,8 @@ public class SecurityConfig {
                 .requestCache(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, PUBLIC_PROBES).permitAll()
-                        .requestMatchers(HttpMethod.GET, AccesController.BASE_PATH).permitAll()
+                        .requestMatchers(HttpMethod.GET, AccesController.BASE_PATH,
+                                StatistiquesController.BASE_PATH + StatistiquesController.EN_LIGNE).permitAll()
                         .requestMatchers(HttpMethod.POST, AccesController.BASE_PATH + AccesController.VISITEURS)
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, ConnexionAdminController.BASE_PATH,

@@ -28,6 +28,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketHttpHeaders;
@@ -315,6 +316,21 @@ class RencontreWebSocketTest {
     }
 
     @Test
+    void should_count_connected_visitors_once_and_tell_everyone() throws Exception {
+        String cookie = cookiePour(REGLES);
+        awa.ouvrir(FRONT, cookie);
+        moussa.ouvrir(FRONT);
+        attendreEnLigne(2);
+
+        intrus.ouvrir(FRONT, cookie);
+        awa.fermeture.get(5, TimeUnit.SECONDS);
+        attendreEnLigne(2);
+
+        moussa.fermer();
+        attendreEnLigne(1);
+    }
+
+    @Test
     void should_slow_down_chat_spam() throws Exception {
         UUID rencontre = mettreEnRelation();
 
@@ -400,7 +416,7 @@ class RencontreWebSocketTest {
         awa.ouvrir(FRONT, cookieAwa);
         moussa.ouvrir(FRONT, cookieMoussa);
         awa.envoyer(REJOINDRE);
-        assertThat(awa.attendre("file.en-attente").path("data").path("enLigneApprox").asInt()).isZero();
+        awa.attendre("file.en-attente");
         attendreUnePersonneDansLaFile();
         moussa.envoyer(REJOINDRE);
         JsonNode chezMoussa = moussa.attendre(TROUVE);
@@ -409,6 +425,14 @@ class RencontreWebSocketTest {
         assertThat(chezAwa.path("data").path("role").asString()).isEqualTo("REPONDANT");
         assertThat(chezAwa.path("rencontreId")).isEqualTo(chezMoussa.path("rencontreId"));
         return UUID.fromString(chezAwa.path("rencontreId").asString());
+    }
+
+    /** Sans cookie, comme l'accueil. L'attente laisse partir les connexions du test précédent. */
+    private void attendreEnLigne(int nombre) {
+        RestClient accueil = RestClient.create("http://localhost:" + port);
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> assertThat(accueil.get()
+                .uri("/api/v1/statistiques/en-ligne").retrieve().body(String.class))
+                .isEqualTo("{\"enLigne\":" + nombre + "}"));
     }
 
     /**

@@ -42,7 +42,7 @@ Volume au maximum : environ 36 personnes en appel au pic, soit moins d'une renco
 2. **Insertion PostgreSQL** : `DemarrerRencontreUseCase` insère `rencontre` et les deux `participant_rencontre`. L'index unique partiel `UNIQUE (visiteur_id) WHERE quitte_le IS NULL` interdit toute double participation. En cas de violation, `annuler_appariement.lua` remet les deux visiteurs en attente et une métrique est incrémentée.
 3. **Retentative** : une tâche `@Scheduled` toutes les secondes, sous ShedLock, relance l'appariement pour les visiteurs en attente.
 4. **Peu de monde en ligne** :
-   - le nombre de personnes en ligne est affiché honnêtement, arrondi ;
+   - le nombre de personnes en ligne est affiché honnêtement, exact depuis le 26/12/2026 (`GET /api/v1/statistiques/en-ligne`) ;
    - le visiteur peut rester dans la file autant qu'il veut ;
    - au-delà de 15 s d'attente, il peut accepter « d'autres pays », option inactive tant que seul le Sénégal est ouvert.
 

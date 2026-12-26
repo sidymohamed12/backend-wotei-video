@@ -16,6 +16,7 @@ import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.SessionLimitExceededException;
 import sn.jokko.rencontre.domain.model.Participation;
 import sn.jokko.rencontre.domain.model.RaisonAnnoncee;
+import sn.jokko.rencontre.domain.port.out.ConnexionsPort;
 import sn.jokko.rencontre.domain.port.out.NotificationRencontrePort;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -23,11 +24,9 @@ import tools.jackson.databind.json.JsonMapper;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class ConnexionsVisiteurs implements NotificationRencontrePort {
+public class ConnexionsVisiteurs implements NotificationRencontrePort, ConnexionsPort {
 
     public static final CloseStatus SUSPENDU = new CloseStatus(4403, "Suspendu");
-
-    private static final int ARRONDI = 10;
 
     private final Map<UUID, WebSocketSession> sessions = new ConcurrentHashMap<>();
     private final JsonMapper jsonMapper;
@@ -59,9 +58,12 @@ public class ConnexionsVisiteurs implements NotificationRencontrePort {
 
     @Override
     public void enAttente(UUID visiteurId) {
-        // Arrondi vers le bas : 0 signifie « moins de 10 ».
-        int enLigne = sessions.size() / ARRONDI * ARRONDI;
-        envoyer(visiteurId, MessageServeur.de("file.en-attente", null, Map.of("enLigneApprox", enLigne)));
+        envoyer(visiteurId, MessageServeur.de("file.en-attente", null, Map.of()));
+    }
+
+    @Override
+    public int nombre() {
+        return sessions.size();
     }
 
     @Override
