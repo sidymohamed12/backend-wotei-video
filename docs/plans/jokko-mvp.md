@@ -45,7 +45,7 @@ L'accès se fait **en invité, sans compte**, avec une **connexion Google facult
 | F10 | Sanctions automatiques R1 et R2, graduées (24 h, 7 j, 30 j), contestation | ✔ | |
 | F11 | Alertes graves (`MINEUR`, `CHANTAGE`) : gel des preuves et notification à Sidy | ✔ | |
 | F12 | Page d'administration réservée à Sidy : alertes, contestations, invitations, gel | ✔ | |
-| F13 | Effacement de mes données (`DELETE /moi`), compteur arrondi de personnes en ligne | ✔ | |
+| F13 | Effacement de mes données (`DELETE /moi`), compteur de personnes en ligne | ✔ | |
 | F14 | Pages légales et règles, en français et en wolof | ✔ | |
 | F15 | Vérification d'âge (service Python ou prestataire), ancrage par téléphone | | phase B |
 | F16 | Autres pays, mode couple, traduction du chat, profils sociaux, application native | | plus tard |
@@ -128,7 +128,7 @@ Tous les endpoints sont sous le préfixe `/api/v1`, les erreurs suivent le forma
 | `DELETE /moi` | — | — | 204 |
 | `POST /rtc/tickets` | — | `{ticket, expireDansSecondes: 30}` | 201, 403 (sanction) |
 | `GET /rtc/ice-servers` | — | `{iceServers, ttlSecondes, iceTransportPolicy: "relay"}` | 200, 429 |
-| `GET /statistiques/en-ligne` | — | `{enLigneApprox}` (arrondi à 10, cache de 10 s) | 200 |
+| `GET /statistiques/en-ligne` | — | `{enLigne}` (public, nombre exact, personnes en recherche ou en appel) | 200 |
 | `POST /moderation/echantillons` | multipart `{rencontreId, motif: SUSPECT / VERDICT, scoreLocal?, image}` | `SUSPECT` → 202. `VERDICT` → 200 `{sur}` | 202, 200, 403, 429, 503 |
 | `POST /signalements` | `{rencontreId, motif: NUDITE / MINEUR / HARCELEMENT / HAINE / SPAM / CHANTAGE / AUTRE}` | `{signalementId}` | 201, 403, 404, 409, 410 |
 | `POST /signalements/{id}/preuves` | multipart, ≤ 4 JPEG de 100 Ko au plus | — | 204, 413, 415 |
@@ -151,7 +151,7 @@ Enveloppe de chaque message : `{ "v": 1, "type": "…", "id": "…", "rencontreI
 |---|---|---|
 | Client → serveur | `file.rejoindre` (Démarrer) / `file.quitter` | `{pays, autresPays}` / `{}` |
 | Dans les deux sens | `rtc.serveurs-ice` | demande `{}`, réponse `{iceServers, iceTransportPolicy}` |
-| Serveur → client | `file.en-attente` | `{enLigneApprox}` |
+| Serveur → client | `file.en-attente` | — |
 | Serveur → client | `appariement.trouve` | `{role, pair:{pays}, modeMedia: RELAIS}` |
 | Client ↔ client, via le serveur | `rtc.offre`, `rtc.reponse`, `rtc.ice` | `{sdp, iceRestart?}` / `{candidate}` |
 | Client ↔ client, via le serveur | `chat.message` | `{texte}` (filtré, 500 caractères au plus) |
@@ -242,7 +242,7 @@ Entre features, les références se font par UUID sans `@ManyToOne`. Il n'y a au
   - signalements : 10 par heure ;
   - Suivant : 1 par seconde et 60 par minute ;
   - chat : 1 message par seconde.
-- **Cache** : `SanctionActivePort`, `politique_pays`, `enLigneApprox`.
+- **Cache** : `SanctionActivePort`, `politique_pays`.
 - **`.env.example`** :
   - socle du skill ;
   - `ACCES_MODE`, `APPAREIL_COOKIE_SECRET`, `GOOGLE_CLIENT_ID`, `ADMIN_GOOGLE_SUBS`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` ;

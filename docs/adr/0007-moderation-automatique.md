@@ -37,7 +37,7 @@ Ces points remplacent ceux du texte d'origine, ici et dans les ADR 0008 et 0012 
 - **R1 demande 2 personnes fiables différentes en 24 h**, et non une seule. L'image vient du navigateur de celui qui regarde : une personne malveillante pourrait en fabriquer une fausse, et le modèle peut se tromper.
 - **R1 bis** : une personne non fiable coupe l'appel et bloque, mais ne compte pas pour une suspension.
 - **L'image n'est jamais gardée, même au-dessus de 0,9.** Conserver des images de nudité, peut-être de mineurs, est un risque légal. Le dossier de l'administrateur montre la note et le chat.
-- Réglages : `app.images` dans `application.yml`.
+- Réglages : `app.images` dans `application.yml`. Le seuil des images douteuses se change avec `SEUIL_SEVERITE`.
 
 ## Règles de sanction (identiques partout dans le plan, les flux et l'admin)
 

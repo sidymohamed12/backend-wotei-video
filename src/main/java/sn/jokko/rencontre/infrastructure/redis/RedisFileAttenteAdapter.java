@@ -1,6 +1,7 @@
 package sn.jokko.rencontre.infrastructure.redis;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -49,7 +50,8 @@ public class RedisFileAttenteAdapter implements FileAttentePort {
                 ETAT,
                 String.valueOf(properties.dureeEtat().toSeconds()),
                 CANDIDATS_MAX,
-                String.valueOf(properties.delaiRetrouver().toMillis()));
+                String.valueOf(properties.delaiRetrouver().toMillis()),
+                String.valueOf(properties.attenteAvantDeSeRecroiser().toMillis()));
         if (trouve == null || trouve.isEmpty()) {
             return Optional.empty();
         }
@@ -90,12 +92,18 @@ public class RedisFileAttenteAdapter implements FileAttentePort {
                 b.toString(),
                 eviterDeSeRetrouver ? "1" : "0",
                 maintenant(),
-                String.valueOf(properties.delaiRetrouver().toMillis()));
+                String.valueOf(dureeRecents().toMillis()));
     }
 
     private Optional<String[]> etat(UUID visiteurId) {
         return Optional.ofNullable(redis.opsForValue().get(ETAT + visiteurId))
                 .map(valeur -> valeur.split(SEPARATEUR));
+    }
+
+    /** Les récents doivent être retenus au moins aussi longtemps que l'attente demandée. */
+    private Duration dureeRecents() {
+        Duration attente = properties.attenteAvantDeSeRecroiser();
+        return attente.compareTo(properties.delaiRetrouver()) > 0 ? attente : properties.delaiRetrouver();
     }
 
     private String maintenant() {

@@ -2,6 +2,8 @@ package sn.jokko.rencontre.infrastructure.redis;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -13,6 +15,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +27,7 @@ import sn.jokko.rencontre.domain.model.RaisonFin;
 import sn.jokko.rencontre.domain.port.in.RejoindreFileUseCase;
 import sn.jokko.rencontre.domain.port.out.FileAttentePort;
 import sn.jokko.rencontre.domain.port.out.RencontreRepository;
+import sn.jokko.rencontre.infrastructure.config.RencontreProperties;
 import sn.jokko.support.IntegrationTest;
 
 @IntegrationTest
@@ -139,6 +143,26 @@ class AppariementConcurrentTest {
     }
 
     @Test
+    void should_keep_visitors_apart_until_the_configured_delay_even_when_alone() {
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        UUID c = UUID.randomUUID();
+        FileAttentePort avant = fileAvecAttente(15, Duration.ZERO);
+        avant.liberer(apparierDeux(a, b), true);
+
+        assertThat(avant.apparier(a, PAYS, UUID.randomUUID())).isEmpty();
+        assertThat(avant.apparier(b, PAYS, UUID.randomUUID())).isEmpty();
+        assertThat(fileAvecAttente(15, Duration.ofMinutes(14)).apparier(b, PAYS, UUID.randomUUID())).isEmpty();
+        assertThat(redis.getExpire("jokko:recents:" + a, TimeUnit.MINUTES)).isGreaterThanOrEqualTo(14);
+        assertThat(fileAvecAttente(15, Duration.ofMinutes(16)).apparier(b, PAYS, UUID.randomUUID())
+                .orElseThrow().pairId()).isEqualTo(a);
+
+        avant.liberer(avant.participationEnCours(a).orElseThrow(), true);
+        assertThat(avant.apparier(a, PAYS, UUID.randomUUID())).isEmpty();
+        assertThat(avant.apparier(c, PAYS, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(a);
+    }
+
+    @Test
     void should_reunite_visitors_after_technical_failure() {
         UUID a = UUID.randomUUID();
         UUID b = UUID.randomUUID();
@@ -190,6 +214,13 @@ class AppariementConcurrentTest {
         file.quitter(a);
 
         assertThat(file.apparier(UUID.randomUUID(), "FR", UUID.randomUUID())).isEmpty();
+    }
+
+    private FileAttentePort fileAvecAttente(int minutes, Duration plusTard) {
+        Duration dixMinutes = Duration.ofMinutes(10);
+        return new RedisFileAttenteAdapter(redis,
+                new RencontreProperties(dixMinutes, dixMinutes, dixMinutes, dixMinutes, dixMinutes, minutes),
+                Clock.offset(Clock.systemUTC(), plusTard));
     }
 
     /** Directement dans Redis : par la file, deux visiteurs en attente seraient mis ensemble. */
