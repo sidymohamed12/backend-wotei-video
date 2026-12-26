@@ -2,9 +2,11 @@ package sn.jokko.rencontre.infrastructure.websocket;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 import java.net.InetAddress;
 import java.net.URI;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
@@ -210,6 +212,7 @@ class RencontreWebSocketTest {
 
         assertThat(moussa.attendre(TERMINEE).path("data").path(RAISON).asString()).isEqualTo("PAIR_DECONNECTE");
         assertThat(awa.attendre("file.en-attente")).isNotNull();
+        attendreUnePersonneDansLaFile();
     }
 
     @Test
@@ -351,6 +354,7 @@ class RencontreWebSocketTest {
         awa.ouvrir(FRONT, cookie);
         awa.envoyer(REJOINDRE);
         awa.attendre("file.en-attente");
+        attendreUnePersonneDansLaFile();
 
         moussa.ouvrir(FRONT, cookie);
 
@@ -360,6 +364,7 @@ class RencontreWebSocketTest {
         intrus.ouvrir(FRONT);
         intrus.envoyer(REJOINDRE);
         intrus.attendre("file.en-attente");
+        attendreUnePersonneDansLaFile();
         moussa.envoyer(REJOINDRE);
         assertThat(moussa.attendre(TROUVE)).isNotNull();
     }
@@ -396,6 +401,7 @@ class RencontreWebSocketTest {
         moussa.ouvrir(FRONT, cookieMoussa);
         awa.envoyer(REJOINDRE);
         assertThat(awa.attendre("file.en-attente").path("data").path("enLigneApprox").asInt()).isZero();
+        attendreUnePersonneDansLaFile();
         moussa.envoyer(REJOINDRE);
         JsonNode chezMoussa = moussa.attendre(TROUVE);
         JsonNode chezAwa = awa.attendre(TROUVE);
@@ -403,6 +409,15 @@ class RencontreWebSocketTest {
         assertThat(chezAwa.path("data").path("role").asString()).isEqualTo("REPONDANT");
         assertThat(chezAwa.path("rencontreId")).isEqualTo(chezMoussa.path("rencontreId"));
         return UUID.fromString(chezAwa.path("rencontreId").asString());
+    }
+
+    /**
+     * « file.en-attente » part avant l'inscription dans la file. Sans cette attente, les rôles peuvent s'inverser,
+     * ou la personne s'inscrire pendant le test suivant.
+     */
+    private void attendreUnePersonneDansLaFile() {
+        await().atMost(Duration.ofSeconds(5))
+                .until(() -> Long.valueOf(1).equals(redis.opsForZSet().zCard("jokko:file")));
     }
 
     private final class Client extends TextWebSocketHandler {

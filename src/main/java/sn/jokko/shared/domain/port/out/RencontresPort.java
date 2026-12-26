@@ -14,7 +14,4 @@ public interface RencontresPort {
     Optional<RencontrePassee> trouver(UUID rencontreId, UUID participantId);
 
     ActiviteVisiteur activite(UUID visiteurId, Duration dureeLongue, Instant recenteDepuis);
-
-    /** Ces deux visiteurs ne se rencontreront plus. Rejouable. */
-    void bloquer(UUID visiteurA, UUID visiteurB, Instant date);
 }

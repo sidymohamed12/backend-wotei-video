@@ -38,7 +38,7 @@ Sans vérification d'âge, **rien n'empêche un mineur d'entrer** : il suffit de
 Les règles complètes sont dans l'ADR 0007 et le flux `jokko-signalement-sanction.md`.
 
 - **Flou** : la vidéo reçue reste floutée **tant qu'aucune image n'a été jugée sûre**. Si l'analyse sur l'appareil échoue, on demande un verdict au serveur. S'il ne répond pas non plus, le flou reste et un bouton « Afficher quand même » apparaît.
-- **Signalement** : il coupe toujours l'appel et empêche les deux personnes de se recroiser (R0). Il n'entraîne **jamais à lui seul** une suspension.
+- **Signalement** : il coupe toujours l'appel. Les deux personnes peuvent se recroiser ([ADR 0020](../adr/0020-se-recroiser.md)). Il n'entraîne **jamais à lui seul** une suspension.
 - **Sanctions automatiques** :
   - déclencheurs : nudité détectée par le serveur sur une image venant d'un rapporteur fiable (R1), ou 3 rapporteurs fiables distincts en 24 h (R2) ;
   - durées : 24 h, puis 7 jours, puis 30 jours en cas de récidive ;

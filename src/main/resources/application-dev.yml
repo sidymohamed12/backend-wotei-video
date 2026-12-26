@@ -20,11 +20,9 @@ app:
     jeton: ${ANALYSE_MEDIA_TOKEN:developpement-seulement}
   telegram:
     obligatoire: false
-  # En local, la vidéo passe en direct. Deux personnes seules peuvent se retrouver vite pour les essais.
+  # En local, la vidéo passe en direct.
   relais:
     force: false
-  rencontre:
-    delai-retrouver-peu-de-monde: 5s
 
 spring:
   datasource:

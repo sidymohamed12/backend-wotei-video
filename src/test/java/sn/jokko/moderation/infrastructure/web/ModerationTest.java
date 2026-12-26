@@ -22,6 +22,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
@@ -70,6 +71,9 @@ class ModerationTest {
     @Autowired
     private FileAttentePort file;
 
+    @Autowired
+    private StringRedisTemplate redis;
+
     private Visiteurs visiteurs;
     private UUID cible;
 
@@ -109,14 +113,26 @@ class ModerationTest {
     }
 
     @Test
-    void should_never_match_reported_visitors_again() {
+    void should_match_again_visitors_after_a_report_made_by_hand() {
+        redis.delete(redis.keys("jokko:*"));
         UUID auteur = visiteurs.nouveau();
         signaler(auteur, cible);
 
-        assertThat(file.apparier(auteur, PAYS, UUID.randomUUID()).filter(p -> p.pairId().equals(cible))).isEmpty();
-        assertThat(file.apparier(cible, PAYS, UUID.randomUUID()).filter(p -> p.pairId().equals(auteur))).isEmpty();
-        file.quitter(auteur);
-        file.quitter(cible);
+        assertThat(file.apparier(auteur, PAYS, UUID.randomUUID())).isEmpty();
+        assertThat(file.apparier(cible, PAYS, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(auteur);
+        redis.delete(redis.keys("jokko:*"));
+    }
+
+    @Test
+    void should_match_again_visitors_after_nudity_seen_by_image_analysis() {
+        redis.delete(redis.keys("jokko:*"));
+        UUID auteur = visiteurs.nouveau();
+        signaler.signaler(SignalerCommand.parImage(
+                auteur, visiteurs.rencontre(auteur, cible, Instant.now()), 0.97));
+
+        assertThat(file.apparier(auteur, PAYS, UUID.randomUUID())).isEmpty();
+        assertThat(file.apparier(cible, PAYS, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(auteur);
+        redis.delete(redis.keys("jokko:*"));
     }
 
     @Test

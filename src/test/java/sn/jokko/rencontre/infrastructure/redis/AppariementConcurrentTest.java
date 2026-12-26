@@ -101,16 +101,41 @@ class AppariementConcurrentTest {
     }
 
     @Test
-    void should_not_reunite_visitors_who_just_left_each_other() {
+    void should_reunite_at_once_visitors_who_left_each_other_when_nobody_else_waits() {
         UUID a = UUID.randomUUID();
         UUID b = UUID.randomUUID();
-        file.liberer(apparierDeux(a, b), true);
+        for (int fois = 0; fois < 3; fois++) {
+            file.liberer(apparierDeux(a, b), true);
+        }
 
-        assertThat(file.apparier(a, PAYS, UUID.randomUUID())).isEmpty();
-        assertThat(file.apparier(b, PAYS, UUID.randomUUID())).isEmpty();
+        assertThat(apparierDeux(a, b).pairId()).isEqualTo(a);
+    }
+
+    @Test
+    void should_prefer_someone_else_to_the_visitor_just_left() {
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
         UUID c = UUID.randomUUID();
-        // Arrivés dans la même milliseconde, a et b n'ont pas d'ordre garanti.
-        assertThat(file.apparier(c, PAYS, UUID.randomUUID()).orElseThrow().pairId()).isIn(a, b);
+        file.liberer(apparierDeux(a, b), true);
+        mettreEnAttente(b, 1);
+        mettreEnAttente(c, 2);
+
+        assertThat(file.apparier(a, PAYS, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(c);
+    }
+
+    @Test
+    void should_choose_the_visitor_left_the_longest_ago_when_all_are_recent() {
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        UUID c = UUID.randomUUID();
+        long maintenant = Instant.now().toEpochMilli();
+        redis.opsForZSet().add("jokko:recents:" + a, b.toString(), maintenant - 1_000);
+        redis.opsForZSet().add("jokko:recents:" + a, c.toString(), maintenant - 60_000);
+        mettreEnAttente(b, 1);
+        mettreEnAttente(c, 2);
+
+        assertThat(file.apparier(a, PAYS, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(c);
+        assertThat(file.participationEnCours(b)).isEmpty();
     }
 
     @Test
@@ -165,6 +190,12 @@ class AppariementConcurrentTest {
         file.quitter(a);
 
         assertThat(file.apparier(UUID.randomUUID(), "FR", UUID.randomUUID())).isEmpty();
+    }
+
+    /** Directement dans Redis : par la file, deux visiteurs en attente seraient mis ensemble. */
+    private void mettreEnAttente(UUID visiteur, int rang) {
+        redis.opsForValue().set("jokko:etat:" + visiteur, "EN_ATTENTE|" + PAYS);
+        redis.opsForZSet().add("jokko:file", visiteur.toString(), rang);
     }
 
     private Participation apparierDeux(UUID a, UUID b) {

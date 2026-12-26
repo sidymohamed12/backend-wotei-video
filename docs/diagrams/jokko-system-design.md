@@ -86,7 +86,7 @@ flowchart LR
         E["events : SignalementCree, SanctionPrononcee,<br/>SanctionLevee, VisiteurSupprime"]
     end
     AC["acces<br/>invités, invitations, Google, appareil"]
-    R["rencontre<br/>file, appariement, signalisation, chat, blocages, ICE"]
+    R["rencontre<br/>file, appariement, signalisation, chat, ICE"]
     MO["moderation<br/>échantillons, signalements, preuves,<br/>sanctions, contestations, alertes, admin"]
 
     AC -- "implémente" --> P1
@@ -100,7 +100,7 @@ flowchart LR
     MO -- "utilise" --> P4
     MO -- "publie" --> E
     AC -- "publie VisiteurSupprime" --> E
-    E -- "SignalementCree : fin + blocage<br/>SanctionPrononcee : coupure, sortie de file" --> R
+    E -- "SignalementCree : fin<br/>SanctionPrononcee : coupure, sortie de file" --> R
     E -- "SanctionPrononcee : révocation des jetons" --> AC
 ```
 

@@ -67,7 +67,7 @@ class ImageTest {
 
     @Test
     void should_let_safe_image_through_and_keep_doubtful_one_blurred() throws Exception {
-        noter(0.1);
+        noter(0.5);
         envoyer(auteur, rencontre, JPEG).andExpect(status().isOk()).andExpect(jsonPath(VERDICT).value("SURE"));
         noter(0.6);
         envoyer(auteur, rencontre, JPEG).andExpect(jsonPath(VERDICT).value("DOUTEUSE"));
@@ -85,8 +85,6 @@ class ImageTest {
         envoyer(fiable, vue, JPEG).andExpect(jsonPath(VERDICT).value("NUDITE"));
 
         assertThat(notes()).isEqualTo(1);
-        assertThat(jdbc.sql("SELECT count(*) FROM blocage WHERE ? IN (visiteur_a, visiteur_b)")
-                .param(cible).query(Integer.class).single()).isEqualTo(1);
         assertThat(suspensions.suspenduJusqua(cible)).isEmpty();
     }
 

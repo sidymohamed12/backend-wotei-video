@@ -33,7 +33,7 @@ Vidéo-chat aléatoire au format [OmeTV](https://ome.tv/), pour le Sénégal d'a
 - **Connexion facultative par Google** ([ADR 0006](adr/0006-acces-invite-google-facultatif.md)).
 - **Vidéo toujours relayée**, pour cacher l'adresse IP de chacun ([ADR 0002](adr/0002-transport-media-relais-turn.md)).
 - **Règles de suspension** ([ADR 0007](adr/0007-moderation-automatique.md)) :
-  - un signalement seul coupe l'appel et empêche de se recroiser, sans suspension ;
+  - un signalement seul coupe l'appel, sans suspension ; les deux personnes peuvent se recroiser ([ADR 0020](adr/0020-se-recroiser.md)) ;
   - 3 signalements en 24 h, réglables, entraînent un bannissement de 24 h par adresse IP ([ADR 0016](adr/0016-bannissement-par-adresse-ip.md)) ;
   - une contestation est possible, traitée par Sidy.
 - **« Je suis »** comme simple préférence d'appariement ([ADR 0005](adr/0005-appariement-redis-lua.md)).
