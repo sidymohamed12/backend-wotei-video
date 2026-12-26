@@ -13,4 +13,8 @@ public record SignalerCommand(UUID auteurId, UUID rencontreId, Motif motif, Doub
     public static SignalerCommand parImage(UUID auteurId, UUID rencontreId, double note) {
         return new SignalerCommand(auteurId, rencontreId, Motif.NUDITE, note);
     }
+
+    public boolean vientDUneImage() {
+        return noteImage != null;
+    }
 }

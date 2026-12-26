@@ -44,7 +44,7 @@ Ces points remplacent ceux du texte d'origine, ici et dans les ADR 0008 et 0012 
 
 | # | Déclencheur | Effet |
 |---|---|---|
-| R0 | **N'importe quel signalement**, quel qu'en soit le motif | Fin immédiate de la rencontre et blocage réciproque des deux visiteurs, de leurs appareils et de leurs `sub` Google (ils ne se recroiseront plus). **Aucune suspension.** |
+| R0 (voir [ADR 0020](0020-se-recroiser.md)) | **N'importe quel signalement**, quel qu'en soit le motif | Fin immédiate de la rencontre et blocage réciproque des deux visiteurs, de leurs appareils et de leurs `sub` Google (ils ne se recroiseront plus). **Aucune suspension.** |
 | R1 | Image venue d'un **rapporteur fiable** avec un score serveur ≥ 0,9 en « nudité explicite » | Sanction graduée sur l'ancre de la personne signalée |
 | R2 | **3 signalements** de **3 rapporteurs fiables distincts** (appareils distincts, `sub` Google distincts s'il y en a) en **24 h glissantes** | Sanction graduée |
 | R1 bis | Même image, mais venue d'un rapporteur non fiable | Image supprimée, seul le score est gardé. **Aucun effet** : elle ne compte pas dans R2, réservée aux rapporteurs fiables |

@@ -8,6 +8,6 @@ public interface BlocageRepository {
 
     void bloquer(UUID visiteurA, UUID visiteurB, Instant date);
 
-    /** Tous ceux que ce visiteur ne doit plus rencontrer, qui que ce soit qui ait signalé l'autre. */
+    /** Tous ceux que ce visiteur ne doit plus rencontrer, dans un sens ou dans l'autre. */
     List<UUID> bloquesAvec(UUID visiteurId);
 }

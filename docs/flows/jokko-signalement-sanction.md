@@ -126,7 +126,7 @@ sequenceDiagram
     participant T as Telegram (Sidy ou groupe de l'équipe)
 
     B->>MO: POST /api/v1/signalements {rencontreId, motif}
-    MO->>MO: enregistre avec les empreintes IP, bloque A et B entre eux
+    MO->>MO: enregistre avec les empreintes IP (A et B peuvent se recroiser, ADR 0020)
     MO-->>R: SignalementEnregistre : fin de la rencontre
     MO->>MO: machines différentes en 24 h contre A ou son adresse IP ?
     alt seuil atteint

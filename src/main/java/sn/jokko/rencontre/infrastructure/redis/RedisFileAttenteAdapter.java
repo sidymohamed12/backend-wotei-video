@@ -59,8 +59,6 @@ public class RedisFileAttenteAdapter implements FileAttentePort {
                 String.valueOf(properties.dureeEtat().toSeconds()),
                 CANDIDATS_MAX,
                 String.valueOf(properties.delaiRetrouver().toMillis()),
-                String.valueOf(properties.delaiRetrouverPeuDeMonde().toMillis()),
-                String.valueOf(properties.seuilPeuDeMonde()),
                 bloques(visiteurId));
         if (trouve == null || trouve.isEmpty()) {
             return Optional.empty();
