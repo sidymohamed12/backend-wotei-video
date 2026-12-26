@@ -13,10 +13,10 @@ sequenceDiagram
     participant AC as acces
     participant PG as PostgreSQL
 
-    U->>U: écran d'accueil : règles, case "j'ai 18 ans ou plus", pays SN, "Je suis" (facultatif)
+    U->>U: écran d'accueil : règles, case "j'ai 18 ans ou plus", pays déduit de l'adresse IP, "Je suis" (facultatif)
     U->>TS: défi invisible
     TS-->>U: jetonTurnstile
-    U->>API: POST /api/v1/acces/visiteurs (Idempotency-Key) {accepteReglesVersion, majeurDeclare, genreDeclare?, pays, jetonTurnstile, codeInvitation?}
+    U->>API: POST /api/v1/acces/visiteurs (Idempotency-Key) {accepteReglesVersion, majeurDeclare, genreDeclare?, jetonTurnstile, codeInvitation?}
     API->>AC: CreerVisiteurUseCase (30 par heure et par IP, 5 par jour et par appareil)
     AC->>TS: siteverify(jetonTurnstile)
     alt mode INVITATION (phase A)
@@ -57,7 +57,7 @@ Rien d'autre n'est conservé que le HMAC du `sub`. Ni e-mail, ni nom, ni photo.
 |---|---|
 | Turnstile invalide | `403`, l'utilisateur est invité à réessayer |
 | Case 18 ans non cochée, ou règles non acceptées | `422` |
-| Pays non ouvert | `422` « pays bientôt disponible » |
+| Pays fermé (tous sont ouverts depuis l'ADR 0015) | `422` |
 | Invitation invalide, épuisée ou expirée (phase A) | `403` |
 | Appareil ou `sub` sous sanction | `403` avec la date de fin et le lien de contestation |
 | Trop de créations | `429` + `Retry-After` |

@@ -31,7 +31,7 @@ import sn.jokko.shared.domain.port.out.PaysOuvertPort;
 
 class EntrerUseCaseImplTest {
 
-    private static final String VERSION = "2026-12";
+    private static final String VERSION = "2026-12-26";
     private static final String PAYS = "SN";
     private static final String JETON = "jeton";
     private static final String CODE = "DAKAR";

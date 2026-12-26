@@ -1,0 +1,28 @@
+# Serveur gratuit : le site et l'API à la même adresse. Le certificat HTTPS est obtenu et renouvelé tout seul.
+{$API_DOMAINE} {
+	# Caddy remplace X-Forwarded-For reçu d'un client : personne ne peut choisir son adresse IP.
+	@api path /api/* /ws/*
+	handle @api {
+		reverse_proxy app:8080 {
+			# Une nouvelle configuration ne coupe pas les appels en cours.
+			stream_close_delay 5m
+		}
+	}
+
+	# Le reste est le site : /actuator affiche donc la page d'accueil, jamais l'état du serveur.
+	handle {
+		root * /site
+		encode
+		header {
+			X-Content-Type-Options nosniff
+			Referrer-Policy strict-origin-when-cross-origin
+			Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=()"
+			Content-Security-Policy "frame-ancestors 'none'; form-action 'self'"
+			Strict-Transport-Security "max-age=31536000"
+			X-Robots-Tag noindex
+			Cache-Control no-cache
+		}
+		try_files {path} /index.html
+		file_server
+	}
+}

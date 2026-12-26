@@ -1,0 +1,12 @@
+# Serveur gratuit, sans nom de domaine acheté. S'ajoute à docker-compose.prod.yml, lancé par outils/serveur-gratuit.sh.
+services:
+  caddy:
+    volumes: !override
+      - ./docker/caddy-gratuit:/etc/caddy:ro
+      - ./site:/site:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  app:
+    # Pour un serveur de 2 Go : Java s'arrête à 75 % de cette limite et laisse la place aux autres services.
+    mem_limit: 1g

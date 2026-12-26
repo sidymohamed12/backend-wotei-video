@@ -13,12 +13,14 @@ public record DossierResponse(
         UUID signalementId,
         @Schema(description = "Motif", example = "HARCELEMENT") Motif motif,
         @Schema(description = "Vrai si l'auteur du signalement est fiable", example = "true") boolean auteurFiable,
+        @Schema(description = "Note de nudité si la détection a signalé toute seule. L'image n'est pas gardée",
+                example = "0.97", nullable = true) Double noteImage,
         @Schema(description = "Date du signalement", example = "2026-12-25T20:00:00Z") Instant creeLe,
         @Schema(description = "Messages, du plus ancien au plus récent") List<MessageResponse> messages) {
 
     public static DossierResponse de(Dossier dossier) {
         return new DossierResponse(dossier.signalementId(), dossier.motif(), dossier.auteurFiable(),
-                dossier.creeLe(), dossier.messages().stream().map(MessageResponse::de).toList());
+                dossier.noteImage(), dossier.creeLe(), dossier.messages().stream().map(MessageResponse::de).toList());
     }
 
     @Schema(name = "MessageDossier", description = "Message du chat")

@@ -9,9 +9,15 @@ app:
     cookie-securise: false
   turnstile:
     obligatoire: false
+  # Une adresse locale n'a pas de pays : celui-ci est utilisé.
+  localisation:
+    obligatoire: false
+    par-defaut: ${PAYS_PAR_DEFAUT:SN}
   # Mot de passe local : admin-local. Le code de connexion s'affiche dans la console.
   admin:
     mot-de-passe-hash: ${ADMIN_MOT_DE_PASSE_HASH:$2y$10$M4ziYZPVOETEs.YDNNEyn.kMQsgJh58r7ahbhErHHgu.Ua3rKH9Rm}
+  images:
+    jeton: ${ANALYSE_MEDIA_TOKEN:developpement-seulement}
   telegram:
     obligatoire: false
   # En local, la vidéo passe en direct. Deux personnes seules peuvent se retrouver vite pour les essais.

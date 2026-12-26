@@ -3,18 +3,21 @@ package sn.jokko.moderation.infrastructure.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import sn.jokko.moderation.domain.service.PolitiqueSanction;
+import sn.jokko.moderation.domain.service.ReglesImages;
 import sn.jokko.moderation.domain.service.ReglesModeration;
 
 @Configuration
 public class ModerationConfig {
 
     @Bean
-    public PolitiqueSanction politiqueSanction(ModerationProperties properties) {
-        return new PolitiqueSanction(new ReglesModeration(
+    public PolitiqueSanction politiqueSanction(ModerationProperties properties, ImagesProperties images) {
+        ReglesModeration regles = new ReglesModeration(
                 properties.delaiSignalement(),
                 properties.seuilRapporteurs(),
                 properties.fenetre(),
                 properties.memoire(),
-                properties.durees()));
+                properties.durees());
+        return new PolitiqueSanction(
+                regles, new ReglesImages(images.seuilFlou(), images.seuilNudite(), images.temoinsMinimum()));
     }
 }

@@ -24,7 +24,9 @@ import sn.jokko.shared.domain.exception.BusinessRuleException;
 import sn.jokko.shared.domain.exception.ConflictException;
 import sn.jokko.shared.domain.exception.DomainException;
 import sn.jokko.shared.domain.exception.ForbiddenException;
+import sn.jokko.shared.domain.exception.IndisponibleException;
 import sn.jokko.shared.domain.exception.NotFoundException;
+import sn.jokko.shared.domain.exception.TooManyRequestsException;
 
 /** Seul endroit où une exception devient une réponse HTTP. */
 @Slf4j
@@ -52,6 +54,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ForbiddenException.class)
     public ProblemDetail handleForbidden(ForbiddenException exception) {
         return problem(HttpStatus.FORBIDDEN, exception);
+    }
+
+    @ExceptionHandler(IndisponibleException.class)
+    public ProblemDetail handleIndisponible(IndisponibleException exception) {
+        return problem(HttpStatus.SERVICE_UNAVAILABLE, exception);
+    }
+
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ProblemDetail handleTooManyRequests(TooManyRequestsException exception) {
+        return problem(HttpStatus.TOO_MANY_REQUESTS, exception);
     }
 
     @ExceptionHandler(AccessDeniedException.class)

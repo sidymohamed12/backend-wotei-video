@@ -59,7 +59,8 @@ function element(nom, texte, parent) {
 const date = valeur => new Date(valeur).toLocaleString('fr-FR');
 
 function montrerDossier(dossier, parent) {
-  element('p', `${dossier.motif}, le ${date(dossier.creeLe)}`, parent);
+  element('p', `${dossier.motif}, le ${date(dossier.creeLe)}`
+    + (dossier.noteImage === null ? '' : `, détecté automatiquement (note ${dossier.noteImage.toFixed(2)}, image non gardée)`), parent);
   const liste = element('ul', '', parent);
   for (const m of dossier.messages) element('li', `${m.deLaCible ? 'Signalé' : 'Auteur'} : ${m.texte}`, liste);
 }

@@ -1,11 +1,12 @@
 # Mettre l'API en ligne
 
-Deux façons de faire :
+Trois façons de faire :
 
 - **tester gratuitement, sans nom de domaine**, depuis son ordinateur : juste en dessous ;
-- **mettre en ligne sur un serveur** (ADR 0009) : à partir du point 1.
+- **mettre en ligne gratuitement, 24 h sur 24**, avec une adresse fixe : [deploiement-gratuit.md](deploiement-gratuit.md) ;
+- **mettre en ligne sur un serveur payant, avec un nom de domaine** (ADR 0009) : à partir du point 1.
 
-**Ne pas ouvrir au public avec ce guide seul.** Il manque encore l'analyse des images, le contrôle d'âge et le texte des règles. Garder des codes d'invitation (`ACCES_CODES_INVITATION`).
+**Ne pas ouvrir au public avec ce guide seul.** Il manque encore l'envoi des images par le site, le contrôle d'âge et le texte des règles. Garder des codes d'invitation (`ACCES_CODES_INVITATION`).
 
 ## Essai gratuit, sans nom de domaine
 
@@ -31,7 +32,7 @@ Le site et l'API ont la même adresse : le cookie du visiteur passe donc sans do
 - L'anti-robot utilise des clés d'essai qui acceptent tout le monde : seul le code d'invitation protège l'entrée. Ne pas le publier.
 - Les alertes Telegram s'écrivent dans les journaux de l'application.
 
-Sans laisser son ordinateur allumé, Oracle Cloud « Always Free » donne un petit serveur Arm gratuit (2 processeurs, 12 Go), mais il peut manquer de place et Oracle peut reprendre un serveur peu utilisé.
+Sans laisser son ordinateur allumé, il existe deux serveurs gratuits : AWS (2 Go, 6 mois au plus) et Oracle (12 Go, sans limite de temps, mais la place peut manquer et un serveur peu utilisé peut être repris).
 
 ## 1. Choix de l'hébergeur
 
@@ -88,7 +89,7 @@ git clone --branch preprod https://github.com/sidymohamed12/backend-wotei-video.
 cd jokko && cp .env.example .env && chmod 600 .env
 ```
 
-Remplir `.env`. Trois secrets se fabriquent sur place, un différent pour chacun : `DB_PASSWORD` (recopié dans `FLYWAY_PASSWORD`), `REDIS_PASSWORD` et `VISITEUR_COOKIE_SECRET`.
+Remplir `.env`. Quatre secrets se fabriquent sur place, un différent pour chacun : `DB_PASSWORD` (recopié dans `FLYWAY_PASSWORD`), `REDIS_PASSWORD`, `VISITEUR_COOKIE_SECRET` et `ANALYSE_MEDIA_TOKEN`.
 
 ```bash
 openssl rand -hex 32
@@ -112,7 +113,7 @@ grep -nE '^[A-Z_]+=.*(change-me|example)' .env
 docker compose --env-file .env -f docker-compose.prod.yml up -d --build --wait
 ```
 
-La première construction prend plusieurs minutes. Ensuite, depuis n'importe quel ordinateur :
+La première construction prend plusieurs minutes et plusieurs Go de disque, surtout pour convertir le modèle de détection de nudité. Ensuite, depuis n'importe quel ordinateur :
 
 ```bash
 curl -i https://api.mondomaine.sn/api/v1/acces
@@ -121,7 +122,7 @@ curl -i https://api.mondomaine.sn/api/v1/acces
 La réponse attendue est `200`, avec `"pret":false`. En cas d'échec :
 
 ```bash
-docker compose --env-file .env -f docker-compose.prod.yml logs --tail 100 app caddy
+docker compose --env-file .env -f docker-compose.prod.yml logs --tail 100 app analyse-media caddy
 ```
 
 ## 6. Brancher le site
@@ -141,6 +142,8 @@ L'API redémarre : comptez une courte coupure. Une migration de base ne s'annule
 ```bash
 docker compose --env-file .env -f docker-compose.prod.yml exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > jokko-$(date +%F).dump
 ```
+
+**Serveur installé avant la détection de nudité** : ajouter d'abord `ANALYSE_MEDIA_TOKEN` dans `.env`, sinon la commande refuse de démarrer.
 
 ## 8. Reste à faire avant l'ouverture au public
 

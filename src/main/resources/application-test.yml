@@ -6,9 +6,14 @@ app:
     cookie-secret: cle-reservee-aux-tests-automatiques-0123456789
   turnstile:
     obligatoire: false
+  localisation:
+    dossier: src/test/resources/pays-ip
+    par-defaut: SN
   admin:
     mot-de-passe-hash: $2y$10$NEo0aGmBGcWs9ePU3nULoOdnMOAFyIcoLnAFTmN9RAniO.JVu4GIG
     codes-par-heure: 100000
+  images:
+    jeton: jeton-de-test
   telegram:
     obligatoire: false
   rencontre:

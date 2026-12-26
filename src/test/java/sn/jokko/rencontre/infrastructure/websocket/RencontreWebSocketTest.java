@@ -48,9 +48,9 @@ import tools.jackson.databind.json.JsonMapper;
 @Import(TestContainers.class)
 class RencontreWebSocketTest {
 
-    private static final String REGLES = "2026-12";
+    private static final String REGLES = "2026-12-26";
     private static final String FRONT = "https://front.test";
-    private static final String REJOINDRE = "{\"v\":1,\"type\":\"file.rejoindre\",\"data\":{\"pays\":\"SN\"}}";
+    private static final String REJOINDRE = "{\"v\":1,\"type\":\"file.rejoindre\"}";
     private static final String TROUVE = "appariement.trouve";
     private static final String TERMINEE = "session.terminee";
     private static final String REPRENDRE = "session.reprendre";
@@ -222,7 +222,7 @@ class RencontreWebSocketTest {
         moussa.envoyer(CHAT, rencontre, "{\"texte\":\"menace\"}");
         awa.attendre(CHAT);
 
-        UUID signalement = signaler.signaler(new SignalerCommand(visiteurAwa, rencontre, Motif.CHANTAGE)).id();
+        UUID signalement = signaler.signaler(SignalerCommand.parPersonne(visiteurAwa, rencontre, Motif.CHANTAGE)).id();
 
         assertThat(moussa.attendre(TERMINEE).path("data").path(RAISON).asString())
                 .as("la personne signalée n'en sait rien").isEqualTo("PAIR_PARTI");
@@ -243,10 +243,10 @@ class RencontreWebSocketTest {
 
         for (int i = 0; i < 2; i++) {
             UUID auteur = base.fiable();
-            signaler.signaler(new SignalerCommand(
+            signaler.signaler(SignalerCommand.parPersonne(
                     auteur, base.rencontre(auteur, cible, Instant.now()), Motif.NUDITE));
         }
-        signaler.signaler(new SignalerCommand(dernierAuteur, rencontre, Motif.NUDITE));
+        signaler.signaler(SignalerCommand.parPersonne(dernierAuteur, rencontre, Motif.NUDITE));
 
         assertThat(awa.attendre(SUSPENDU).path("data").path("jusqua").asString()).isNotBlank();
         assertThat(awa.fermeture.get(5, TimeUnit.SECONDS).getCode()).isEqualTo(4403);
@@ -284,12 +284,16 @@ class RencontreWebSocketTest {
     }
 
     @Test
-    void should_refuse_closed_country() throws Exception {
+    void should_announce_both_countries_and_ignore_the_one_sent_by_the_browser() throws Exception {
         awa.ouvrir(FRONT);
+        moussa.ouvrir(FRONT);
 
         awa.envoyer("{\"v\":1,\"type\":\"file.rejoindre\",\"data\":{\"pays\":\"FR\"}}");
+        moussa.envoyer(REJOINDRE);
 
-        assertThat(awa.attendre(ERREUR).path("data").path("code").asString()).isEqualTo("PAYS_FERME");
+        JsonNode trouve = moussa.attendre(TROUVE).path("data");
+        assertThat(trouve.path("pays").asString()).isEqualTo("SN");
+        assertThat(trouve.path("pair").path("pays").asString()).isEqualTo("SN");
     }
 
     @Test

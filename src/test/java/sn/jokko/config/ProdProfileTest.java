@@ -67,8 +67,10 @@ class ProdProfileTest {
         registry.add("TURNSTILE_SECRET", () -> "secret-de-test");
         registry.add("ACCES_CODES_INVITATION", () -> "DAKAR-2026, AMIS-2026");
         registry.add("ADMIN_MOT_DE_PASSE_HASH", () -> "$2y$10$oFkAzgcWwlG0Fp7x8U8bfuB/GvmycVQGlhMObJ8U7ri55mi/k0DJO");
+        registry.add("ANALYSE_MEDIA_TOKEN", () -> "jeton-de-test");
         registry.add("TELEGRAM_BOT_TOKEN", () -> "robot-de-test");
         registry.add("TELEGRAM_CHAT_ID", () -> "1");
+        registry.add("PAYS_IP_DOSSIER", () -> "src/test/resources/pays-ip");
         registry.add("COOKIE_DOMAINE", () -> "jokko.example");
         registry.add("CORS_ALLOWED_ORIGINS", () -> "https://jokko.example");
     }
@@ -93,7 +95,7 @@ class ProdProfileTest {
                 .andExpect(cookie().domain("XSRF-TOKEN", "jokko.example"));
 
         mockMvc.perform(post("/api/v1/acces/visiteurs").contentType(MediaType.APPLICATION_JSON).content("""
-                        {"reglesVersion": "2026-12", "majeurDeclare": true, "pays": "SN", "codeInvitation": "FAUX"}"""))
+                        {"reglesVersion": "2026-12-26", "majeurDeclare": true, "codeInvitation": "FAUX"}"""))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("INVITATION_INVALIDE"));
     }

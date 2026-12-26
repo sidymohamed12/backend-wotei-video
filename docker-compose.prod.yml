@@ -1,5 +1,4 @@
 # Production sur un seul serveur (ADR 0009). Toutes les valeurs viennent du fichier .env.
-# Le faux service analyse-media est absent exprès : il déclarerait toutes les images saines.
 name: jokko
 
 services:
@@ -25,7 +24,10 @@ services:
 
   app:
     image: ${APP_IMAGE:?image de l'application}
-    build: .
+    build:
+      context: .
+      args:
+        PAYS_IP_MOIS: ${PAYS_IP_MOIS:-}
     environment:
       SPRING_PROFILES_ACTIVE: prod
       TZ: ${APP_TIMEZONE:-UTC}
@@ -45,6 +47,8 @@ services:
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?}
       TURNSTILE_SECRET: ${TURNSTILE_SECRET:?}
       ADMIN_MOT_DE_PASSE_HASH: ${ADMIN_MOT_DE_PASSE_HASH:?}
+      ANALYSE_MEDIA_URL: http://analyse-media:8000
+      ANALYSE_MEDIA_TOKEN: ${ANALYSE_MEDIA_TOKEN:?}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:?}
       CLOUDFLARE_TURN_KEY_ID: ${CLOUDFLARE_TURN_KEY_ID:?}
@@ -64,6 +68,22 @@ services:
       redis:
         condition: service_healthy
     stop_grace_period: 40s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Détection de nudité. Aucun port publié et aucun accès à Internet : les images ne peuvent pas sortir.
+  # S'il s'arrête, l'application continue : les vidéos restent floues et personne n'est sanctionné.
+  analyse-media:
+    image: ${ANALYSE_MEDIA_IMAGE:-jokko-analyse-media:local}
+    build: ./analyse-media
+    environment:
+      ANALYSE_MEDIA_TOKEN: ${ANALYSE_MEDIA_TOKEN:?}
+    networks:
+      - interne
+    read_only: true
+    cap_drop: [ALL]
+    mem_limit: 768m
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
