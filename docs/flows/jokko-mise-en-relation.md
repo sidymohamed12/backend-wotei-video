@@ -34,7 +34,7 @@ sequenceDiagram
         WS-->>B: appariement.trouve {rencontreId, role: REPONDANT, …}
     else personne
         RD-->>R: EN_ATTENTE
-        WS-->>A: file.en-attente {enLigneApprox}
+        WS-->>A: file.en-attente
     end
 ```
 

@@ -1,0 +1,2 @@
+### Personnes en ligne : en recherche ou en appel (public)
+GET http://localhost:8080/api/v1/statistiques/en-ligne
