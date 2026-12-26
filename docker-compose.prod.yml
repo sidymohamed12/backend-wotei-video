@@ -3,8 +3,29 @@
 name: jokko
 
 services:
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      API_DOMAINE: ${API_DOMAINE:?domaine de l'API}
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - sortie
+    volumes:
+      - ./docker/caddy:/etc/caddy:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
   app:
     image: ${APP_IMAGE:?image de l'application}
+    build: .
     environment:
       SPRING_PROFILES_ACTIVE: prod
       TZ: ${APP_TIMEZONE:-UTC}
@@ -31,10 +52,7 @@ services:
       BLOQUER_NAVIGATION_DIRECTE: ${BLOQUER_NAVIGATION_DIRECTE:-true}
       RATE_LIMIT_DEFAUT_PAR_MINUTE: ${RATE_LIMIT_DEFAUT_PAR_MINUTE:-600}
       RATE_LIMIT_SENSIBLE_PAR_MINUTE: ${RATE_LIMIT_SENSIBLE_PAR_MINUTE:-60}
-    # Seul le proxy HTTPS du serveur y accède. Il doit REMPLACER X-Forwarded-For, pas le compléter,
-    # sinon un client choisit son IP et échappe à la limitation de débit.
-    ports:
-      - "127.0.0.1:8080:8080"
+    # Aucun port publié : seul Caddy y accède.
     networks:
       - interne
       - sortie
@@ -89,6 +107,8 @@ networks:
   sortie:
 
 volumes:
+  caddy-data:
+  caddy-config:
   postgres-data:
   redis-data:
   app-logs:
