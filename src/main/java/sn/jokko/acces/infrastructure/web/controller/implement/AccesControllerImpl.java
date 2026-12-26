@@ -16,6 +16,7 @@ import sn.jokko.acces.infrastructure.web.controller.AccesController;
 import sn.jokko.acces.infrastructure.web.dto.request.EntrerRequest;
 import sn.jokko.acces.infrastructure.web.dto.response.AccesResponse;
 import sn.jokko.acces.infrastructure.web.mapper.AccesResponseFactory;
+import sn.jokko.shared.domain.port.out.LocalisationPort;
 
 @RestController
 @RequiredArgsConstructor
@@ -24,6 +25,7 @@ public class AccesControllerImpl implements AccesController {
     private final EntrerUseCase entrer;
     private final CookieVisiteur cookie;
     private final AccesResponseFactory reponses;
+    private final LocalisationPort localisation;
 
     @Override
     public ResponseEntity<AccesResponse> consulter(HttpServletRequest request) {
@@ -32,7 +34,7 @@ public class AccesControllerImpl implements AccesController {
         boolean pret = request.getUserPrincipal() != null;
         Optional<UUID> visiteurId = cookie.lire(request).filter(id -> pret);
         visiteurId.ifPresent(id -> reponse.header(HttpHeaders.SET_COOKIE, cookie.creer(id).toString()));
-        return reponse.body(reponses.creer(pret));
+        return reponse.body(reponses.creer(pret, localisation.paysDe(request.getRemoteAddr())));
     }
 
     @Override
@@ -40,7 +42,7 @@ public class AccesControllerImpl implements AccesController {
         Visiteur visiteur = entrer.entrer(new EntrerCommand(
                 cookie.lire(request).orElse(null),
                 new Conditions(entree.reglesVersion(), entree.majeurDeclare()),
-                entree.pays(),
+                localisation.paysDe(request.getRemoteAddr()),
                 entree.jetonTurnstile(),
                 entree.codeInvitation()));
         return ResponseEntity.noContent()

@@ -16,12 +16,13 @@ public class WebSocketConfig implements WebSocketConfigurer {
 
     private final RencontreWebSocketHandler handler;
     private final LimiteOuvertureInterceptor limiteOuverture;
+    private final PaysInterceptor pays;
     private final CorsProperties corsProperties;
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         registry.addHandler(handler, CHEMIN)
-                .addInterceptors(limiteOuverture)
+                .addInterceptors(limiteOuverture, pays)
                 .setAllowedOrigins(corsProperties.allowedOrigins().toArray(String[]::new));
     }
 }

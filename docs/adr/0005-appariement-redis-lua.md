@@ -1,5 +1,7 @@
 # 0005 — Appariement : file d'attente Redis et script Lua atomique, PostgreSQL comme arbitre final
 
+> Le choix du pays et les files par pays sont remplacés par l'[ADR 0015](0015-pays-par-adresse-ip.md) : une seule file, tous pays.
+
 ## Statut
 
 proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy.

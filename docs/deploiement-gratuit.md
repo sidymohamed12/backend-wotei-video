@@ -108,6 +108,8 @@ Relancer la commande du point 3. L'API redémarre : les appels en cours sont cou
 
 Pour changer un réglage, comme les codes d'invitation : modifier `.env.serveur`, puis relancer la même commande.
 
+Le pays des visiteurs vient d'une base libre, téléchargée pendant la construction (27 Mo) et renouvelée au premier envoi de chaque mois.
+
 ## 6. Garder une copie de la base ailleurs
 
 Les copies du point 5 restent sur le serveur : elles disparaissent avec lui. Pour en télécharger une :

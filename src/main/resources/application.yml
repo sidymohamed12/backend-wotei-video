@@ -20,11 +20,16 @@ app:
   cache:
     ttl-defaut: ${CACHE_TTL_DEFAUT:10m}
   acces:
-    regles-version: "2026-12"
+    regles-version: "2026-12-26"
     codes-invitation: ${ACCES_CODES_INVITATION:}
     cookie-secret: ${VISITEUR_COOKIE_SECRET:}
     cookie-securise: true
     cookie-duree: 365d
+  # Pays déduit de l'adresse IP (ADR 0015). ZZ : pays inconnu.
+  localisation:
+    obligatoire: true
+    dossier: ${PAYS_IP_DOSSIER:}
+    par-defaut: ZZ
   turnstile:
     obligatoire: true
     cle-site: ${TURNSTILE_SITE_KEY:}

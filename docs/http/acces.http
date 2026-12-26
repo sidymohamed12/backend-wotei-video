@@ -1,4 +1,4 @@
-### Conditions d'entrée (pose aussi le cookie XSRF-TOKEN)
+### Conditions d'entrée et pays déduit de l'adresse IP (pose aussi le cookie XSRF-TOKEN)
 GET http://localhost:8080/api/v1/acces
 
 ### Première visite : pose le cookie du visiteur
@@ -6,7 +6,6 @@ POST http://localhost:8080/api/v1/acces/visiteurs
 Content-Type: application/json
 
 {
-  "reglesVersion": "2026-12",
-  "majeurDeclare": true,
-  "pays": "SN"
+  "reglesVersion": "2026-12-26",
+  "majeurDeclare": true
 }

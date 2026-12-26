@@ -94,7 +94,7 @@ public class RencontreWebSocketHandler extends TextWebSocketHandler {
                     message.rencontreId(), "TROP_RAPIDE", "Attendez un instant avant de recommencer."));
             return;
         }
-        traiter(visiteurId, message);
+        traiter(visiteurId, (String) session.getAttributes().get(PaysInterceptor.PAYS), message);
     }
 
     @Override
@@ -119,9 +119,9 @@ public class RencontreWebSocketHandler extends TextWebSocketHandler {
         serveurEnArret = true;
     }
 
-    private void traiter(UUID visiteurId, MessageClient message) {
+    private void traiter(UUID visiteurId, String pays, MessageClient message) {
         try {
-            routeur.traiter(visiteurId, message);
+            routeur.traiter(visiteurId, pays, message);
         } catch (DomainException exception) {
             repondreErreur(visiteurId, message, exception);
         } catch (RuntimeException exception) {

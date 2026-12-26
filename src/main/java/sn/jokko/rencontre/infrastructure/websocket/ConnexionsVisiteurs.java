@@ -67,7 +67,8 @@ public class ConnexionsVisiteurs implements NotificationRencontrePort {
     @Override
     public boolean appariementTrouve(Participation participation) {
         Map<String, Object> data = Map.of(
-                "role", participation.role(), "pair", Map.of("pays", participation.pays()));
+                "role", participation.role(), "pays", participation.pays(),
+                "pair", Map.of("pays", participation.paysPair()));
         return envoyer(participation.visiteurId(),
                 MessageServeur.de("appariement.trouve", participation.rencontreId(), data));
     }

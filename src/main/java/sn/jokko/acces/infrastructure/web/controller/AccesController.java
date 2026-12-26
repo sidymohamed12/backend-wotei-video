@@ -28,10 +28,10 @@ public interface AccesController {
     String VISITEURS = "/visiteurs";
 
     String EXEMPLE_ENTREE = """
-            {"reglesVersion": "2026-12", "majeurDeclare": true, "pays": "SN", "jetonTurnstile": "0.abc"}""";
+            {"reglesVersion": "2026-12-26", "majeurDeclare": true, "jetonTurnstile": "0.abc"}""";
 
     @Operation(summary = "Connaître les conditions d'entrée",
-            description = "À appeler au chargement de la page d'accueil. Pose aussi le cookie XSRF-TOKEN, et "
+            description = "À appeler au chargement de la page d'accueil. Donne aussi le pays déduit de l'adresse IP. Pose aussi le cookie XSRF-TOKEN, et "
                     + "prolonge le cookie du visiteur s'il est déjà connu.")
     @ApiResponse(responseCode = "200", description = "Conditions d'entrée",
             content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,

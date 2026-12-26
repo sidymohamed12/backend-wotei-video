@@ -47,7 +47,7 @@ public class Visiteurs {
 
     private UUID creer(Instant date) {
         UUID id = UUID.randomUUID();
-        jdbc.sql("INSERT INTO visiteur (id, pays, regles_version, regles_acceptees_le, cree_le) VALUES (?, 'SN', '2026-12', ?, ?)")
+        jdbc.sql("INSERT INTO visiteur (id, pays, regles_version, regles_acceptees_le, cree_le) VALUES (?, 'SN', '2026-12-26', ?, ?)")
                 .params(id, date(date), date(date)).update();
         return id;
     }

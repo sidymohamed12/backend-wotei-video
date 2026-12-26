@@ -143,6 +143,30 @@ class AppariementConcurrentTest {
         assertThat(file.participationEnCours(b)).isEmpty();
     }
 
+    @Test
+    void should_match_visitors_from_different_countries() {
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        file.apparier(a, "SN", UUID.randomUUID());
+
+        Participation deB = file.apparier(b, "FR", UUID.randomUUID()).orElseThrow();
+        Participation deA = file.participationEnCours(a).orElseThrow();
+
+        assertThat(deB).extracting(Participation::pays, Participation::paysPair).containsExactly("FR", "SN");
+        assertThat(deA).extracting(Participation::pays, Participation::paysPair).containsExactly("SN", "FR");
+        assertThat(file.participationEnCours(b)).contains(deB);
+    }
+
+    @Test
+    void should_leave_the_shared_queue() {
+        UUID a = UUID.randomUUID();
+        file.apparier(a, "SN", UUID.randomUUID());
+
+        file.quitter(a);
+
+        assertThat(file.apparier(UUID.randomUUID(), "FR", UUID.randomUUID())).isEmpty();
+    }
+
     private Participation apparierDeux(UUID a, UUID b) {
         assertThat(file.apparier(a, PAYS, UUID.randomUUID())).isEmpty();
         return file.apparier(b, PAYS, UUID.randomUUID()).orElseThrow();

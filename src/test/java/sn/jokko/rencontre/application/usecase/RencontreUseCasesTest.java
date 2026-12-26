@@ -40,7 +40,7 @@ class RencontreUseCasesTest {
     private static final UUID PAIR = UUID.randomUUID();
     private static final UUID RENCONTRE = UUID.randomUUID();
     private static final Participation PARTICIPATION =
-            new Participation(RENCONTRE, MOI, PAIR, Role.INITIATEUR, PAYS);
+            new Participation(RENCONTRE, MOI, PAIR, Role.INITIATEUR, PAYS, "FR");
 
     private final FileAttentePort file = mock(FileAttentePort.class);
     private final PaysOuvertPort pays = mock(PaysOuvertPort.class);
