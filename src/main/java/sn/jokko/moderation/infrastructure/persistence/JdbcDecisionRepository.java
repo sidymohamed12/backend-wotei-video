@@ -53,13 +53,6 @@ public class JdbcDecisionRepository implements DecisionRepository {
     }
 
     @Override
-    public void journaliser(String action, UUID cibleId, Instant date) {
-        jdbc.sql("INSERT INTO journal_admin (action, cible_id, fait_le) VALUES (?, ?, ?)")
-                .params(action, cibleId, date(date))
-                .update();
-    }
-
-    @Override
     @Transactional
     public void marquerNotifies(ANotifier nouveautes, Instant date) {
         marquer("UPDATE signalement SET notifie_le = :date WHERE id IN (:ids)",

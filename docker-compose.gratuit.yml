@@ -4,6 +4,7 @@ services:
     volumes: !override
       - ./docker/caddy-gratuit:/etc/caddy:ro
       - ./site:/site:ro
+      - ./etat:/etat:ro
       - caddy-data:/data
       - caddy-config:/config
 

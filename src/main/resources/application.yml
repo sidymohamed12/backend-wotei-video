@@ -6,6 +6,8 @@ app:
     # Domaine commun au front et à l'API, pour le jeton CSRF. Vide si tout est sur le même hôte.
     cookie-domaine: ${COOKIE_DOMAINE:}
   cors:
+    # Seul port local d'où l'administration est utilisable. Elle n'est jamais mise en ligne (ADR 0018).
+    port-admin: ${ADMIN_PORT:7943}
     allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
     allowed-headers: Authorization,Content-Type,X-XSRF-TOKEN,X-Request-Id,Idempotency-Key
     exposed-headers: Location,X-Request-Id,Retry-After

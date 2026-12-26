@@ -14,6 +14,7 @@ import sn.jokko.moderation.domain.model.AlerteDetail;
 import sn.jokko.moderation.domain.model.Sanction;
 import sn.jokko.moderation.domain.port.out.DecisionRepository;
 import sn.jokko.moderation.domain.port.out.DossierRepository;
+import sn.jokko.shared.domain.port.out.JournalAdminPort;
 
 /** Une décision, sa conséquence et sa trace au journal : tout est enregistré, ou rien. */
 @Service
@@ -23,6 +24,7 @@ public class EnregistrementDecision {
     private final DossierRepository dossiers;
     private final DecisionRepository decisions;
     private final SanctionAutomatique sanctions;
+    private final JournalAdminPort journal;
     private final Clock clock;
 
     /** Rend la sanction prononcée, si l'administrateur en a voulu une et que la personne n'était pas déjà suspendue. */
@@ -33,9 +35,11 @@ public class EnregistrementDecision {
         if (!decisions.traiter(command, date)) {
             throw new DejaTraiteException();
         }
-        decisions.journaliser(
+        journal.journaliser(
                 command.suspendre() ? "ALERTE_TRAITEE_SUSPENSION" : "ALERTE_TRAITEE", command.alerteId(), date);
-        return command.suspendre() ? sanctions.suspendre(alerte.dossier().cibleId(), date) : Optional.empty();
+        return command.suspendre()
+                ? sanctions.suspendreGravement(alerte.dossier().cibleId(), command.note(), date)
+                : Optional.empty();
     }
 
     @Transactional
@@ -45,6 +49,6 @@ public class EnregistrementDecision {
         if (!decisions.decider(command, date)) {
             throw new DejaTraiteException();
         }
-        decisions.journaliser("CONTESTATION_" + command.decision(), command.contestationId(), date);
+        journal.journaliser("CONTESTATION_" + command.decision(), command.contestationId(), date);
     }
 }

@@ -12,7 +12,7 @@ Deux visiteurs anonymes peuvent être mis en relation, se voir en vidéo, discut
 | `acces` | entrée sans compte : règles, 18 ans déclarés, anti-robot, cookie signé, pays déduit de l'adresse IP | fait, sans Google |
 | `rencontre` | mise en relation, vidéo, chat, Suivant et Arrêter | fait, l'appel survit à une coupure de 10 s |
 | `moderation` | signalement, blocage, suspension automatique, contestation, alertes graves, analyse des images | fait |
-| `administration` | connexion de l'administrateur | fait |
+| `administration` | connexion de l'administrateur, statistiques, journal | fait |
 
 ## Architecture
 
@@ -58,7 +58,7 @@ python3 -m http.server 4200 --bind 127.0.0.1 -d outils/essai-video
 
 Cocher « Image de test » pour se passer de caméra. Cette page sert au développement seulement.
 
-La page http://localhost:4200/admin.html essaie l'administration. Le mot de passe local est dans `application-dev.yml`, et le code de connexion s'affiche dans la console.
+L'interface d'administration est un projet Angular à part (`frontend-admin`), utilisé seulement en local, sur http://localhost:7943. Le serveur refuse l'administration depuis toute autre origine, même en production (`ADMIN_PORT`, [ADR 0018](docs/adr/0018-administration-en-local-seulement.md)). Le mot de passe local est dans `application-dev.yml`, et le code de connexion s'affiche dans la console.
 
 Les messages échangés sur `/ws/v1` sont décrits au §4.2 de `docs/plans/jokko-mvp.md`. Le client doit envoyer un `ping` toutes les 10 secondes : sans message pendant 30 secondes, le serveur coupe la connexion.
 
@@ -136,11 +136,11 @@ Caddy est la seule porte d'entrée. Il obtient le certificat HTTPS de `API_DOMAI
 
 Le front et l'API doivent être sur le même domaine, par exemple `jokko.example` et `api.jokko.example`, avec `COOKIE_DOMAINE=jokko.example`. Sinon le navigateur n'envoie pas le cookie du visiteur (ADR 0013).
 
-`ACCES_CODES_INVITATION` limite l'entrée aux personnes qui ont un code. Laisser vide ouvre le site à tous. Turnstile (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`) est obligatoire.
+`ACCES_CODES_INVITATION` limite l'entrée aux personnes qui ont un code. Laisser vide permet à l'administrateur de choisir : site ouvert à tous, ou réservé aux personnes qui ont un code créé depuis l'administration (ADR 0017). Turnstile (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`) est obligatoire.
 
 Le relais vidéo Cloudflare est obligatoire en production (`CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_KEY_SECRET`). Sans lui, chaque personne pourrait lire l'adresse IP de l'autre : l'application refuse donc de démarrer.
 
-La CI lance les tests et construit l'image. Elle ne la publie pas encore.
+La CI lance les tests et construit l'image. Chaque fusion dans `preprod` est ensuite mise en ligne toute seule : [docs/deploiement-automatique.md](docs/deploiement-automatique.md).
 
 ## Contribuer
 

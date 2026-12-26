@@ -1,25 +1,31 @@
+# Le serveur n'accepte l'administration que depuis http://localhost:7943 (ADR 0018).
 # Appeler d'abord GET /api/v1/acces (acces.http) pour le jeton CSRF. En local, le code s'affiche dans la console.
 
 ### Demander un code
 POST http://localhost:8080/api/v1/admin/connexions
+Origin: http://localhost:7943
 Content-Type: application/json
 
 { "motDePasse": "{{motDePasse}}" }
 
 ### Confirmer le code
 POST http://localhost:8080/api/v1/admin/connexions/codes
+Origin: http://localhost:7943
 Content-Type: application/json
 
 { "demandeId": "{{demandeId}}", "code": "{{code}}" }
 
 ### Alertes graves à traiter
 GET http://localhost:8080/api/v1/admin/alertes
+Origin: http://localhost:7943
 
 ### Ouvrir une alerte
 GET http://localhost:8080/api/v1/admin/alertes/{{alerteId}}
+Origin: http://localhost:7943
 
 ### Traiter une alerte
 POST http://localhost:8080/api/v1/admin/alertes/{{alerteId}}/traitement
+Origin: http://localhost:7943
 Content-Type: application/json
 X-XSRF-TOKEN: {{xsrf}}
 
@@ -27,17 +33,90 @@ X-XSRF-TOKEN: {{xsrf}}
 
 ### Contestations ouvertes
 GET http://localhost:8080/api/v1/admin/contestations
+Origin: http://localhost:7943
 
 ### Ouvrir une contestation
 GET http://localhost:8080/api/v1/admin/contestations/{{contestationId}}
+Origin: http://localhost:7943
 
 ### Décider
 POST http://localhost:8080/api/v1/admin/contestations/{{contestationId}}/decision
+Origin: http://localhost:7943
 Content-Type: application/json
 X-XSRF-TOKEN: {{xsrf}}
 
 { "decision": "ANNULEE", "note": "Signalements abusifs." }
 
+### Contestations déjà décidées
+GET http://localhost:8080/api/v1/admin/contestations?ouvertes=false
+Origin: http://localhost:7943
+
+### Tous les signalements d'un motif
+GET http://localhost:8080/api/v1/admin/signalements?motif=HARCELEMENT&page=0
+Origin: http://localhost:7943
+
+### Ouvrir un signalement
+GET http://localhost:8080/api/v1/admin/signalements/{{signalementId}}
+Origin: http://localhost:7943
+
+### Bannir la personne signalée
+POST http://localhost:8080/api/v1/admin/signalements/{{signalementId}}/bannissement
+Origin: http://localhost:7943
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrf}}
+
+{ "heures": 24, "note": "Insultes répétées." }
+
+### Bannissements en cours
+GET http://localhost:8080/api/v1/admin/bannissements?enCours=true&page=0
+Origin: http://localhost:7943
+
+### Ouvrir un bannissement
+GET http://localhost:8080/api/v1/admin/bannissements/{{bannissementId}}
+Origin: http://localhost:7943
+
+### Lever un bannissement
+POST http://localhost:8080/api/v1/admin/bannissements/{{bannissementId}}/levee
+Origin: http://localhost:7943
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrf}}
+
+{ "note": "Erreur de la détection." }
+
+### Statistiques
+GET http://localhost:8080/api/v1/admin/statistiques?jours=7
+Origin: http://localhost:7943
+
+### Journal
+GET http://localhost:8080/api/v1/admin/journal?page=0
+Origin: http://localhost:7943
+
+### Invitations
+GET http://localhost:8080/api/v1/admin/invitations
+Origin: http://localhost:7943
+
+### Créer un code (montré une seule fois)
+POST http://localhost:8080/api/v1/admin/invitations
+Origin: http://localhost:7943
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrf}}
+
+{ "note": "Amis de Dakar", "utilisationsMax": 20, "jours": 30 }
+
+### Retirer un code
+DELETE http://localhost:8080/api/v1/admin/invitations/{{invitationId}}
+Origin: http://localhost:7943
+X-XSRF-TOKEN: {{xsrf}}
+
+### Réserver le site aux personnes invitées
+PUT http://localhost:8080/api/v1/admin/invitations/reglage
+Origin: http://localhost:7943
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrf}}
+
+{ "surInvitation": true }
+
 ### Se déconnecter
 DELETE http://localhost:8080/api/v1/admin/connexions
+Origin: http://localhost:7943
 X-XSRF-TOKEN: {{xsrf}}

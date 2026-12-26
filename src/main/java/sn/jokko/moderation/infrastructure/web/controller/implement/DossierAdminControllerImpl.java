@@ -42,8 +42,8 @@ public class DossierAdminControllerImpl implements DossierAdminController {
     }
 
     @Override
-    public List<ContestationResponse> contestations() {
-        return dossiers.contestationsOuvertes().stream().map(ContestationResponse::de).toList();
+    public List<ContestationResponse> contestations(boolean ouvertes) {
+        return dossiers.contestations(ouvertes).stream().map(ContestationResponse::de).toList();
     }
 
     @Override

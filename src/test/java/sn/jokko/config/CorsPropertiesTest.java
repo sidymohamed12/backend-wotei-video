@@ -31,6 +31,13 @@ class CorsPropertiesTest {
                 .run(context -> assertThat(context).hasNotFailed());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"80", "70000", "*"})
+    void should_refuse_to_start_when_admin_port_is_invalid(String port) {
+        runner.withPropertyValues("app.cors.allowed-origins=https://jokko.example", "app.cors.port-admin=" + port)
+                .run(context -> assertThat(context).hasFailed());
+    }
+
     @EnableConfigurationProperties(CorsProperties.class)
     static class Properties {
     }

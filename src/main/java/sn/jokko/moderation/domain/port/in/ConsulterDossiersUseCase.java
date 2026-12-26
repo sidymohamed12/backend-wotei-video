@@ -14,7 +14,7 @@ public interface ConsulterDossiersUseCase {
 
     AlerteDetail alerte(UUID id);
 
-    List<ContestationResume> contestationsOuvertes();
+    List<ContestationResume> contestations(boolean ouvertes);
 
     ContestationDetail contestation(UUID id);
 }

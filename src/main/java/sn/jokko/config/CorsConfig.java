@@ -1,5 +1,6 @@
 package sn.jokko.config;
 
+import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
@@ -13,16 +14,22 @@ public class CorsConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource(CorsProperties properties) {
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        // La première règle qui convient est gardée : l'administration avant le reste.
+        source.registerCorsConfiguration(
+                CorsProperties.CHEMINS_ADMIN, configuration(properties, List.of(properties.origineAdmin())));
+        source.registerCorsConfiguration(API_PATTERN, configuration(properties, properties.allowedOrigins()));
+        return source;
+    }
+
+    private static CorsConfiguration configuration(CorsProperties properties, List<String> origines) {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(properties.allowedOrigins());
+        configuration.setAllowedOrigins(origines);
         configuration.setAllowedMethods(properties.allowedMethods());
         configuration.setAllowedHeaders(properties.allowedHeaders());
         configuration.setExposedHeaders(properties.exposedHeaders());
         configuration.setAllowCredentials(properties.allowCredentials());
         configuration.setMaxAge(properties.maxAgeSeconds());
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration(API_PATTERN, configuration);
-        return source;
+        return configuration;
     }
 }

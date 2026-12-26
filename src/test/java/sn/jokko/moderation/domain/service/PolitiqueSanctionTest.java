@@ -80,7 +80,7 @@ class PolitiqueSanctionTest {
 
     @Test
     void should_suspend_longer_when_admin_decides_on_a_serious_case() {
-        assertThat(politique.suspendreGravement(UUID.randomUUID(), 0, DEBUT).fin()).isEqualTo(DEBUT.plus(GRAVE));
+        assertThat(politique.suspendre(UUID.randomUUID(), 0, DEBUT, GRAVE).fin()).isEqualTo(DEBUT.plus(GRAVE));
     }
 
     @Test

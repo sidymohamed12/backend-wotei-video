@@ -9,6 +9,10 @@ import sn.jokko.moderation.domain.model.AlerteDetail;
 import sn.jokko.moderation.domain.model.AlerteResume;
 import sn.jokko.moderation.domain.model.ContestationDetail;
 import sn.jokko.moderation.domain.model.ContestationResume;
+import sn.jokko.moderation.domain.model.Dossier;
+import sn.jokko.moderation.domain.model.Motif;
+import sn.jokko.moderation.domain.model.SignalementResume;
+import sn.jokko.shared.domain.model.Tranche;
 
 /** Lectures de l'administrateur. */
 public interface DossierRepository {
@@ -17,9 +21,18 @@ public interface DossierRepository {
 
     Optional<AlerteDetail> alerte(UUID id, Instant date);
 
-    List<ContestationResume> contestationsOuvertes();
+    /** Comme {@link #alerte}, pour n'importe quel motif. */
+    Optional<AlerteDetail> signalement(UUID id, Instant date);
+
+    /** @param motif null pour tous les motifs */
+    Tranche<SignalementResume> signalements(Motif motif, int page, Instant date);
+
+    List<ContestationResume> contestations(boolean ouvertes);
 
     Optional<ContestationDetail> contestation(UUID id);
+
+    /** Signalements reçus dans la période qui a mené à la sanction, contre la personne ou son adresse IP. */
+    List<Dossier> dossiersContre(UUID sanctionId);
 
     ANotifier aNotifier(Instant date);
 }
