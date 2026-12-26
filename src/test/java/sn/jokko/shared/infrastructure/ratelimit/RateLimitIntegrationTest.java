@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -20,6 +21,9 @@ class RateLimitIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private LettuceConnectionFactory connexionRedis;
 
     @Test
     void should_limit_each_ip_separately_even_before_authentication() throws Exception {
@@ -38,6 +42,18 @@ class RateLimitIntegrationTest {
     void should_apply_stricter_limit_on_sensitive_routes() throws Exception {
         mockMvc.perform(call(ProbeController.SENSITIVE_PATH, "10.0.0.3")).andExpect(status().isUnauthorized());
         mockMvc.perform(call(ProbeController.SENSITIVE_PATH, "10.0.0.3")).andExpect(status().isTooManyRequests());
+    }
+
+    /** Spring arrête puis relance la connexion quand un contexte de test ressert : l'ordre des tests n'est pas garanti. */
+    @Test
+    void should_still_answer_after_redis_connection_restarts() throws Exception {
+        mockMvc.perform(call(ProbeController.SENSITIVE_PATH, "10.0.0.4")).andExpect(status().isUnauthorized());
+
+        connexionRedis.stop();
+        connexionRedis.start();
+
+        mockMvc.perform(call(ProbeController.SENSITIVE_PATH, "10.0.0.5")).andExpect(status().isUnauthorized());
+        mockMvc.perform(call(ProbeController.SENSITIVE_PATH, "10.0.0.4")).andExpect(status().isTooManyRequests());
     }
 
     private static MockHttpServletRequestBuilder call(String path, String ip) {
