@@ -281,11 +281,11 @@ class AdministrationTest {
         UUID auteur = visiteurs.nouveau();
         UUID rencontre = visiteurs.rencontre(auteur, cible, Instant.now());
         conversations.ajouter(rencontre, new MessageChat(cible, TEXTE_CHAT, Instant.now()));
-        return signaler.signaler(new SignalerCommand(auteur, rencontre, Motif.CHANTAGE)).id();
+        return signaler.signaler(SignalerCommand.parPersonne(auteur, rencontre, Motif.CHANTAGE)).id();
     }
 
     private void signaler(UUID auteur, Motif motif) {
-        signaler.signaler(new SignalerCommand(auteur, visiteurs.rencontre(auteur, cible, Instant.now()), motif));
+        signaler.signaler(SignalerCommand.parPersonne(auteur, visiteurs.rencontre(auteur, cible, Instant.now()), motif));
     }
 
     private UUID suspendreEtContester() {

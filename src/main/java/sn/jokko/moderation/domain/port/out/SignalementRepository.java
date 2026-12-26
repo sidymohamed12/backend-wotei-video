@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import sn.jokko.moderation.domain.model.Signalement;
+import sn.jokko.moderation.domain.model.Temoins;
 import sn.jokko.shared.domain.model.MessageChat;
 
 public interface SignalementRepository {
@@ -16,6 +17,6 @@ public interface SignalementRepository {
 
     long compterDe(UUID auteurId, Instant depuis);
 
-    /** Nombre de personnes fiables différentes qui ont signalé ce visiteur après cette date. */
-    long compterRapporteursFiables(UUID cibleId, Instant apres);
+    /** Personnes fiables différentes qui ont signalé ce visiteur après cette date. */
+    Temoins compterTemoins(UUID cibleId, Instant apres);
 }

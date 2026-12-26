@@ -21,3 +21,10 @@ X-XSRF-TOKEN: {{xsrf}}
 {
   "texte": "Je n'ai rien fait de mal."
 }
+
+### Faire vérifier une image de l'autre personne (JPEG de 100 Ko au plus)
+POST http://localhost:8080/api/v1/rencontres/{{rencontreId}}/images
+Content-Type: image/jpeg
+X-XSRF-TOKEN: {{xsrf}}
+
+< ./image.jpg

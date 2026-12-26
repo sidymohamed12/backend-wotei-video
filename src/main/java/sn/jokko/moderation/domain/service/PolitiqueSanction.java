@@ -5,6 +5,8 @@ import java.time.Instant;
 import java.util.UUID;
 import sn.jokko.moderation.domain.model.HistoriqueRapporteur;
 import sn.jokko.moderation.domain.model.Sanction;
+import sn.jokko.moderation.domain.model.Temoins;
+import sn.jokko.moderation.domain.model.VerdictImage;
 
 /** Qui compte comme rapporteur fiable, et quelle sanction en découle (ADR 0007). */
 public class PolitiqueSanction {
@@ -16,9 +18,11 @@ public class PolitiqueSanction {
     private static final int SIGNALEMENTS_SUSPECTS = 6;
 
     private final ReglesModeration regles;
+    private final ReglesImages images;
 
-    public PolitiqueSanction(ReglesModeration regles) {
+    public PolitiqueSanction(ReglesModeration regles, ReglesImages images) {
         this.regles = regles;
+        this.images = images;
     }
 
     public ReglesModeration regles() {
@@ -31,8 +35,19 @@ public class PolitiqueSanction {
         return connu && !auteur.suspendu() && !signaleTropSouvent(auteur);
     }
 
-    public boolean doitSanctionner(long rapporteursFiables) {
-        return rapporteursFiables >= regles.seuilRapporteurs();
+    /**
+     * Jamais sur une seule image : elle vient du navigateur de l'autre personne, qui peut en fabriquer une fausse,
+     * et la détection peut se tromper.
+     */
+    public boolean doitSanctionner(Temoins temoins) {
+        return temoins.signalements() >= regles.seuilRapporteurs() || temoins.images() >= images.temoinsMinimum();
+    }
+
+    public VerdictImage juger(double note) {
+        if (note >= images.seuilNudite()) {
+            return VerdictImage.NUDITE;
+        }
+        return note >= images.seuilFlou() ? VerdictImage.DOUTEUSE : VerdictImage.SURE;
     }
 
     public Sanction sanctionner(UUID visiteurId, long sanctionsPassees, Instant debut) {

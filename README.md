@@ -4,14 +4,14 @@ Chat vidéo aléatoire en direct, pensé d'abord pour le Sénégal. Ce dépôt c
 
 ## État
 
-Deux visiteurs anonymes peuvent être mis en relation, se voir en vidéo, discuter et passer au suivant. **Il n'y a encore ni détection de nudité, ni contrôle d'âge : ne pas ouvrir au public.** La suite est décrite dans `docs/plans/jokko-mvp.md`.
+Deux visiteurs anonymes peuvent être mis en relation, se voir en vidéo, discuter et passer au suivant. Le serveur détecte la nudité, mais le vrai site n'envoie pas encore d'images. **Il n'y a pas de contrôle d'âge : ne pas ouvrir au public.** La suite est décrite dans `docs/plans/jokko-mvp.md`.
 
 | Feature | Rôle | État |
 |---|---|---|
 | `shared`, `config` | erreurs, filtres, limitation de débit, sécurité | fait |
 | `acces` | entrée sans compte : règles, 18 ans déclarés, anti-robot, cookie signé | fait, sans Google |
 | `rencontre` | mise en relation, vidéo, chat, Suivant et Arrêter | fait, l'appel survit à une coupure de 10 s |
-| `moderation` | signalement, blocage, suspension automatique, contestation, alertes graves | fait, sauf l'analyse des images |
+| `moderation` | signalement, blocage, suspension automatique, contestation, alertes graves, analyse des images | fait |
 | `administration` | connexion de l'administrateur | fait |
 
 ## Architecture
@@ -38,7 +38,15 @@ Sans profil explicite, l'application démarre en `dev`. Swagger est sur http://l
 
 PostgreSQL est exposé sur le port 55432 et Redis sur le 56379, pour ne pas gêner ceux déjà installés. Si un port est déjà pris, changer `DEV_DB_PORT`, `DEV_REDIS_PORT` ou `DEV_ANALYSE_MEDIA_PORT`, et adapter `DB_URL` ou `REDIS_PORT` au lancement de l'application.
 
-Le service `analyse-media` de ces fichiers est **factice** : il ne regarde pas les images et les déclare toutes saines. Il n'existe pas en production.
+### Détection de nudité
+
+`analyse-media/` est un petit service Python interne qui note une image de 0 à 1. Compose le construit tout seul : la première fois prend quelques minutes, le temps de télécharger et de convertir le modèle. Ses tests se lancent sans rien installer :
+
+```bash
+docker build --target test analyse-media
+```
+
+Les images ne sont jamais enregistrées. S'il est arrêté, la vidéo reste floue et personne n'est sanctionné. Seuils et règles : `docs/adr/0007-moderation-automatique.md`.
 
 ## Essayer la vidéo
 

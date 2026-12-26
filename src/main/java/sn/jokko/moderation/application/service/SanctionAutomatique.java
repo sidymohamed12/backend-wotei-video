@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import sn.jokko.moderation.domain.model.Sanction;
+import sn.jokko.moderation.domain.model.Temoins;
 import sn.jokko.moderation.domain.port.out.SanctionRepository;
 import sn.jokko.moderation.domain.port.out.SignalementRepository;
 import sn.jokko.moderation.domain.service.PolitiqueSanction;
@@ -29,8 +30,8 @@ public class SanctionAutomatique {
         if (sanctions.enCours(visiteurId, date).isPresent()) {
             return Optional.empty();
         }
-        long rapporteurs = signalements.compterRapporteursFiables(visiteurId, debutDuCompte(visiteurId, date));
-        return politique.doitSanctionner(rapporteurs)
+        Temoins temoins = signalements.compterTemoins(visiteurId, debutDuCompte(visiteurId, date));
+        return politique.doitSanctionner(temoins)
                 ? Optional.of(prononcer(visiteurId, date))
                 : Optional.empty();
     }

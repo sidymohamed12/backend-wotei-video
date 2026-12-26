@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import sn.jokko.moderation.domain.model.Motif;
 import sn.jokko.moderation.domain.model.Signalement;
+import sn.jokko.moderation.domain.model.Temoins;
 import sn.jokko.moderation.domain.port.out.SignalementRepository;
 import sn.jokko.shared.domain.model.MessageChat;
 
@@ -24,7 +25,7 @@ public class JdbcSignalementRepository implements SignalementRepository {
     @Override
     public Optional<Signalement> trouver(UUID rencontreId, UUID auteurId) {
         return jdbc.sql("""
-                        SELECT id, rencontre_id, auteur_id, cible_id, motif, auteur_fiable, cree_le
+                        SELECT id, rencontre_id, auteur_id, cible_id, motif, auteur_fiable, note_image, cree_le
                         FROM signalement WHERE rencontre_id = ? AND auteur_id = ?""")
                 .params(rencontreId, auteurId)
                 .query((ligne, numero) -> new Signalement(
@@ -34,6 +35,7 @@ public class JdbcSignalementRepository implements SignalementRepository {
                         ligne.getObject("cible_id", UUID.class),
                         Motif.valueOf(ligne.getString("motif")),
                         ligne.getBoolean("auteur_fiable"),
+                        ligne.getObject("note_image", Double.class),
                         ligne.getObject("cree_le", OffsetDateTime.class).toInstant()))
                 .optional();
     }
@@ -43,12 +45,12 @@ public class JdbcSignalementRepository implements SignalementRepository {
     public boolean enregistrer(Signalement signalement, List<MessageChat> messages) {
         int lignes = jdbc.sql("""
                         INSERT INTO signalement
-                            (id, rencontre_id, auteur_id, cible_id, motif, auteur_fiable, gel, cree_le)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                            (id, rencontre_id, auteur_id, cible_id, motif, auteur_fiable, note_image, gel, cree_le)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON CONFLICT (rencontre_id, auteur_id) DO NOTHING""")
                 .params(signalement.id(), signalement.rencontreId(), signalement.auteurId(), signalement.cibleId(),
-                        signalement.motif().name(), signalement.auteurFiable(), signalement.motif().grave(),
-                        date(signalement.creeLe()))
+                        signalement.motif().name(), signalement.auteurFiable(), signalement.noteImage(),
+                        signalement.motif().grave(), date(signalement.creeLe()))
                 .update();
         if (lignes == 0) {
             return false;
@@ -68,12 +70,14 @@ public class JdbcSignalementRepository implements SignalementRepository {
     }
 
     @Override
-    public long compterRapporteursFiables(UUID cibleId, Instant apres) {
+    public Temoins compterTemoins(UUID cibleId, Instant apres) {
         return jdbc.sql("""
-                        SELECT count(DISTINCT auteur_id) FROM signalement
+                        SELECT count(DISTINCT auteur_id),
+                               count(DISTINCT auteur_id) FILTER (WHERE note_image IS NOT NULL)
+                        FROM signalement
                         WHERE cible_id = ? AND cree_le > ? AND auteur_fiable""")
                 .params(cibleId, date(apres))
-                .query(Long.class)
+                .query((ligne, numero) -> new Temoins(ligne.getLong(1), ligne.getLong(2)))
                 .single();
     }
 

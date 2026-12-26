@@ -21,7 +21,7 @@ public class SignalementControllerImpl implements SignalementController {
     @Override
     public ResponseEntity<SignalementResponse> signaler(Principal visiteur, SignalerRequest demande) {
         SignalerCommand commande =
-                new SignalerCommand(UUID.fromString(visiteur.getName()), demande.rencontreId(), demande.motif());
+                SignalerCommand.parPersonne(UUID.fromString(visiteur.getName()), demande.rencontreId(), demande.motif());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new SignalementResponse(signaler.signaler(commande).id()));
     }

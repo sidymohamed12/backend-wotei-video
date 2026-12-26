@@ -47,6 +47,15 @@ app:
     memoire: 90d
     durees: 24h,7d,30d
     delai-alertes: PT1M
+  # Détection de nudité par le service Python interne (ADR 0012)
+  images:
+    url: ${ANALYSE_MEDIA_URL:http://localhost:8000}
+    jeton: ${ANALYSE_MEDIA_TOKEN:}
+    delai-appel: 2s
+    seuil-flou: 0.2
+    seuil-nudite: 0.9
+    temoins-minimum: 2
+    par-minute: 30
   # Administrateur unique : mot de passe, puis code envoyé sur Telegram
   admin:
     mot-de-passe-hash: ${ADMIN_MOT_DE_PASSE_HASH:}

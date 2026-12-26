@@ -12,6 +12,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import sn.jokko.moderation.domain.model.HistoriqueRapporteur;
 import sn.jokko.moderation.domain.model.Sanction;
+import sn.jokko.moderation.domain.model.Temoins;
+import sn.jokko.moderation.domain.model.VerdictImage;
 import sn.jokko.shared.domain.model.ActiviteVisiteur;
 
 class PolitiqueSanctionTest {
@@ -20,7 +22,8 @@ class PolitiqueSanctionTest {
     private static final List<Duration> DUREES =
             List.of(Duration.ofHours(24), Duration.ofDays(7), Duration.ofDays(30));
 
-    private final PolitiqueSanction politique = new PolitiqueSanction(regles(3, DUREES));
+    private final PolitiqueSanction politique = new PolitiqueSanction(
+            regles(3, DUREES), new ReglesImages(0.5, 0.9, 2));
 
     @ParameterizedTest
     @CsvSource({
@@ -43,8 +46,27 @@ class PolitiqueSanctionTest {
 
     @Test
     void should_sanction_from_third_reliable_reporter() {
-        assertThat(politique.doitSanctionner(2)).isFalse();
-        assertThat(politique.doitSanctionner(3)).isTrue();
+        assertThat(politique.doitSanctionner(new Temoins(2, 0))).isFalse();
+        assertThat(politique.doitSanctionner(new Temoins(3, 0))).isTrue();
+    }
+
+    @Test
+    void should_sanction_from_second_reliable_image_but_never_on_one() {
+        assertThat(politique.doitSanctionner(new Temoins(1, 1))).isFalse();
+        assertThat(politique.doitSanctionner(new Temoins(2, 2))).isTrue();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, SURE", "0.49, SURE", "0.5, DOUTEUSE", "0.89, DOUTEUSE", "0.9, NUDITE", "1, NUDITE"})
+    void should_judge_image_from_its_score(double note, VerdictImage verdict) {
+        assertThat(politique.juger(note)).isEqualTo(verdict);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, 0.9, 2", "0.9, 0.5, 2", "0.5, 1.1, 2", "0.5, 0.9, 0"})
+    void should_refuse_inconsistent_image_rules(double flou, double nudite, int temoins) {
+        assertThatThrownBy(() -> new ReglesImages(flou, nudite, temoins))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @ParameterizedTest

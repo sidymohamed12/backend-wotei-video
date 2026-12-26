@@ -49,7 +49,7 @@ public class JdbcDossierRepository implements DossierRepository {
     @Override
     public Optional<AlerteDetail> alerte(UUID id, Instant date) {
         return jdbc.sql("""
-                        SELECT g.id, g.motif, g.auteur_fiable, g.cree_le, g.cible_id, g.traite_le, g.note,
+                        SELECT g.id, g.motif, g.auteur_fiable, g.note_image, g.cree_le, g.cible_id, g.traite_le, g.note,
                                (SELECT count(*) FROM signalement a WHERE a.cible_id = g.cible_id) AS recus,
                                EXISTS (SELECT 1 FROM sanction s WHERE s.visiteur_id = g.cible_id
                                        AND s.fin > :date AND s.levee_le IS NULL) AS suspendue
@@ -96,7 +96,7 @@ public class JdbcDossierRepository implements DossierRepository {
     private List<Dossier> dossiersContre(UUID cibleId, Instant debutSanction) {
         Duration fenetre = politique.regles().fenetre();
         return jdbc.sql("""
-                        SELECT id, motif, auteur_fiable, cree_le, cible_id FROM signalement
+                        SELECT id, motif, auteur_fiable, note_image, cree_le, cible_id FROM signalement
                         WHERE cible_id = ? AND auteur_fiable AND cree_le > ? AND cree_le <= ?
                         ORDER BY cree_le LIMIT 20""")
                 .params(cibleId, date(debutSanction.minus(fenetre)), date(debutSanction))
@@ -108,7 +108,7 @@ public class JdbcDossierRepository implements DossierRepository {
         UUID id = ligne.getObject("id", UUID.class);
         UUID cibleId = ligne.getObject("cible_id", UUID.class);
         return new Dossier(id, Motif.valueOf(ligne.getString(MOTIF)), ligne.getBoolean("auteur_fiable"),
-                instant(ligne, CREE_LE), cibleId, messages(id, cibleId));
+                ligne.getObject("note_image", Double.class), instant(ligne, CREE_LE), cibleId, messages(id, cibleId));
     }
 
     private List<Dossier.Message> messages(UUID signalementId, UUID cibleId) {
