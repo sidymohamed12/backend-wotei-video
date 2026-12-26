@@ -92,10 +92,9 @@ Un seul serveur, sans Kubernetes (ADR 0009).
 docker compose --env-file .env -f docker-compose.prod.yml up -d
 ```
 
-L'application n'écoute que sur `127.0.0.1:8080`, derrière un proxy HTTPS à installer sur le serveur. Ce proxy doit :
+Le choix du serveur et la mise en ligne pas à pas sont dans [docs/deploiement.md](docs/deploiement.md).
 
-- **remplacer** l'en-tête `X-Forwarded-For` reçu, sinon un client peut choisir son IP et échapper à la limitation de débit ;
-- n'ouvrir que `/api` et `/ws` vers l'extérieur, `/ws` en WebSocket.
+Caddy est la seule porte d'entrée. Il obtient le certificat HTTPS de `API_DOMAINE`, n'ouvre que `/api` et `/ws`, et remplace l'en-tête `X-Forwarded-For` reçu, pour qu'un client ne puisse pas choisir son IP et échapper à la limitation de débit. L'application n'a aucun port publié.
 
 Le front et l'API doivent être sur le même domaine, par exemple `jokko.example` et `api.jokko.example`, avec `COOKIE_DOMAINE=jokko.example`. Sinon le navigateur n'envoie pas le cookie du visiteur (ADR 0013).
 

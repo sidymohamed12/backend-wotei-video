@@ -10,6 +10,7 @@ Vidéo-chat aléatoire au format [OmeTV](https://ome.tv/), pour le Sénégal d'a
 | Voir l'architecture en diagrammes | [System design](diagrams/jokko-system-design.md) |
 | Savoir pourquoi un choix technique a été fait | [ADR](#adr--décisions-darchitecture) |
 | Suivre un parcours étape par étape | [Flux](#flux) |
+| Choisir un serveur et mettre l'API en ligne | [Déploiement](deploiement.md) |
 | Connaître les coûts | [Dimensionnement et coûts](plans/jokko-paliers-couts.md) |
 | Connaître les risques, la loi et les conditions d'ouverture | [Conformité et protection des mineurs](plans/jokko-conformite-moderation.md) |
 
