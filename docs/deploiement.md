@@ -32,7 +32,7 @@ Le site et l'API ont la même adresse : le cookie du visiteur passe donc sans do
 - L'anti-robot utilise des clés d'essai qui acceptent tout le monde : seul le code d'invitation protège l'entrée. Ne pas le publier.
 - Les alertes Telegram s'écrivent dans les journaux de l'application.
 
-Sans laisser son ordinateur allumé, Oracle Cloud « Always Free » donne un petit serveur Arm gratuit (2 processeurs, 12 Go), mais il peut manquer de place et Oracle peut reprendre un serveur peu utilisé.
+Sans laisser son ordinateur allumé, il existe deux serveurs gratuits : AWS (2 Go, 6 mois au plus) et Oracle (12 Go, sans limite de temps, mais la place peut manquer et un serveur peu utilisé peut être repris).
 
 ## 1. Choix de l'hébergeur
 
