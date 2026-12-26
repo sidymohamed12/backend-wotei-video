@@ -10,3 +10,5 @@ target
 .env.*
 docker-compose*.yml
 *.md
+analyse-media
+outils

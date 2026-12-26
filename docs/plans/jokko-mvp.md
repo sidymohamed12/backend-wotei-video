@@ -79,7 +79,7 @@ L'accès se fait **en invité, sans compte**, avec une **connexion Google facult
 | D9 | Un VPS OVH en France, Docker Compose, front sur Netlify | 0009 | À VALIDER |
 | D10 | Conventions de schéma (séquentielles, expand / contract, index) | 0010 | À VALIDER |
 | D11 | Monétisation | 0011 | **abandonné** |
-| D12 | Service Python `analyse-media` (Falconsai ViT, Apache-2.0) avec un contrat prêt pour l'âge et l'OCR | 0012 | À VALIDER |
+| D12 | Service Python `analyse-media` (Marqo, Apache-2.0) avec un contrat prêt pour l'âge et l'OCR | 0012 | À VALIDER |
 | D13 | **Porte de phase B** : ouverture au public bloquée tant que B1 à B7 ne sont pas remplis (annexe conformité, §2) | — | **Recommandation de l'architecte, non décidée par Sidy** |
 
 ## 3. Lots et tâches

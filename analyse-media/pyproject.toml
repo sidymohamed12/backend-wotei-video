@@ -1,0 +1,31 @@
+[project]
+name = "analyse-media"
+version = "1.0.0"
+description = "Service interne de JOKKO : note la nudité d'une image"
+requires-python = "==3.12.*"
+dependencies = ["fastapi", "uvicorn", "onnxruntime", "numpy", "pillow"]
+
+[dependency-groups]
+dev = ["pytest", "httpx", "ruff"]
+conversion = ["timm", "torch", "torchvision", "onnx", "safetensors"]
+
+# Sous Linux, PyPI installerait plusieurs Go pour les cartes graphiques.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+torchvision = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+per-file-ignores = { "tests/*" = ["S101", "S105", "S106"] }
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+addopts = "-q -p no:cacheprovider"

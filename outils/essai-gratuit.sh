@@ -55,6 +55,8 @@ if [ "${1:-}" = arreter ]; then
 fi
 
 [ -f "$ENV_ESSAI" ] || creer_reglages
+# Ajouté après coup pour les réglages créés avant la détection de nudité.
+grep -q '^ANALYSE_MEDIA_TOKEN=' "$ENV_ESSAI" || echo "ANALYSE_MEDIA_TOKEN=$(openssl rand -hex 32)" >> "$ENV_ESSAI"
 
 echo "1/3 Construction du site"
 (cd "$FRONT" && NG_APP_API_URL='' npm run build -- -c production > /dev/null)
@@ -77,7 +79,7 @@ while [ -z "$adresse" ]; do
 done
 
 echo "3/3 Démarrage de l'API"
-CORS_ALLOWED_ORIGINS=$adresse compose up -d --build --wait app caddy
+CORS_ALLOWED_ORIGINS=$adresse compose up -d --build --wait analyse-media app caddy
 
 echo
 echo "JOKKO est en ligne : $adresse"
