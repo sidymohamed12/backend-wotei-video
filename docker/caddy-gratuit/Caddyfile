@@ -26,10 +26,27 @@
 			Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=()"
 			Content-Security-Policy "frame-ancestors 'none'; form-action 'self'"
 			Strict-Transport-Security "max-age=31536000"
-			X-Robots-Tag noindex
 			Cache-Control no-cache
 		}
-		try_files {path} /index.html
-		file_server
+
+		# Les pages publiques sont des fichiers, comme /conditions/index.html. Elles disent elles-mêmes si un moteur
+		# de recherche peut les lire (balise robots).
+		@page file {path} {path}/index.html
+		handle @page {
+			rewrite * {file_match.relative}
+			file_server
+		}
+		# La rencontre n'existe que dans le navigateur.
+		handle /rencontre {
+			try_files /index.csr.html /index.html
+			file_server
+		}
+		# Adresse inconnue : la page « introuvable » du site, avec un vrai 404 pour les moteurs de recherche.
+		handle {
+			try_files /index.csr.html /index.html
+			file_server {
+				status 404
+			}
+		}
 	}
 }
