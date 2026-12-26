@@ -12,6 +12,7 @@ Un seul administrateur, Sidy. Il n'y a pas de connexion Google dans l'applicatio
 - Code valable 5 minutes, 5 essais, une seule utilisation, 5 envois par heure au plus.
 - Session de 2 heures dans Redis, fermée tout de suite à la déconnexion. Cookie `HttpOnly`, `SameSite=Strict`, envoyé aux seules routes `/api/v1/admin`.
 - Telegram est un service extérieur : ses messages ne contiennent ni identifiant, ni contenu du chat, seulement le type et le nombre de dossiers.
+- Le code part toujours dans la discussion privée de Sidy. Les alertes peuvent aller dans un groupe séparé (`TELEGRAM_ALERTES_CHAT_ID`, ajouté le 26/12/2026) : ses membres ne voient jamais les codes.
 
 ## Conséquences
 

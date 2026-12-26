@@ -123,7 +123,7 @@ sequenceDiagram
     participant MO as moderation
     participant R as rencontre
     participant A as Visiteur A (signalé)
-    participant T as Telegram (Sidy)
+    participant T as Telegram (Sidy ou groupe de l'équipe)
 
     B->>MO: POST /api/v1/signalements {rencontreId, motif}
     MO->>MO: enregistre avec les empreintes IP, bloque A et B entre eux

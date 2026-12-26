@@ -1,14 +1,12 @@
 package sn.jokko.shared.infrastructure.telegram;
 
 import java.net.http.HttpClient;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import sn.jokko.shared.domain.port.out.MessageAdminPort;
 
-@Slf4j
 @Configuration
 public class TelegramConfig {
 
@@ -16,7 +14,7 @@ public class TelegramConfig {
     @Bean
     public MessageAdminPort messageAdmin(TelegramProperties properties) {
         if (!properties.configure()) {
-            return texte -> log.info("Message Telegram simulé : {}", texte);
+            return new MessageAdminConsole();
         }
         HttpClient httpClient = HttpClient.newBuilder().connectTimeout(properties.delaiAppel()).build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);

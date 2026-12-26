@@ -33,7 +33,7 @@ public class ConnexionAdminUseCaseImpl implements ConnexionAdminUseCase {
         if (!sessions.retenirCode(demandeId, code)) {
             throw new ConnexionRefuseeException();
         }
-        messages.envoyer("Code de connexion : " + code
+        messages.envoyerEnPrive("Code de connexion : " + code
                 + ". Si ce n'est pas vous, changez le mot de passe administrateur.");
         return demandeId;
     }

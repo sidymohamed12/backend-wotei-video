@@ -26,6 +26,7 @@ services:
       CLOUDFLARE_TURN_KEY_SECRET: ${ESSAI_TURN_KEY_SECRET:-}
       TELEGRAM_BOT_TOKEN: ""
       TELEGRAM_CHAT_ID: ""
+      TELEGRAM_ALERTES_CHAT_ID: ""
     restart: "no"
 
   analyse-media:

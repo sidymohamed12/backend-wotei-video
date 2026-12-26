@@ -37,6 +37,8 @@ CLOUDFLARE_TURN_KEY_ID=
 CLOUDFLARE_TURN_KEY_SECRET=
 TELEGRAM_BOT_TOKEN=
 TELEGRAM_CHAT_ID=
+# Facultatif : groupe de l'équipe pour les alertes, sans les codes de connexion
+TELEGRAM_ALERTES_CHAT_ID=
 
 # ---- Déjà rempli ----
 # Codes à donner aux testeurs, séparés par des virgules
