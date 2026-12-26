@@ -22,8 +22,12 @@ final class PlagesIp {
     private static final int CAPACITE_DEPART = 1 << 16;
     private static final int TAILLE_IPV4 = 4;
     private static final long PREFIXE_IPV4 = 0xFFFFL << 32;
-    /** Seule une adresse écrite en chiffres est acceptée : un nom provoquerait une requête DNS. */
-    private static final Pattern ADRESSE = Pattern.compile("[0-9.]{7,15}|[0-9a-fA-F:.]*:[0-9a-fA-F:.]*");
+    /**
+     * Seule une adresse écrite en chiffres est acceptée : un nom provoquerait une requête DNS.
+     * Spring met entre crochets une IPv6 reçue du proxy.
+     */
+    private static final Pattern ADRESSE =
+            Pattern.compile("[0-9.]{7,15}|[0-9a-fA-F:.]*:[0-9a-fA-F:.]*|\\[[0-9a-fA-F:.]*:[0-9a-fA-F:.]*]");
 
     private long[] debutsHauts = new long[CAPACITE_DEPART];
     private long[] debutsBas = new long[CAPACITE_DEPART];
