@@ -3,13 +3,9 @@ package sn.jokko.acces.infrastructure.security;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
-import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
-import java.util.Base64;
 import java.util.Optional;
 import java.util.UUID;
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
@@ -23,11 +19,11 @@ public class CookieVisiteur {
 
     public static final String NOM = "visiteur";
 
-    private static final String ALGORITHME = "HmacSHA256";
     private static final String CONTEXTE = "visiteur:v1:";
     private static final int TAILLE_UUID = 36;
 
     private final AccesProperties properties;
+    private final SignatureServeur signature;
 
     public ResponseCookie creer(UUID visiteurId) {
         return ResponseCookie.from(NOM, visiteurId + "." + signer(visiteurId))
@@ -59,13 +55,6 @@ public class CookieVisiteur {
     }
 
     private String signer(UUID visiteurId) {
-        try {
-            Mac mac = Mac.getInstance(ALGORITHME);
-            mac.init(new SecretKeySpec(properties.cookieSecret().getBytes(StandardCharsets.UTF_8), ALGORITHME));
-            byte[] signature = mac.doFinal((CONTEXTE + visiteurId).getBytes(StandardCharsets.UTF_8));
-            return Base64.getUrlEncoder().withoutPadding().encodeToString(signature);
-        } catch (GeneralSecurityException exception) {
-            throw new IllegalStateException("Signature impossible", exception);
-        }
+        return signature.signer(CONTEXTE + visiteurId);
     }
 }

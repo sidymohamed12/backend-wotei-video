@@ -12,8 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 import sn.jokko.moderation.domain.command.DeciderCommand;
 import sn.jokko.moderation.domain.command.TraiterAlerteCommand;
 import sn.jokko.moderation.domain.model.ANotifier;
-import sn.jokko.moderation.domain.model.AlerteResume;
 import sn.jokko.moderation.domain.model.Decision;
+import sn.jokko.moderation.domain.model.SignalementRecu;
 import sn.jokko.moderation.domain.port.out.DecisionRepository;
 
 @Repository
@@ -63,7 +63,7 @@ public class JdbcDecisionRepository implements DecisionRepository {
     @Transactional
     public void marquerNotifies(ANotifier nouveautes, Instant date) {
         marquer("UPDATE signalement SET notifie_le = :date WHERE id IN (:ids)",
-                nouveautes.alertes().stream().map(AlerteResume::id).toList(), date);
+                nouveautes.signalements().stream().map(SignalementRecu::id).toList(), date);
         marquer("UPDATE contestation SET notifiee_le = :date WHERE id IN (:ids)", nouveautes.contestations(), date);
     }
 

@@ -273,7 +273,7 @@ class AdministrationTest {
 
         ArgumentCaptor<String> texte = ArgumentCaptor.forClass(String.class);
         verify(messages).envoyer(texte.capture());
-        assertThat(texte.getValue()).contains("chantage", "Contestation")
+        assertThat(texte.getValue()).contains("Chantage", "Harcèlement", "bannie jusqu'au", "Contestation")
                 .doesNotContain(TEXTE_CHAT, cible.toString(), "mineur");
     }
 

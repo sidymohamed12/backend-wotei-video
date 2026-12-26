@@ -136,12 +136,14 @@ class ModerationTest {
     }
 
     @Test
-    void should_never_suspend_because_of_unknown_reporters() {
-        for (int i = 0; i < 5; i++) {
-            signaler(visiteurs.nouveau(), cible);
-        }
-
+    void should_ban_when_newcomers_report_too() {
+        signaler(visiteurs.nouveau(), cible);
+        signaler(visiteurs.nouveau(), cible);
         assertThat(suspensions.suspenduJusqua(cible)).isEmpty();
+
+        signaler(visiteurs.nouveau(), cible);
+
+        assertThat(suspensions.suspenduJusqua(cible)).isPresent();
     }
 
     @Test
@@ -155,7 +157,7 @@ class ModerationTest {
     }
 
     @Test
-    void should_suspend_once_when_reliable_reports_arrive_together() throws Exception {
+    void should_ban_once_when_reports_arrive_together() throws Exception {
         List<SignalerCommand> commandes = Stream.generate(visiteurs::fiable).limit(6)
                 .map(auteur -> SignalerCommand.parPersonne(
                         auteur, visiteurs.rencontre(auteur, cible, Instant.now()), Motif.NUDITE))
@@ -176,7 +178,7 @@ class ModerationTest {
     }
 
     @Test
-    void should_lengthen_next_suspension_and_forget_reports_already_punished() {
+    void should_ban_again_for_same_time_and_forget_reports_already_punished() {
         for (int i = 0; i < 3; i++) {
             signaler(visiteurs.fiable(), cible);
         }
@@ -191,7 +193,7 @@ class ModerationTest {
         signaler(visiteurs.fiable(), cible);
 
         assertThat(suspensions.suspenduJusqua(cible).orElseThrow())
-                .isBetween(dans(Duration.ofDays(6)), dans(Duration.ofDays(8)));
+                .isBetween(dans(Duration.ofHours(23)), dans(Duration.ofHours(25)));
     }
 
     @Test

@@ -36,7 +36,7 @@ public class EnregistrementSignalement {
 
     private Optional<Resultat> dejaFait(SignalerCommand command) {
         return signalements.trouver(command.rencontreId(), command.auteurId())
-                .map(signalement -> new Resultat(signalement, Optional.empty()));
+                .map(signalement -> new Resultat(signalement, false, Optional.empty()));
     }
 
     private Resultat creer(SignalerCommand command) {
@@ -54,10 +54,13 @@ public class EnregistrementSignalement {
             return dejaFait(command).orElseThrow();
         }
         rencontres.bloquer(command.auteurId(), rencontre.pairId(), date);
-        return new Resultat(signalement, sanctionAutomatique.evaluer(rencontre.pairId(), date));
+        return new Resultat(signalement, true, sanctionAutomatique.evaluer(rencontre.pairId(), date));
     }
 
-    /** @param sanction prononcée par ce signalement contre la personne signalée */
-    public record Resultat(Signalement signalement, Optional<Sanction> sanction) {
+    /**
+     * @param nouveau  faux si ce signalement existait déjà
+     * @param sanction prononcée par ce signalement contre la personne signalée
+     */
+    public record Resultat(Signalement signalement, boolean nouveau, Optional<Sanction> sanction) {
     }
 }

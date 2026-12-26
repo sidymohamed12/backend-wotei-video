@@ -13,10 +13,11 @@ public class ModerationConfig {
     public PolitiqueSanction politiqueSanction(ModerationProperties properties, ImagesProperties images) {
         ReglesModeration regles = new ReglesModeration(
                 properties.delaiSignalement(),
-                properties.seuilRapporteurs(),
+                properties.seuilSignalements(),
                 properties.fenetre(),
                 properties.memoire(),
-                properties.durees());
+                properties.dureeBannissement(),
+                properties.dureeGrave());
         return new PolitiqueSanction(
                 regles, new ReglesImages(images.seuilFlou(), images.seuilNudite(), images.temoinsMinimum()));
     }

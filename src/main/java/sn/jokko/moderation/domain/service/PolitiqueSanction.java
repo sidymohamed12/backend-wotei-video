@@ -36,11 +36,12 @@ public class PolitiqueSanction {
     }
 
     /**
-     * Jamais sur une seule image : elle vient du navigateur de l'autre personne, qui peut en fabriquer une fausse,
+     * Tout le monde compte, une fois par machine. Deux images de nudité vues par des personnes fiables suffisent aussi,
+     * mais jamais une seule : elle vient du navigateur de l'autre personne, qui peut en fabriquer une fausse,
      * et la détection peut se tromper.
      */
     public boolean doitSanctionner(Temoins temoins) {
-        return temoins.signalements() >= regles.seuilRapporteurs() || temoins.images() >= images.temoinsMinimum();
+        return temoins.signalements() >= regles.seuilSignalements() || temoins.images() >= images.temoinsMinimum();
     }
 
     public VerdictImage juger(double note) {
@@ -50,9 +51,18 @@ public class PolitiqueSanction {
         return note >= images.seuilFlou() ? VerdictImage.DOUTEUSE : VerdictImage.SURE;
     }
 
-    public Sanction sanctionner(UUID visiteurId, long sanctionsPassees, Instant debut) {
-        int rang = (int) Math.min(sanctionsPassees + 1, regles.durees().size());
-        return new Sanction(UUID.randomUUID(), visiteurId, rang, debut, debut.plus(regles.durees().get(rang - 1)));
+    public Sanction bannir(UUID visiteurId, long sanctionsPassees, Instant debut) {
+        return sanctionner(visiteurId, sanctionsPassees, debut, regles.dureeBannissement());
+    }
+
+    /** Décidée par l'administrateur sur un motif grave. */
+    public Sanction suspendreGravement(UUID visiteurId, long sanctionsPassees, Instant debut) {
+        return sanctionner(visiteurId, sanctionsPassees, debut, regles.dureeGrave());
+    }
+
+    private static Sanction sanctionner(UUID visiteurId, long sanctionsPassees, Instant debut, Duration duree) {
+        int rang = Math.toIntExact(sanctionsPassees + 1);
+        return new Sanction(UUID.randomUUID(), visiteurId, rang, debut, debut.plus(duree));
     }
 
     /** Signaler plus d'une rencontre sur deux ressemble à un abus. */

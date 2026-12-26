@@ -108,12 +108,36 @@ sequenceDiagram
 
 - Pas d'en-tête `Idempotency-Key` : la contrainte unique (rencontre, auteur) suffit. Un second envoi rend le même identifiant.
 - Pas encore d'images. La preuve est la copie du chat par le serveur : 100 derniers messages, oubliés 15 min après le dernier. Les numéros, liens et e-mails y sont déjà masqués.
-- La personne signalée voit seulement que l'autre est parti (`PAIR_PARTI`).
+- La personne signalée voit que l'autre est parti (`PAIR_PARTI`), puis reçoit `moderation.signale`.
 - Une personne suspendue reçoit `moderation.suspendu {jusqua}`, puis la connexion se ferme avec le code 4403. Elle garde l'accès à `GET /sanctions/moi` et à la contestation.
 - Un signalement qui a déjà mené à une sanction ne compte pas pour la suivante.
-- **Les 24 premières heures après l'ouverture, personne n'est encore un rapporteur fiable : aucune suspension automatique n'est possible.** Le blocage entre les deux personnes marche dès le début.
 - Une alerte `MINEUR` ou `CHANTAGE` gèle les preuves et prévient Sidy sur Telegram en une minute environ, sans aucune donnée personnelle.
 - Sidy ouvre le dossier et décide : suspendre ou non, garder la preuve ou non. Une contestation annulée lève la suspension tout de suite.
+
+### Depuis le 26/12/2026 (ADR 0016)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Visiteur B
+    participant MO as moderation
+    participant R as rencontre
+    participant A as Visiteur A (signalé)
+    participant T as Telegram (Sidy)
+
+    B->>MO: POST /api/v1/signalements {rencontreId, motif}
+    MO->>MO: enregistre avec les empreintes IP, bloque A et B entre eux
+    MO-->>R: SignalementEnregistre : fin de la rencontre
+    MO->>MO: machines différentes en 24 h contre A ou son adresse IP ?
+    alt seuil atteint
+        MO-->>R: SanctionPrononcee
+        R-->>A: moderation.suspendu {jusqua}, fermeture 4403
+    else seuil non atteint
+        MO-->>R: PersonneSignalee
+        R-->>A: moderation.signale
+    end
+    MO-->>T: chaque minute, les nouveaux signalements
+```
 
 ## 3. Contestation et traitement par Sidy
 
@@ -156,7 +180,7 @@ Atténuations :
 - Turnstile à la création de chaque invité ;
 - rate-limit par IP, avec des seuils larges à cause du CGNAT ;
 - un nouvel invité n'est jamais rapporteur fiable pendant 24 h ;
-- jamais de sanction par IP.
+- la sanction suit aussi l'adresse IP (ADR 0016).
 
 En phase B, il faudra un ancrage plus fort : numéro de téléphone, ou vérification d'âge (porte de la phase B dans le plan).
 

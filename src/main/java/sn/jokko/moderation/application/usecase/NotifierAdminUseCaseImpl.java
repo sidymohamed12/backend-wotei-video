@@ -1,12 +1,10 @@
 package sn.jokko.moderation.application.usecase;
 
 import java.time.Clock;
-import java.util.ArrayList;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import sn.jokko.moderation.application.service.MessageSignalements;
 import sn.jokko.moderation.domain.model.ANotifier;
-import sn.jokko.moderation.domain.model.Motif;
 import sn.jokko.moderation.domain.port.in.NotifierAdminUseCase;
 import sn.jokko.moderation.domain.port.out.DecisionRepository;
 import sn.jokko.moderation.domain.port.out.DossierRepository;
@@ -18,32 +16,18 @@ public class NotifierAdminUseCaseImpl implements NotifierAdminUseCase {
 
     private final DossierRepository dossiers;
     private final DecisionRepository decisions;
+    private final MessageSignalements redaction;
     private final MessageAdminPort messages;
     private final Clock clock;
 
     /** Marqué après l'envoi : au pire un doublon, jamais une alerte perdue. */
     @Override
     public void notifier() {
-        ANotifier nouveautes = dossiers.aNotifier();
+        ANotifier nouveautes = dossiers.aNotifier(clock.instant());
         if (nouveautes.vide()) {
             return;
         }
-        messages.envoyer(texte(nouveautes));
+        messages.envoyer(redaction.rediger(nouveautes));
         decisions.marquerNotifies(nouveautes, clock.instant());
-    }
-
-    private static String texte(ANotifier nouveautes) {
-        List<String> lignes = new ArrayList<>();
-        lignes.add("À traiter sur la page d'administration :");
-        ajouter(lignes, "Alerte « semble mineur »", nouveautes.nombre(Motif.MINEUR));
-        ajouter(lignes, "Alerte « chantage »", nouveautes.nombre(Motif.CHANTAGE));
-        ajouter(lignes, "Contestation", nouveautes.contestations().size());
-        return String.join("\n", lignes);
-    }
-
-    private static void ajouter(List<String> lignes, String libelle, long nombre) {
-        if (nombre > 0) {
-            lignes.add("- " + libelle + " : " + nombre);
-        }
     }
 }

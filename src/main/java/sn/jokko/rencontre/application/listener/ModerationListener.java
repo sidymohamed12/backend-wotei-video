@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 import sn.jokko.rencontre.domain.model.RaisonFin;
 import sn.jokko.rencontre.domain.port.in.TerminerRencontreUseCase;
 import sn.jokko.rencontre.domain.port.out.NotificationRencontrePort;
+import sn.jokko.shared.domain.event.PersonneSignalee;
 import sn.jokko.shared.domain.event.SanctionPrononcee;
 import sn.jokko.shared.domain.event.SignalementEnregistre;
 
@@ -20,6 +21,11 @@ public class ModerationListener {
     @EventListener
     public void terminer(SignalementEnregistre evenement) {
         terminerRencontre.terminer(evenement.auteurId(), evenement.rencontreId(), RaisonFin.SIGNALEMENT);
+    }
+
+    @EventListener
+    public void prevenir(PersonneSignalee evenement) {
+        notifications.prevenirSignalement(evenement.visiteurId());
     }
 
     @EventListener

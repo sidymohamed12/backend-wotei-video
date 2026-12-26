@@ -6,8 +6,10 @@ import org.springframework.stereotype.Service;
 import sn.jokko.moderation.application.service.EnregistrementSignalement;
 import sn.jokko.moderation.application.service.EnregistrementSignalement.Resultat;
 import sn.jokko.moderation.domain.command.SignalerCommand;
+import sn.jokko.moderation.domain.model.Sanction;
 import sn.jokko.moderation.domain.model.Signalement;
 import sn.jokko.moderation.domain.port.in.SignalerUseCase;
+import sn.jokko.shared.domain.event.PersonneSignalee;
 import sn.jokko.shared.domain.event.SanctionPrononcee;
 import sn.jokko.shared.domain.event.SignalementEnregistre;
 
@@ -28,8 +30,17 @@ public class SignalerUseCaseImpl implements SignalerUseCase {
         // Republié au rejeu : la rencontre se termine si le premier essai s'était arrêté après l'enregistrement.
         evenements.publishEvent(new SignalementEnregistre(command.rencontreId(), command.auteurId()));
         // Ensuite seulement, sinon la rencontre serait notée comme une simple déconnexion.
-        resultat.sanction().ifPresent(sanction ->
-                evenements.publishEvent(new SanctionPrononcee(sanction.visiteurId(), sanction.fin())));
+        prevenirCible(resultat);
         return resultat.signalement();
+    }
+
+    /** La suspension s'annonce elle-même : un seul message dans les deux cas, et aucun au rejeu. */
+    private void prevenirCible(Resultat resultat) {
+        if (resultat.sanction().isPresent()) {
+            Sanction sanction = resultat.sanction().get();
+            evenements.publishEvent(new SanctionPrononcee(sanction.visiteurId(), sanction.fin()));
+        } else if (resultat.nouveau()) {
+            evenements.publishEvent(new PersonneSignalee(resultat.signalement().cibleId()));
+        }
     }
 }
