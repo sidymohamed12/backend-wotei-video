@@ -140,7 +140,7 @@ Le front et l'API doivent être sur le même domaine, par exemple `jokko.example
 
 Le relais vidéo Cloudflare est obligatoire en production (`CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_KEY_SECRET`). Sans lui, chaque personne pourrait lire l'adresse IP de l'autre : l'application refuse donc de démarrer.
 
-La CI lance les tests et construit l'image. Elle ne la publie pas encore.
+La CI lance les tests et construit l'image. Chaque fusion dans `preprod` est ensuite mise en ligne toute seule : [docs/deploiement-automatique.md](docs/deploiement-automatique.md).
 
 ## Contribuer
 
