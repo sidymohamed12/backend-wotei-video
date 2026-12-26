@@ -1,19 +1,19 @@
 # Développement : tout est dans Docker, sauf l'application (./mvnw spring-boot:run).
-name: wotei-dev
+name: jokko-dev
 
 services:
   postgres:
     image: postgres:19-alpine
     environment:
-      POSTGRES_DB: wotei
-      POSTGRES_USER: wotei
-      POSTGRES_PASSWORD: wotei
+      POSTGRES_DB: jokko
+      POSTGRES_USER: jokko
+      POSTGRES_PASSWORD: jokko
     ports:
       - "127.0.0.1:${DEV_DB_PORT:-55432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U wotei -d wotei"]
+      test: ["CMD-SHELL", "pg_isready -U jokko -d jokko"]
       interval: 5s
       timeout: 3s
       retries: 10

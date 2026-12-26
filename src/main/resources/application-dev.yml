@@ -9,6 +9,11 @@ app:
     cookie-securise: false
   turnstile:
     obligatoire: false
+  # Mot de passe local : admin-local. Le code de connexion s'affiche dans la console.
+  admin:
+    mot-de-passe-hash: ${ADMIN_MOT_DE_PASSE_HASH:$2y$10$M4ziYZPVOETEs.YDNNEyn.kMQsgJh58r7ahbhErHHgu.Ua3rKH9Rm}
+  telegram:
+    obligatoire: false
   # En local, la vidéo passe en direct. Deux personnes seules peuvent se retrouver vite pour les essais.
   relais:
     force: false
@@ -17,9 +22,9 @@ app:
 
 spring:
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:55432/wotei}
-    username: ${DB_USERNAME:wotei}
-    password: ${DB_PASSWORD:wotei}
+    url: ${DB_URL:jdbc:postgresql://localhost:55432/jokko}
+    username: ${DB_USERNAME:jokko}
+    password: ${DB_PASSWORD:jokko}
     hikari:
       leak-detection-threshold: 20000
   jpa:

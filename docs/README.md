@@ -1,4 +1,4 @@
-# wotei-video : documentation de conception
+# JOKKO : documentation de conception
 
 Vidéo-chat aléatoire au format [OmeTV](https://ome.tv/), pour le Sénégal d'abord. État au 25/12/2026 : **conception terminée, projet back-end vide créé, aucune fonctionnalité codée**.
 
@@ -6,12 +6,12 @@ Vidéo-chat aléatoire au format [OmeTV](https://ome.tv/), pour le Sénégal d'a
 
 | Je veux… | Document |
 |---|---|
-| Comprendre le projet, les tâches, l'API et les tables | [Plan du MVP](plans/wotei-video-mvp.md) |
-| Voir l'architecture en diagrammes | [System design](diagrams/wotei-video-system-design.md) |
+| Comprendre le projet, les tâches, l'API et les tables | [Plan du MVP](plans/jokko-mvp.md) |
+| Voir l'architecture en diagrammes | [System design](diagrams/jokko-system-design.md) |
 | Savoir pourquoi un choix technique a été fait | [ADR](#adr--décisions-darchitecture) |
 | Suivre un parcours étape par étape | [Flux](#flux) |
-| Connaître les coûts | [Dimensionnement et coûts](plans/wotei-video-paliers-couts.md) |
-| Connaître les risques, la loi et les conditions d'ouverture | [Conformité et protection des mineurs](plans/wotei-video-conformite-moderation.md) |
+| Connaître les coûts | [Dimensionnement et coûts](plans/jokko-paliers-couts.md) |
+| Connaître les risques, la loi et les conditions d'ouverture | [Conformité et protection des mineurs](plans/jokko-conformite-moderation.md) |
 
 ## Choix faits par Sidy
 
@@ -36,7 +36,7 @@ Vidéo-chat aléatoire au format [OmeTV](https://ome.tv/), pour le Sénégal d'a
   - une nudité détectée sur une image venant d'un rapporteur fiable, ou 3 rapporteurs fiables distincts en 24 h, entraîne 24 h de suspension, puis 7 jours, puis 30 jours ;
   - une contestation est possible, traitée par Sidy.
 - **« Je suis »** comme simple préférence d'appariement ([ADR 0005](adr/0005-appariement-redis-lua.md)).
-- **Bêta sur invitation avant l'ouverture au public.** L'ouverture resterait bloquée tant que les conditions B1 à B7 ne sont pas remplies, dont une vérification d'âge réelle et une personne qui traite les alertes graves ([détail](plans/wotei-video-conformite-moderation.md)).
+- **Bêta sur invitation avant l'ouverture au public.** L'ouverture resterait bloquée tant que les conditions B1 à B7 ne sont pas remplies, dont une vérification d'âge réelle et une personne qui traite les alertes graves ([détail](plans/jokko-conformite-moderation.md)).
 
 ## Architecture en bref
 
@@ -79,7 +79,7 @@ flowchart LR
 | Anti-robots | Cloudflare Turnstile | [0006](adr/0006-acces-invite-google-facultatif.md) |
 | Hébergement | 1 VPS OVH en France, Docker Compose, Caddy ; front sur Netlify | [0009](adr/0009-hebergement-localisation.md) |
 
-**Coût estimé** : 25 à 75 € par mois à 900 utilisateurs par jour, pour 20 minutes d'appel chacun ([calculs](plans/wotei-video-paliers-couts.md)).
+**Coût estimé** : 25 à 75 € par mois à 900 utilisateurs par jour, pour 20 minutes d'appel chacun ([calculs](plans/jokko-paliers-couts.md)).
 
 ## ADR : décisions d'architecture
 
@@ -100,15 +100,16 @@ Une ADR explique un choix : le contexte, les options comparées, la décision et
 | [0011](adr/0011-paiement-mobile-money.md) | Paiement mobile | **abandonné** |
 | [0012](adr/0012-service-python-analyse-media.md) | Service Python `analyse-media` | proposé |
 | [0013](adr/0013-visiteur-par-cookie-signe.md) | Visiteur reconnu par un seul cookie signé, sans JWT ni ticket | proposé |
+| [0014](adr/0014-connexion-administrateur.md) | Connexion de l'administrateur : mot de passe et code Telegram | proposé |
 
 Une ADR validée passe au statut `accepté`. Si un choix change ensuite, on écrit une nouvelle ADR qui remplace l'ancienne.
 
 ## Flux
 
-- [Accès invité et connexion Google](flows/wotei-video-acces-invite.md)
-- [Mise en relation, appel et bouton « Suivant »](flows/wotei-video-mise-en-relation.md)
-- [Déconnexion et reprise](flows/wotei-video-deconnexion.md)
-- [Signalement, suspension et contestation](flows/wotei-video-signalement-sanction.md)
+- [Accès invité et connexion Google](flows/jokko-acces-invite.md)
+- [Mise en relation, appel et bouton « Suivant »](flows/jokko-mise-en-relation.md)
+- [Déconnexion et reprise](flows/jokko-deconnexion.md)
+- [Signalement, suspension et contestation](flows/jokko-signalement-sanction.md)
 
 ## Pas encore vérifié
 

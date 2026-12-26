@@ -1,6 +1,6 @@
 # Production sur un seul serveur (ADR 0009). Toutes les valeurs viennent du fichier .env.
 # Le faux service analyse-media est absent exprès : il déclarerait toutes les images saines.
-name: wotei
+name: jokko
 
 services:
   app:
@@ -23,6 +23,9 @@ services:
       ACCES_CODES_INVITATION: ${ACCES_CODES_INVITATION?}
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?}
       TURNSTILE_SECRET: ${TURNSTILE_SECRET:?}
+      ADMIN_MOT_DE_PASSE_HASH: ${ADMIN_MOT_DE_PASSE_HASH:?}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:?}
       CLOUDFLARE_TURN_KEY_ID: ${CLOUDFLARE_TURN_KEY_ID:?}
       CLOUDFLARE_TURN_KEY_SECRET: ${CLOUDFLARE_TURN_KEY_SECRET:?}
       BLOQUER_NAVIGATION_DIRECTE: ${BLOQUER_NAVIGATION_DIRECTE:-true}

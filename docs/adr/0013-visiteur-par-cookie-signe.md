@@ -19,7 +19,7 @@ L'ADR 0006 prévoyait un cookie d'appareil, un jeton de renouvellement, un jeton
 
 ## Conséquences
 
-- **Le front et l'API doivent partager le même domaine**, par exemple `wotei.example` et `api.wotei.example`. Une adresse `*.netlify.app` ne marcherait pas : le navigateur n'enverrait pas le cookie.
+- **Le front et l'API doivent partager le même domaine**, par exemple `jokko.example` et `api.jokko.example`. Une adresse `*.netlify.app` ne marcherait pas : le navigateur n'enverrait pas le cookie.
 - Révoquer un visiteur se fait en base, sans liste de jetons.
 - La case « 18 ans » ne vérifie rien.
 - **Un visiteur sanctionné revient en effaçant ses cookies** ou en navigation privée. Turnstile et les invitations ralentissent ce contournement, sans l'empêcher.

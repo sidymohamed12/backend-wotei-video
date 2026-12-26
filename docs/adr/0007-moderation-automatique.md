@@ -4,7 +4,7 @@
 
 proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy, en particulier les règles de sanction (« pour la suspension, pensons-y bien »).
 
-**Construit au 25/12/2026** : R0, R2, graduation, rapporteur fiable et abusif, copie du chat, dépôt d'une contestation. **Pas encore** : images et R1 (service Python), traitement des contestations, notification des alertes graves, purges, règle des « 2 signalements annulés », ancrage Google. Être invité ne suffit pas à être fiable, car les codes d'invitation sont partagés. Les réglages sont dans `app.moderation`.
+**Construit au 25/12/2026** : R0, R2, graduation, rapporteur fiable et abusif, copie du chat, contestation et décision, alertes graves sur Telegram, purges. L'administrateur qui traite une alerte grave peut suspendre pour la durée la plus longue. **Pas encore** : images et R1 (service Python), règle des « 2 signalements annulés », ancrage Google. Être invité ne suffit pas à être fiable, car les codes d'invitation sont partagés. Les réglages sont dans `app.moderation`.
 
 ## Contexte
 

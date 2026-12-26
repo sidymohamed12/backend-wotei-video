@@ -1,17 +1,18 @@
-# wotei-video — back-end
+# JOKKO — back-end
 
 Chat vidéo aléatoire en direct, pensé d'abord pour le Sénégal. Ce dépôt contient l'API et la documentation de conception.
 
 ## État
 
-Deux visiteurs anonymes peuvent être mis en relation, se voir en vidéo, discuter et passer au suivant. **Il n'y a encore ni modération, ni signalement, ni contrôle d'âge : ne pas ouvrir au public.** La suite est décrite dans `docs/plans/wotei-video-mvp.md`.
+Deux visiteurs anonymes peuvent être mis en relation, se voir en vidéo, discuter et passer au suivant. **Il n'y a encore ni détection de nudité, ni contrôle d'âge : ne pas ouvrir au public.** La suite est décrite dans `docs/plans/jokko-mvp.md`.
 
 | Feature | Rôle | État |
 |---|---|---|
 | `shared`, `config` | erreurs, filtres, limitation de débit, sécurité | fait |
 | `acces` | entrée sans compte : règles, 18 ans déclarés, anti-robot, cookie signé | fait, sans Google |
 | `rencontre` | mise en relation, vidéo, chat, Suivant et Arrêter | fait, l'appel survit à une coupure de 10 s |
-| `moderation` | signalement, blocage, suspension automatique, contestation | fait en partie : ni images, ni administration, ni alertes |
+| `moderation` | signalement, blocage, suspension automatique, contestation, alertes graves | fait, sauf l'analyse des images |
+| `administration` | connexion de l'administrateur | fait |
 
 ## Architecture
 
@@ -49,7 +50,17 @@ python3 -m http.server 4200 --bind 127.0.0.1 -d outils/essai-video
 
 Cocher « Image de test » pour se passer de caméra. Cette page sert au développement seulement.
 
-Les messages échangés sur `/ws/v1` sont décrits au §4.2 de `docs/plans/wotei-video-mvp.md`. Le client doit envoyer un `ping` toutes les 10 secondes : sans message pendant 30 secondes, le serveur coupe la connexion.
+La page http://localhost:4200/admin.html essaie l'administration. Le mot de passe local est dans `application-dev.yml`, et le code de connexion s'affiche dans la console.
+
+Les messages échangés sur `/ws/v1` sont décrits au §4.2 de `docs/plans/jokko-mvp.md`. Le client doit envoyer un `ping` toutes les 10 secondes : sans message pendant 30 secondes, le serveur coupe la connexion.
+
+## Alertes Telegram
+
+1. Dans Telegram, écrire à `@BotFather`, envoyer `/newbot` et garder le jeton : c'est `TELEGRAM_BOT_TOKEN`.
+2. Écrire un premier message au nouveau robot, sinon il ne peut pas répondre.
+3. Ouvrir `https://api.telegram.org/bot<jeton>/getUpdates` : le nombre `chat.id` est `TELEGRAM_CHAT_ID`.
+
+Ces deux variables sont obligatoires en production, avec `ADMIN_MOT_DE_PASSE_HASH`. Le jeton est un secret : ne jamais le commiter.
 
 ## Configuration
 
@@ -86,7 +97,7 @@ L'application n'écoute que sur `127.0.0.1:8080`, derrière un proxy HTTPS à in
 - **remplacer** l'en-tête `X-Forwarded-For` reçu, sinon un client peut choisir son IP et échapper à la limitation de débit ;
 - n'ouvrir que `/api` et `/ws` vers l'extérieur, `/ws` en WebSocket.
 
-Le front et l'API doivent être sur le même domaine, par exemple `wotei.example` et `api.wotei.example`, avec `COOKIE_DOMAINE=wotei.example`. Sinon le navigateur n'envoie pas le cookie du visiteur (ADR 0013).
+Le front et l'API doivent être sur le même domaine, par exemple `jokko.example` et `api.jokko.example`, avec `COOKIE_DOMAINE=jokko.example`. Sinon le navigateur n'envoie pas le cookie du visiteur (ADR 0013).
 
 `ACCES_CODES_INVITATION` limite l'entrée aux personnes qui ont un code. Laisser vide ouvre le site à tous. Turnstile (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`) est obligatoire.
 

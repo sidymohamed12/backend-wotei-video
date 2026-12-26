@@ -1,5 +1,5 @@
 # Développement avec le PostgreSQL de la machine : Redis et le faux service d'analyse seulement.
-name: wotei-mid-dev
+name: jokko-mid-dev
 
 services:
   redis:
