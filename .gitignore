@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Secrets et journaux ###
+.env
+.env.*
+!.env.example
+logs/

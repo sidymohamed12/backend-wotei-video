@@ -1,0 +1,25 @@
+# Essai gratuit : le site et l'API à la même adresse, derrière un tunnel Cloudflare qui porte le HTTPS.
+:80 {
+	@api path /api/* /ws/*
+	handle @api {
+		reverse_proxy app:8080 {
+			# Seul le tunnel arrive ici, et Cloudflare fixe cet en-tête : un client ne choisit pas son IP.
+			header_up X-Forwarded-For {header.Cf-Connecting-Ip}
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	handle {
+		root * /site
+		header {
+			X-Content-Type-Options nosniff
+			Referrer-Policy strict-origin-when-cross-origin
+			Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=()"
+			Content-Security-Policy "frame-ancestors 'none'; form-action 'self'"
+			X-Robots-Tag noindex
+			Cache-Control no-cache
+		}
+		try_files {path} /index.html
+		file_server
+	}
+}

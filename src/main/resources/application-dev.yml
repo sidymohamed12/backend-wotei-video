@@ -1,0 +1,49 @@
+# Développement local. Valeurs pratiques, sans aucun usage en production.
+# Ports 55432 et 56379 : ceux de docker-compose.dev.yml, pour ne pas gêner un PostgreSQL ou un Redis déjà installé.
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://127.0.0.1:4200,http://localhost:8080}
+  acces:
+    cookie-secret: ${VISITEUR_COOKIE_SECRET:developpement-seulement-jamais-en-production}
+    # Safari refuse les cookies « Secure » sur http://localhost.
+    cookie-securise: false
+  turnstile:
+    obligatoire: false
+  # Mot de passe local : admin-local. Le code de connexion s'affiche dans la console.
+  admin:
+    mot-de-passe-hash: ${ADMIN_MOT_DE_PASSE_HASH:$2y$10$M4ziYZPVOETEs.YDNNEyn.kMQsgJh58r7ahbhErHHgu.Ua3rKH9Rm}
+  telegram:
+    obligatoire: false
+  # En local, la vidéo passe en direct. Deux personnes seules peuvent se retrouver vite pour les essais.
+  relais:
+    force: false
+  rencontre:
+    delai-retrouver-peu-de-monde: 5s
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:55432/jokko}
+    username: ${DB_USERNAME:jokko}
+    password: ${DB_PASSWORD:jokko}
+    hikari:
+      leak-detection-threshold: 20000
+  jpa:
+    properties:
+      hibernate:
+        generate_statistics: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:56379}
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG

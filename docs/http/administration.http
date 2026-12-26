@@ -1,0 +1,43 @@
+# Appeler d'abord GET /api/v1/acces (acces.http) pour le jeton CSRF. En local, le code s'affiche dans la console.
+
+### Demander un code
+POST http://localhost:8080/api/v1/admin/connexions
+Content-Type: application/json
+
+{ "motDePasse": "{{motDePasse}}" }
+
+### Confirmer le code
+POST http://localhost:8080/api/v1/admin/connexions/codes
+Content-Type: application/json
+
+{ "demandeId": "{{demandeId}}", "code": "{{code}}" }
+
+### Alertes graves à traiter
+GET http://localhost:8080/api/v1/admin/alertes
+
+### Ouvrir une alerte
+GET http://localhost:8080/api/v1/admin/alertes/{{alerteId}}
+
+### Traiter une alerte
+POST http://localhost:8080/api/v1/admin/alertes/{{alerteId}}/traitement
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrf}}
+
+{ "note": "Signalé à la police.", "suspendre": true, "conserver": true }
+
+### Contestations ouvertes
+GET http://localhost:8080/api/v1/admin/contestations
+
+### Ouvrir une contestation
+GET http://localhost:8080/api/v1/admin/contestations/{{contestationId}}
+
+### Décider
+POST http://localhost:8080/api/v1/admin/contestations/{{contestationId}}/decision
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrf}}
+
+{ "decision": "ANNULEE", "note": "Signalements abusifs." }
+
+### Se déconnecter
+DELETE http://localhost:8080/api/v1/admin/connexions
+X-XSRF-TOKEN: {{xsrf}}

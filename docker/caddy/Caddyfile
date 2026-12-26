@@ -1,0 +1,16 @@
+# Seule porte d'entrée du serveur. Le certificat HTTPS est obtenu et renouvelé tout seul.
+{$API_DOMAINE} {
+	# Caddy remplace X-Forwarded-For reçu d'un client : personne ne peut choisir son adresse IP.
+	@api path /api/* /ws/*
+	handle @api {
+		reverse_proxy app:8080 {
+			# Une nouvelle configuration ne coupe pas les appels en cours.
+			stream_close_delay 5m
+		}
+	}
+
+	# Le reste, dont /actuator, n'existe pas vu de l'extérieur.
+	handle {
+		respond 404
+	}
+}

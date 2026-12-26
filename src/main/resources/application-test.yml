@@ -1,0 +1,30 @@
+# Tests : PostgreSQL et Redis viennent de Testcontainers.
+app:
+  cors:
+    allowed-origins: https://front.test
+  acces:
+    cookie-secret: cle-reservee-aux-tests-automatiques-0123456789
+  turnstile:
+    obligatoire: false
+  admin:
+    mot-de-passe-hash: $2y$10$NEo0aGmBGcWs9ePU3nULoOdnMOAFyIcoLnAFTmN9RAniO.JVu4GIG
+    codes-par-heure: 100000
+  telegram:
+    obligatoire: false
+  rencontre:
+    delai-reprise: 2s
+  relais:
+    force: false
+  rate-limit:
+    defaut-par-minute: 100000
+    sensible-par-minute: 100000
+
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 3
+  jpa:
+    properties:
+      hibernate:
+        query:
+          fail_on_pagination_over_collection_fetch: true

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Essai vidéo JOKKO (développement)</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 960px; padding: 16px; }
+  .videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  video { width: 100%; aspect-ratio: 4 / 3; background: #1b1b1b; object-fit: cover; border-radius: 8px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  button, input { font: inherit; padding: 8px 14px; }
+  #chat { height: 160px; overflow: auto; border: 1px solid #ccc; padding: 8px; border-radius: 8px; }
+  [hidden] { display: none !important; }
+  form { display: flex; gap: 8px; margin-top: 8px; }
+  form input { flex: 1; }
+</style>
+</head>
+<body>
+<h1>Essai vidéo</h1>
+<p id="etat" role="status">Prêt.</p>
+<form id="entree" hidden>
+  <label><input type="checkbox" id="majeur"> J'ai 18 ans ou plus et j'accepte les règles</label>
+  <input id="code" placeholder="Code d'invitation" aria-label="Code d'invitation" hidden>
+  <button>Entrer</button>
+</form>
+<form id="contestation" hidden>
+  <input id="explication" maxlength="1000" placeholder="Pourquoi cette suspension est une erreur" aria-label="Explication" required>
+  <button>Contester</button>
+</form>
+<div class="videos">
+  <video id="pair" autoplay playsinline aria-label="Vidéo de l'autre personne"></video>
+  <video id="moi" autoplay playsinline muted aria-label="Ma vidéo"></video>
+</div>
+<div class="actions">
+  <button id="demarrer" disabled>Démarrer</button>
+  <button id="suivant" disabled>Suivant</button>
+  <button id="arreter" disabled>Arrêter</button>
+  <select id="motif" aria-label="Raison du signalement">
+    <option value="NUDITE">Nudité</option><option value="MINEUR">Semble mineur</option>
+    <option value="HARCELEMENT">Harcèlement</option><option value="HAINE">Haine</option>
+    <option value="CHANTAGE">Chantage</option><option value="SPAM">Publicité</option><option value="AUTRE">Autre</option>
+  </select>
+  <button id="signaler" disabled>Signaler</button>
+  <label><input type="checkbox" id="factice"> Image de test au lieu de la caméra</label>
+</div>
+<div id="chat" aria-live="polite"></div>
+<form id="formulaire"><input id="texte" maxlength="500" placeholder="Message" aria-label="Message"><button>Envoyer</button></form>
+<script>
+// Page de développement seulement. Le vrai site sera l'application Angular.
+const API = new URLSearchParams(location.search).get('api') || `http://${location.hostname}:8080`;
+const SERVEUR = `${API.replace('http', 'ws')}/ws/v1`;
+const $ = id => document.getElementById(id);
+let socket, pc, flux, rencontreId, role, actif = false, candidats = [], minuterie, battement, suite = Promise.resolve();
+let dernierRecu = 0, coupeDepuis = 0, derniereRencontre, sanctionId;
+
+const envoyer = (type, data = {}, rencontre = rencontreId) =>
+  socket?.readyState === WebSocket.OPEN &&
+  socket.send(JSON.stringify({ v: 1, type, rencontreId: rencontre ?? null, data }));
+const etat = texte => { $('etat').textContent = texte; };
+const ecrire = (qui, texte) => {
+  const ligne = document.createElement('div');
+  ligne.textContent = `${qui} : ${texte}`;
+  $('chat').append(ligne);
+  $('chat').scrollTop = $('chat').scrollHeight;
+};
+
+async function ouvrirCamera() {
+  if (!$('factice').checked) return navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+  const toile = Object.assign(document.createElement('canvas'), { width: 320, height: 240 });
+  const dessin = toile.getContext('2d'), teinte = Math.random() * 360;
+  setInterval(() => {
+    dessin.fillStyle = `hsl(${teinte} 70% 45%)`; dessin.fillRect(0, 0, 320, 240);
+    dessin.fillStyle = '#fff'; dessin.font = '32px sans-serif';
+    dessin.fillText(new Date().toLocaleTimeString('fr'), 80, 130);
+  }, 100);
+  return toile.captureStream(10);
+}
+
+function fermerAppel() {
+  clearTimeout(minuterie);
+  pc?.close(); pc = null; rencontreId = null; candidats = [];
+  $('pair').srcObject = null; $('suivant').disabled = true;
+}
+
+function rejoindre() { etat('Recherche de quelqu\'un…'); envoyer('file.rejoindre', { pays: 'SN' }, null); }
+
+async function preparer({ iceServers, iceTransportPolicy }) {
+  const appel = pc = new RTCPeerConnection({ iceServers, iceTransportPolicy });
+  flux.getTracks().forEach(piste => appel.addTrack(piste, flux));
+  appel.ontrack = e => { $('pair').srcObject = e.streams[0]; };
+  appel.onicecandidate = e => e.candidate && appel === pc && envoyer('rtc.ice', { candidate: e.candidate.toJSON() });
+  appel.onconnectionstatechange = () => {
+    if (appel !== pc) return;
+    if (appel.connectionState === 'connected') { clearTimeout(minuterie); etat('En appel.'); }
+    if (['disconnected', 'failed'].includes(appel.connectionState)) {
+      etat('Image coupée, reprise…'); limiterAttente(); verifierSocket();
+      setTimeout(() => appel === pc && appel.connectionState !== 'connected' && relancerImage(),
+        appel.connectionState === 'failed' ? 0 : 2000);
+    }
+  };
+  if (role === 'INITIATEUR') await offrir();
+}
+
+async function offrir() {
+  await pc.setLocalDescription();
+  envoyer('rtc.offre', { sdp: pc.localDescription.sdp });
+}
+
+function limiterAttente() {
+  clearTimeout(minuterie);
+  minuterie = setTimeout(() => envoyer('session.echec'), 15000);
+}
+
+// Un seul des deux relance, sinon les deux offres se croisent.
+async function relancerImage() {
+  if (!pc) { envoyer('rtc.serveurs-ice'); return; }
+  if (pc.connectionState === 'connected') etat('En appel.'); else limiterAttente();
+  if (role === 'INITIATEUR') { pc.restartIce(); await offrir(); }
+}
+
+async function decrire(type, sdp) {
+  await pc.setRemoteDescription({ type, sdp });
+  for (const candidat of candidats.splice(0)) await pc.addIceCandidate(candidat);
+  if (type === 'offer') {
+    await pc.setLocalDescription();
+    envoyer('rtc.reponse', { sdp: pc.localDescription.sdp });
+  }
+}
+
+// L'offre peut arriver avant nos serveurs ICE : on la garde.
+let offreEnAttente;
+async function recevoir(m) {
+  if (m.rencontreId && m.type !== 'appariement.trouve' && m.rencontreId !== rencontreId) return;
+  switch (m.type) {
+    case 'appariement.trouve':
+      fermerAppel(); offreEnAttente = null;
+      derniereRencontre = rencontreId = m.rencontreId; role = m.data.role; $('signaler').disabled = false;
+      $('chat').replaceChildren(); $('suivant').disabled = false; etat('Trouvé, connexion…');
+      limiterAttente();
+      envoyer('rtc.serveurs-ice'); break;
+    case 'rtc.serveurs-ice':
+      await preparer(m.data);
+      if (offreEnAttente) { await decrire('offer', offreEnAttente); offreEnAttente = null; }
+      break;
+    case 'rtc.offre': if (pc) await decrire('offer', m.data.sdp); else offreEnAttente = m.data.sdp; break;
+    case 'rtc.reponse': if (pc?.signalingState === 'have-local-offer') await decrire('answer', m.data.sdp); break;
+    case 'rtc.ice':
+      if (pc?.remoteDescription) await pc.addIceCandidate(m.data.candidate); else candidats.push(m.data.candidate);
+      break;
+    case 'chat.message': ecrire('Autre', m.data.texte); break;
+    case 'session.pair-instable': etat(`L'autre personne a une coupure, elle a ${m.data.delaiMax} s pour revenir…`); break;
+    case 'session.reprise-ok':
+      if (!m.data.pairPresent) { etat('En attente du retour de l\'autre personne…'); break; }
+      // suite : l'autre est là, comme pour pair-revenu
+    case 'session.pair-revenu': etat('Reprise de l\'appel…'); await relancerImage(); break;
+    case 'session.terminee': fermerAppel(); if (actif) setTimeout(rejoindre, 1000); break;
+    case 'erreur': ecrire('Serveur', m.data.message); break;
+  }
+}
+
+const poster = (chemin, corps) => fetch(`${API}/api/v1${chemin}`, {
+  method: 'POST', credentials: 'include',
+  headers: { 'Content-Type': 'application/json',
+    'X-XSRF-TOKEN': document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '' },
+  body: JSON.stringify(corps),
+});
+
+// Après un signalement, on garde la rencontre sous la main : on peut signaler juste après « Suivant ».
+$('signaler').onclick = async () => {
+  $('signaler').disabled = true;
+  const reponse = await poster('/signalements', { rencontreId: derniereRencontre, motif: $('motif').value });
+  ecrire('Serveur', reponse.ok ? 'Merci, vous ne reverrez plus cette personne.' : (await reponse.json()).detail);
+};
+
+async function montrerSuspension() {
+  const [suspension] = await (await fetch(`${API}/api/v1/sanctions/moi`, { credentials: 'include' })).json();
+  if (!suspension) return;
+  sanctionId = suspension.id; $('contestation').hidden = !suspension.contestable;
+  etat(`Vous êtes suspendu jusqu'au ${new Date(suspension.fin).toLocaleString('fr')}.`);
+}
+$('contestation').onsubmit = async e => {
+  e.preventDefault();
+  const reponse = await poster(`/sanctions/${sanctionId}/contestations`, { texte: $('explication').value });
+  $('contestation').hidden = true;
+  ecrire('Serveur', reponse.ok ? 'Contestation envoyée.' : (await reponse.json()).detail);
+};
+
+let reglesVersion;
+async function consulterAcces() {
+  const reponse = await fetch(`${API}/api/v1/acces`, { credentials: 'include' });
+  const acces = await reponse.json();
+  reglesVersion = acces.reglesVersion;
+  $('entree').hidden = acces.pret; $('code').hidden = !acces.surInvitation; $('demarrer').disabled = !acces.pret;
+  etat(acces.pret ? 'Prêt.' : 'Acceptez les règles pour entrer.');
+}
+$('entree').onsubmit = async e => {
+  e.preventDefault();
+  const reponse = await poster('/acces/visiteurs', { reglesVersion, majeurDeclare: $('majeur').checked,
+    pays: 'SN', codeInvitation: $('code').value || null });
+  if (reponse.ok) await consulterAcces(); else etat((await reponse.json()).detail);
+};
+consulterAcces().catch(() => etat('Serveur injoignable.'));
+
+$('demarrer').onclick = async () => {
+  try { flux ??= await ouvrirCamera(); } catch (e) { etat(`Caméra indisponible : ${e.message}`); return; }
+  $('moi').srcObject = flux; actif = true;
+  $('demarrer').disabled = true; $('arreter').disabled = false;
+  coupeDepuis = 0; connecter();
+};
+
+function connecter() {
+  if (!actif) return;
+  const s = socket = new WebSocket(SERVEUR);
+  s.onopen = () => {
+    battement = setInterval(verifierSocket, 10000);
+    if (rencontreId) envoyer('session.reprendre'); else rejoindre();
+  };
+  // Un message à la fois, dans l'ordre reçu.
+  s.onmessage = e => {
+    if (s !== socket) return;
+    dernierRecu = Date.now(); coupeDepuis = 0;
+    suite = suite.then(() => recevoir(JSON.parse(e.data))).catch(e => etat(e.message));
+  };
+  s.onclose = ({ code }) => { if (s === socket) reconnecter(code); };
+}
+
+// Le navigateur ne signale pas toujours une coupure : sans réponse au ping, on ouvre une autre connexion.
+function verifierSocket() {
+  const s = socket, avant = Date.now();
+  envoyer('ping', {}, null);
+  setTimeout(() => {
+    if (s !== socket || s?.readyState !== WebSocket.OPEN || dernierRecu >= avant) return;
+    socket = null; s.close(4000); reconnecter(4000);
+  }, 3000);
+}
+addEventListener('online', verifierSocket);
+
+function reconnecter(code) {
+  clearInterval(battement);
+  coupeDepuis ||= Date.now();
+  const definitif = [4403, 4409, 4429].includes(code) || Date.now() - coupeDepuis > 30000;
+  if (actif && !definitif) {
+    etat('Connexion perdue, reprise…');
+    setTimeout(connecter, 500 + Math.random() * 500);
+    return;
+  }
+  fermerAppel(); actif = false;
+  $('demarrer').disabled = false; $('arreter').disabled = true;
+  if (code === 4403) { montrerSuspension(); return; }
+  etat(code === 4409 ? 'Ouvert dans un autre onglet.' : 'Déconnecté.');
+}
+$('suivant').onclick = () => { $('suivant').disabled = true; envoyer('session.suivant'); };
+$('arreter').onclick = () => { actif = false; if (rencontreId) envoyer('session.arreter');
+  const s = socket; socket = null; s?.close(); reconnecter(1000); };
+$('formulaire').onsubmit = e => {
+  e.preventDefault();
+  const texte = $('texte').value.trim();
+  if (texte && rencontreId) { envoyer('chat.message', { texte }); ecrire('Moi', texte); $('texte').value = ''; }
+};
+</script>
+</body>
+</html>
