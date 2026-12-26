@@ -74,6 +74,15 @@ Chaque personne peut signaler celle qu'elle vient de rencontrer. La personne sig
 
 Le bannissement suit l'adresse IP. Deux appareils sur le même Wi-Fi ont la même adresse : leurs signalements l'un contre l'autre ne comptent pas. **Pour essayer un bannissement, utiliser des réseaux différents.** Limites et raisons : [ADR 0016](docs/adr/0016-bannissement-par-adresse-ip.md).
 
+## Se recroiser et sévérité
+
+| Variable | Rôle | Défaut |
+|---|---|---|
+| `RENCONTRE_RECROISER_MINUTES` | minutes avant que deux mêmes personnes puissent se recroiser, même seules en ligne. Vide : tout de suite | vide |
+| `SEUIL_SEVERITE` | note de nudité à partir de laquelle une image est cachée, entre 0.01 et 0.9, avec un point. Plus bas = plus sévère | 0.6 |
+
+Une valeur invalide empêche l'API de démarrer. À partir de 0,9, l'appel s'arrête toujours. Raisons : [ADR 0020](docs/adr/0020-se-recroiser.md) et [ADR 0007](docs/adr/0007-moderation-automatique.md).
+
 ## Alertes Telegram
 
 1. Dans Telegram, écrire à `@BotFather`, envoyer `/newbot` et garder le jeton : c'est `TELEGRAM_BOT_TOKEN`.

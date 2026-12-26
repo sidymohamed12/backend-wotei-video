@@ -19,7 +19,7 @@ class MinuteriesRepriseTest {
     private static final UUID RENCONTRE = UUID.randomUUID();
 
     private final MinuteriesReprise minuteries = new MinuteriesReprise(
-            new RencontreProperties(LONG, LONG, DELAI, LONG, LONG), Clock.systemUTC());
+            new RencontreProperties(LONG, LONG, DELAI, LONG, LONG, null), Clock.systemUTC());
     private final CountDownLatch expirations = new CountDownLatch(1);
 
     @AfterEach

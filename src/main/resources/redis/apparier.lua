@@ -1,8 +1,9 @@
 -- Met un visiteur en relation avec le plus ancien candidat qu'il n'a pas vu récemment. À défaut, avec
--- celui qu'il a quitté depuis le plus longtemps. S'il n'y a personne, le met en attente.
+-- celui qu'il a quitté depuis le plus longtemps, si l'attente avant de se recroiser est passée.
+-- S'il n'y a personne, le met en attente.
 -- KEYS : file, état du visiteur, récents du visiteur
 -- ARGV : visiteur, heure en ms, rencontre, pays, préfixe des états, durée de vie en s,
---        candidats au plus, durée des récents en ms
+--        candidats au plus, durée des récents en ms, attente avant de se recroiser en ms
 -- Retour : le candidat et son pays, séparés par « | », ou une chaîne vide
 local moi, maintenant, rencontre, pays = ARGV[1], tonumber(ARGV[2]), ARGV[3], ARGV[4]
 local prefixe, vie = ARGV[5], tonumber(ARGV[6])
@@ -13,7 +14,7 @@ if etat and string.sub(etat, 1, 8) == 'APPARIE|' then
     return ''
 end
 
-local recent = tonumber(ARGV[8])
+local recent, separes = tonumber(ARGV[8]), tonumber(ARGV[9])
 local choisi, sonEtat, quitteLe
 
 for _, candidat in ipairs(redis.call('ZRANGE', KEYS[1], 0, tonumber(ARGV[7]) - 1)) do
@@ -23,12 +24,13 @@ for _, candidat in ipairs(redis.call('ZRANGE', KEYS[1], 0, tonumber(ARGV[7]) - 1
         if not etatCandidat or string.sub(etatCandidat, 1, #attente) ~= attente then
             redis.call('ZREM', KEYS[1], candidat)
         else
-            local vu = redis.call('ZSCORE', KEYS[3], candidat)
-            if not vu or maintenant - tonumber(vu) >= recent then
+            local vu = tonumber(redis.call('ZSCORE', KEYS[3], candidat))
+            local depuis = vu and maintenant - vu
+            if not vu or (depuis >= recent and depuis >= separes) then
                 choisi, sonEtat = candidat, etatCandidat
                 break
-            elseif not choisi or tonumber(vu) < quitteLe then
-                choisi, sonEtat, quitteLe = candidat, etatCandidat, tonumber(vu)
+            elseif depuis >= separes and (not choisi or vu < quitteLe) then
+                choisi, sonEtat, quitteLe = candidat, etatCandidat, vu
             end
         end
     end
