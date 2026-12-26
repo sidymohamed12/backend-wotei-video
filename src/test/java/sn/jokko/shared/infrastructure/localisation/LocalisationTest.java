@@ -27,7 +27,8 @@ class LocalisationTest {
     @ParameterizedTest
     @CsvSource({
         "198.51.100.0, KE", "198.51.100.127, KE", "203.0.113.42, FR", "203.0.113.255, FR",
-        "2001:db8::1, CI", "2001:db8:ffff:ffff:ffff:ffff:ffff:ffff, CI", "::ffff:203.0.113.7, FR"
+        "2001:db8::1, CI", "2001:db8:ffff:ffff:ffff:ffff:ffff:ffff, CI", "::ffff:203.0.113.7, FR",
+        "[2001:db8::1], CI"
     })
     void should_find_country(String adresse, String pays) {
         assertThat(localisation.paysDe(adresse)).isEqualTo(pays);
@@ -42,7 +43,7 @@ class LocalisationTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"jokko.example", "999.1.1.1", "::::", "203.0.113.42, 1.1.1.1"})
+    @ValueSource(strings = {"jokko.example", "999.1.1.1", "::::", "[2001:db8::1", "[jokko.example]", "203.0.113.42, 1.1.1.1"})
     void should_be_unknown_when_address_is_not_an_ip(String adresse) {
         assertThat(localisation.paysDe(adresse)).isEqualTo(LocalisationPort.INCONNU);
     }
