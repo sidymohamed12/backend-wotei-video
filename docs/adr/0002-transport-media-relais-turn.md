@@ -10,7 +10,7 @@ Chaque rencontre est un appel vidéo entre deux inconnus, presque toujours des *
 
 En pair à pair direct, chaque navigateur voit l'**adresse IP publique** de l'autre. Sur mobile en CGNAT, elle est peu précise. Sur une box fibre, elle situe le foyer approximativement. Entre inconnus, c'est un risque de harcèlement.
 
-Volume : au plus 900 utilisateurs par jour, soit 270 000 minutes d'appel par mois selon l'hypothèse de 20 minutes par jour (calculs dans `docs/plans/wotei-video-paliers-couts.md`).
+Volume : au plus 900 utilisateurs par jour, soit 270 000 minutes d'appel par mois selon l'hypothèse de 20 minutes par jour (calculs dans `docs/plans/jokko-paliers-couts.md`).
 
 ## Options
 

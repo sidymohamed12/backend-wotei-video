@@ -14,7 +14,7 @@
         <root level="INFO">
             <appender-ref ref="CONSOLE"/>
         </root>
-        <logger name="sn.wotei.video" level="DEBUG"/>
+        <logger name="sn.jokko" level="DEBUG"/>
     </springProfile>
 
     <springProfile name="prod">

@@ -22,9 +22,9 @@ app:
 
 spring:
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:55432/wotei}
-    username: ${DB_USERNAME:wotei}
-    password: ${DB_PASSWORD:wotei}
+    url: ${DB_URL:jdbc:postgresql://localhost:55432/jokko}
+    username: ${DB_USERNAME:jokko}
+    password: ${DB_PASSWORD:jokko}
     hikari:
       leak-detection-threshold: 20000
   jpa:

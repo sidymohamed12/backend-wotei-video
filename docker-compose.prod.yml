@@ -1,6 +1,6 @@
 # Production sur un seul serveur (ADR 0009). Toutes les valeurs viennent du fichier .env.
 # Le faux service analyse-media est absent exprès : il déclarerait toutes les images saines.
-name: wotei
+name: jokko
 
 services:
   app:

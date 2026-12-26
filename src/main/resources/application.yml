@@ -79,7 +79,7 @@ app:
 
 spring:
   application:
-    name: wotei-video-backend
+    name: jokko-backend
   profiles:
     default: dev
   autoconfigure:
@@ -87,7 +87,7 @@ spring:
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   datasource:
     hikari:
-      pool-name: wotei-hikari
+      pool-name: jokko-hikari
       maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
       minimum-idle: ${DB_POOL_MIN_IDLE:2}
       connection-timeout: ${DB_POOL_CONNECTION_TIMEOUT_MS:10000}
@@ -117,7 +117,7 @@ spring:
     postgresql:
       transactional-lock: false
     placeholders:
-      app_role: ${spring.datasource.username:wotei}
+      app_role: ${spring.datasource.username:jokko}
   data:
     redis:
       connect-timeout: 2s
