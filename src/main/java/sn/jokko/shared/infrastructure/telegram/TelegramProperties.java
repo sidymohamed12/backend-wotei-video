@@ -10,7 +10,17 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties("app.telegram")
 public record TelegramProperties(
-        boolean obligatoire, String jeton, String discussion, @NotNull String url, @NotNull Duration delaiAppel) {
+        boolean obligatoire,
+        String jeton,
+        String discussion,
+        String discussionAlertes,
+        @NotNull String url,
+        @NotNull Duration delaiAppel) {
+
+    /** Sans groupe d'alertes, tout arrive dans la discussion privée de l'administrateur. */
+    public TelegramProperties {
+        discussionAlertes = StringUtils.hasText(discussionAlertes) ? discussionAlertes : discussion;
+    }
 
     public boolean configure() {
         return StringUtils.hasText(jeton) && StringUtils.hasText(discussion);

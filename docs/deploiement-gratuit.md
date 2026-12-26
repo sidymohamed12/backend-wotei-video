@@ -35,7 +35,7 @@ Conditions lues le 26/12/2026, à revérifier au moment de s'inscrire.
 | Adresse | [duckdns.org](https://www.duckdns.org) | le nom choisi, par exemple `jokko-test.duckdns.org` |
 | Anti-robot | Cloudflare, Turnstile, en autorisant l'adresse DuckDNS | clé du site et clé secrète |
 | Relais vidéo | Cloudflare, Realtime > TURN Server | identifiant et clé secrète |
-| Alertes | Telegram, `@BotFather` (voir le README) | jeton du robot et numéro de la discussion |
+| Alertes | Telegram, `@BotFather` (voir le README) | jeton du robot, numéro de la discussion, et celui du groupe si l'équipe reçoit les alertes |
 
 Le relais est obligatoire : sans lui, chaque personne pourrait lire l'adresse IP de l'autre.
 

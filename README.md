@@ -80,7 +80,17 @@ Le bannissement suit l'adresse IP. Deux appareils sur le même Wi-Fi ont la mêm
 2. Écrire un premier message au nouveau robot, sinon il ne peut pas répondre.
 3. Ouvrir `https://api.telegram.org/bot<jeton>/getUpdates` : le nombre `chat.id` est `TELEGRAM_CHAT_ID`.
 
-Ces deux variables sont obligatoires en production, avec `ADMIN_MOT_DE_PASSE_HASH`. Le jeton est un secret : ne jamais le commiter.
+### Prévenir toute l'équipe
+
+Par défaut, alertes et codes de connexion arrivent dans la discussion privée de l'administrateur. Ouvrir le robot ou lui écrire ne suffit pas à recevoir les alertes. Pour les partager :
+
+1. Créer un groupe Telegram, y ajouter les collègues et le robot.
+2. Écrire `/start@nom_du_robot` dans le groupe.
+3. Ouvrir la même adresse `getUpdates` : le `chat.id` du groupe, qui commence par `-`, est `TELEGRAM_ALERTES_CHAT_ID`.
+
+Les codes de connexion restent en privé. **Ne jamais mettre le numéro du groupe dans `TELEGRAM_CHAT_ID`** : toute l'équipe verrait les codes. Si Telegram transforme le groupe en « supergroupe », son numéro change : refaire l'étape 3.
+
+`TELEGRAM_BOT_TOKEN` et `TELEGRAM_CHAT_ID` sont obligatoires en production, avec `ADMIN_MOT_DE_PASSE_HASH`. Le jeton est un secret : ne jamais le commiter.
 
 ## Configuration
 

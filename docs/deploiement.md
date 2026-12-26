@@ -60,7 +60,7 @@ La durée d'engagement liée au prix d'OVHcloud est à lire dans son configurate
 | Un serveur | tableau ci-dessus | dès 3,81 € HT par mois | |
 | Turnstile (anti-robot) | tableau de bord Cloudflare | gratuit | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` |
 | Relais vidéo | Cloudflare, Realtime > TURN Server | 1 000 Go gratuits par mois | `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_KEY_SECRET` |
-| Robot d'alerte | Telegram, `@BotFather` (voir le README) | gratuit | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
+| Robot d'alerte | Telegram, `@BotFather` (voir le README) | gratuit | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, et `TELEGRAM_ALERTES_CHAT_ID` pour un groupe |
 
 Le domaine est indispensable : le site et l'API doivent le partager, sinon le navigateur n'envoie pas le cookie du visiteur (ADR 0013). L'adresse `jokko-sn.netlify.app` ne peut donc pas appeler l'API.
 

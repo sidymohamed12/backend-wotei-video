@@ -3,6 +3,7 @@ package sn.jokko.administration;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doNothing;
@@ -134,7 +135,7 @@ class AdministrationTest {
 
         demanderAvec("faux").andExpect(status().isForbidden()).andExpect(jsonPath(CODE).value(REFUSEE));
 
-        verify(messages, never()).envoyer(anyString());
+        verify(messages, never()).envoyerEnPrive(anyString());
     }
 
     @Test
@@ -164,7 +165,7 @@ class AdministrationTest {
 
     @Test
     void should_say_so_when_code_cannot_be_sent() throws Exception {
-        doThrow(new DataAccessResourceFailureException("panne")).when(messages).envoyer(anyString());
+        doThrow(new DataAccessResourceFailureException("panne")).when(messages).envoyerEnPrive(anyString());
 
         demanderAvec(MOT_DE_PASSE).andExpect(status().isServiceUnavailable());
     }
@@ -263,16 +264,17 @@ class AdministrationTest {
         signalerChantage();
         suspendreEtContester();
         clearInvocations(messages);
-        doThrow(new DataAccessResourceFailureException("panne")).when(messages).envoyer(anyString());
+        doThrow(new DataAccessResourceFailureException("panne")).when(messages).envoyerAlerte(anyString());
         assertThatThrownBy(alertes::notifier).isInstanceOf(DataAccessResourceFailureException.class);
 
-        doNothing().when(messages).envoyer(anyString());
+        doNothing().when(messages).envoyerAlerte(anyString());
         clearInvocations(messages);
         alertes.notifier();
         alertes.notifier();
 
         ArgumentCaptor<String> texte = ArgumentCaptor.forClass(String.class);
-        verify(messages).envoyer(texte.capture());
+        verify(messages).envoyerAlerte(texte.capture());
+        verify(messages, never()).envoyerEnPrive(anyString());
         assertThat(texte.getValue()).contains("Chantage", "Harcèlement", "bannie jusqu'au", "Contestation")
                 .doesNotContain(TEXTE_CHAT, cible.toString(), "mineur");
     }
@@ -331,9 +333,10 @@ class AdministrationTest {
 
     private String codeRecu() {
         ArgumentCaptor<String> texte = ArgumentCaptor.forClass(String.class);
-        verify(messages, atLeastOnce()).envoyer(texte.capture());
+        verify(messages, atLeastOnce()).envoyerEnPrive(texte.capture());
         Matcher code = SIX_CHIFFRES.matcher(texte.getValue());
         assertThat(code.find()).isTrue();
+        verify(messages, never()).envoyerAlerte(contains(code.group()));
         return code.group();
     }
 
