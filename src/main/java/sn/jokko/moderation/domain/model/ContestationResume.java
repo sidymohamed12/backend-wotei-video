@@ -3,5 +3,6 @@ package sn.jokko.moderation.domain.model;
 import java.time.Instant;
 import java.util.UUID;
 
-public record ContestationResume(UUID id, Instant creeLe, int rang, Instant finSanction) {
+/** @param decision null tant que la contestation est ouverte */
+public record ContestationResume(UUID id, Instant creeLe, int rang, Instant finSanction, Decision decision) {
 }

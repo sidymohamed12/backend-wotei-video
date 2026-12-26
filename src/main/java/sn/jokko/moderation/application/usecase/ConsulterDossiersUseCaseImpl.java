@@ -11,15 +11,15 @@ import sn.jokko.moderation.domain.model.AlerteResume;
 import sn.jokko.moderation.domain.model.ContestationDetail;
 import sn.jokko.moderation.domain.model.ContestationResume;
 import sn.jokko.moderation.domain.port.in.ConsulterDossiersUseCase;
-import sn.jokko.moderation.domain.port.out.DecisionRepository;
 import sn.jokko.moderation.domain.port.out.DossierRepository;
+import sn.jokko.shared.domain.port.out.JournalAdminPort;
 
 @Service
 @RequiredArgsConstructor
 public class ConsulterDossiersUseCaseImpl implements ConsulterDossiersUseCase {
 
     private final DossierRepository dossiers;
-    private final DecisionRepository journal;
+    private final JournalAdminPort journal;
     private final Clock clock;
 
     @Override
@@ -35,8 +35,8 @@ public class ConsulterDossiersUseCaseImpl implements ConsulterDossiersUseCase {
     }
 
     @Override
-    public List<ContestationResume> contestationsOuvertes() {
-        return dossiers.contestationsOuvertes();
+    public List<ContestationResume> contestations(boolean ouvertes) {
+        return dossiers.contestations(ouvertes);
     }
 
     @Override

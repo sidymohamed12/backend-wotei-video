@@ -8,11 +8,12 @@ import sn.jokko.moderation.domain.model.ContestationDetail;
 public record ContestationDetailResponse(
         @Schema(description = "Contestation") ContestationResponse contestation,
         @Schema(description = "Explication de la personne", example = "Je n'ai rien fait de mal.") String texte,
+        @Schema(description = "Raison de la décision", example = "Signalements abusifs.", nullable = true) String note,
         @Schema(description = "Signalements en cause. Vide si la suspension vient d'une alerte traitée")
         List<DossierResponse> dossiers) {
 
     public static ContestationDetailResponse de(ContestationDetail detail) {
-        return new ContestationDetailResponse(ContestationResponse.de(detail.resume()), detail.texte(),
+        return new ContestationDetailResponse(ContestationResponse.de(detail.resume()), detail.texte(), detail.note(),
                 detail.dossiers().stream().map(DossierResponse::de).toList());
     }
 }

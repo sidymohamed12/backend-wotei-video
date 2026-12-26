@@ -55,9 +55,9 @@ public class PolitiqueSanction {
         return sanctionner(visiteurId, sanctionsPassees, debut, regles.dureeBannissement());
     }
 
-    /** Décidée par l'administrateur sur un motif grave. */
-    public Sanction suspendreGravement(UUID visiteurId, long sanctionsPassees, Instant debut) {
-        return sanctionner(visiteurId, sanctionsPassees, debut, regles.dureeGrave());
+    /** Décidée par l'administrateur, pour la durée qu'il choisit. */
+    public Sanction suspendre(UUID visiteurId, long sanctionsPassees, Instant debut, Duration duree) {
+        return sanctionner(visiteurId, sanctionsPassees, debut, duree);
     }
 
     private static Sanction sanctionner(UUID visiteurId, long sanctionsPassees, Instant debut, Duration duree) {
