@@ -1,9 +1,10 @@
 # Mettre l'API en ligne
 
-Deux façons de faire :
+Trois façons de faire :
 
 - **tester gratuitement, sans nom de domaine**, depuis son ordinateur : juste en dessous ;
-- **mettre en ligne sur un serveur** (ADR 0009) : à partir du point 1.
+- **mettre en ligne gratuitement, 24 h sur 24**, avec une adresse fixe : [deploiement-gratuit.md](deploiement-gratuit.md) ;
+- **mettre en ligne sur un serveur payant, avec un nom de domaine** (ADR 0009) : à partir du point 1.
 
 **Ne pas ouvrir au public avec ce guide seul.** Il manque encore l'analyse des images, le contrôle d'âge et le texte des règles. Garder des codes d'invitation (`ACCES_CODES_INVITATION`).
 
