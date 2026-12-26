@@ -58,7 +58,7 @@ python3 -m http.server 4200 --bind 127.0.0.1 -d outils/essai-video
 
 Cocher « Image de test » pour se passer de caméra. Cette page sert au développement seulement.
 
-L'interface d'administration est un projet Angular à part (`frontend-admin`), servi en local sur http://localhost:4300. La page http://localhost:4200/admin.html en est un essai minimal. Le mot de passe local est dans `application-dev.yml`, et le code de connexion s'affiche dans la console.
+L'interface d'administration est un projet Angular à part (`frontend-admin`), utilisé seulement en local, sur http://localhost:7943. Le serveur refuse l'administration depuis toute autre origine, même en production (`ADMIN_PORT`, [ADR 0018](docs/adr/0018-administration-en-local-seulement.md)). Le mot de passe local est dans `application-dev.yml`, et le code de connexion s'affiche dans la console.
 
 Les messages échangés sur `/ws/v1` sont décrits au §4.2 de `docs/plans/jokko-mvp.md`. Le client doit envoyer un `ping` toutes les 10 secondes : sans message pendant 30 secondes, le serveur coupe la connexion.
 

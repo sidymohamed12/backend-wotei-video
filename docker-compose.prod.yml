@@ -40,6 +40,7 @@ services:
       REDIS_PORT: ${REDIS_PORT:?}
       REDIS_PASSWORD: ${REDIS_PASSWORD:?}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?}
+      ADMIN_PORT: ${ADMIN_PORT:-7943}
       VISITEUR_COOKIE_SECRET: ${VISITEUR_COOKIE_SECRET:?}
       COOKIE_DOMAINE: ${COOKIE_DOMAINE:-}
       # Variable obligatoire, valeur vide permise : ouvrir à tous doit être un choix écrit.
