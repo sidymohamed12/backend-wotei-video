@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
@@ -15,6 +16,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import sn.jokko.shared.domain.port.out.LocalisationPort;
 import sn.jokko.support.TestContainers;
 
 @Testcontainers
@@ -52,10 +54,10 @@ class SchemaMigrationTest {
     }
 
     @Test
-    void should_open_senegal_only() {
-        List<String> active = jdbc.queryForList("SELECT code FROM politique_pays WHERE actif", String.class);
+    void should_open_every_country() {
+        List<String> ouverts = jdbc.queryForList("SELECT code FROM politique_pays WHERE actif", String.class);
 
-        assertThat(active).containsExactly("SN");
+        assertThat(ouverts).contains(Locale.getISOCountries()).contains("XK", LocalisationPort.INCONNU);
     }
 
     @Test

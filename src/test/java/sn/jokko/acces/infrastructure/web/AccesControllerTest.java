@@ -13,8 +13,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import sn.jokko.acces.infrastructure.security.CookieVisiteur;
 import sn.jokko.support.IntegrationTest;
 import sn.jokko.support.ProbeController;
@@ -28,17 +30,23 @@ class AccesControllerTest {
     private static final String CODE = "$.code";
     private static final String CSRF = "XSRF-TOKEN";
     private static final String VALIDE = """
-            {"reglesVersion": "2026-12", "majeurDeclare": true, "pays": "SN"}""";
+            {"reglesVersion": "2026-12-26", "majeurDeclare": true}""";
+
+    /** Connue de la base d'essai, src/test/resources/pays-ip. */
+    private static final String ADRESSE_FRANCE = "203.0.113.42";
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private JdbcClient jdbc;
 
     @Test
     void should_describe_entry_conditions_to_a_stranger() throws Exception {
         mockMvc.perform(get(ACCES))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(PRET).value(false))
-                .andExpect(jsonPath("$.reglesVersion").value("2026-12"))
+                .andExpect(jsonPath("$.reglesVersion").value("2026-12-26"))
                 .andExpect(jsonPath("$.surInvitation").value(false))
                 .andExpect(cookie().exists(CSRF))
                 .andExpect(cookie().doesNotExist(CookieVisiteur.NOM));
@@ -80,17 +88,45 @@ class AccesControllerTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-        "{\"reglesVersion\":\"2026-12\",\"majeurDeclare\":false,\"pays\":\"SN\"} | 422 | MAJORITE_REQUISE",
-        "{\"reglesVersion\":\"2020-01\",\"majeurDeclare\":true,\"pays\":\"SN\"}  | 422 | REGLES_PERIMEES",
-        "{\"reglesVersion\":\"2026-12\",\"majeurDeclare\":true,\"pays\":\"FR\"}  | 422 | PAYS_FERME",
-        "{\"reglesVersion\":\"2026-12\",\"majeurDeclare\":true,\"pays\":\"sn\"}  | 400 | REQUETE_INVALIDE",
-        "{\"reglesVersion\":\"2026-12\",\"pays\":\"SN\"}                         | 400 | REQUETE_INVALIDE"
+        "{\"reglesVersion\":\"2026-12-26\",\"majeurDeclare\":false} | 422 | MAJORITE_REQUISE",
+        "{\"reglesVersion\":\"2020-01\",\"majeurDeclare\":true}  | 422 | REGLES_PERIMEES",
+        "{\"reglesVersion\":\"2026-12-26\"}                         | 400 | REQUETE_INVALIDE"
     })
     void should_refuse_entry_without_cookie(String corps, int statut, String code) throws Exception {
         mockMvc.perform(demande(corps))
                 .andExpect(status().is(statut))
                 .andExpect(jsonPath(CODE).value(code))
                 .andExpect(cookie().doesNotExist(CookieVisiteur.NOM));
+    }
+
+    @Test
+    void should_deduce_country_from_ip_address() throws Exception {
+        mockMvc.perform(get(ACCES).with(depuis(ADRESSE_FRANCE))).andExpect(jsonPath("$.pays").value("FR"));
+        mockMvc.perform(get(ACCES)).andExpect(jsonPath("$.pays").value("SN"));
+    }
+
+    @Test
+    void should_refuse_entry_from_closed_country() throws Exception {
+        ouvrir("FR", false);
+        try {
+            // Un pays envoyé par le navigateur est ignoré.
+            mockMvc.perform(demande(VALIDE.replace("}", ", \"pays\": \"SN\"}")).with(depuis(ADRESSE_FRANCE)))
+                    .andExpect(status().is(422))
+                    .andExpect(jsonPath(CODE).value("PAYS_FERME"));
+        } finally {
+            ouvrir("FR", true);
+        }
+    }
+
+    private void ouvrir(String pays, boolean actif) {
+        jdbc.sql("UPDATE politique_pays SET actif = ? WHERE code = ?").params(actif, pays).update();
+    }
+
+    private static RequestPostProcessor depuis(String adresseIp) {
+        return requete -> {
+            requete.setRemoteAddr(adresseIp);
+            return requete;
+        };
     }
 
     private Cookie entrer() throws Exception {

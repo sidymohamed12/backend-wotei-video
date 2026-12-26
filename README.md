@@ -9,7 +9,7 @@ Deux visiteurs anonymes peuvent être mis en relation, se voir en vidéo, discut
 | Feature | Rôle | État |
 |---|---|---|
 | `shared`, `config` | erreurs, filtres, limitation de débit, sécurité | fait |
-| `acces` | entrée sans compte : règles, 18 ans déclarés, anti-robot, cookie signé | fait, sans Google |
+| `acces` | entrée sans compte : règles, 18 ans déclarés, anti-robot, cookie signé, pays déduit de l'adresse IP | fait, sans Google |
 | `rencontre` | mise en relation, vidéo, chat, Suivant et Arrêter | fait, l'appel survit à une coupure de 10 s |
 | `moderation` | signalement, blocage, suspension automatique, contestation, alertes graves, analyse des images | fait |
 | `administration` | connexion de l'administrateur | fait |
@@ -79,6 +79,12 @@ Toutes les variables sont dans `.env.example`, avec leur rôle. Un test échoue 
 | `dev` | défaut, Swagger visible |
 | `test` | activé par les tests |
 | `prod` | variables d'environnement obligatoires, Swagger absent |
+
+### Pays des visiteurs
+
+Le serveur déduit le pays de l'adresse IP avec une base gardée en mémoire (`PAYS_IP_DOSSIER`), sans rien demander à un service extérieur ni enregistrer l'adresse ([ADR 0015](docs/adr/0015-pays-par-adresse-ip.md)). L'image Docker la télécharge pendant sa construction ; changer `PAYS_IP_MOIS` la renouvelle.
+
+En développement, il n'y a pas de base : tout le monde vient du Sénégal, ou du pays donné par `PAYS_PAR_DEFAUT`.
 
 ## Tests
 

@@ -140,7 +140,9 @@ case $(distant uname -m) in
   *) echo "Processeur du serveur non prévu." >&2; exit 1 ;;
 esac
 # Sans attestations, la même version garde la même empreinte et n'est pas renvoyée.
-export DOCKER_DEFAULT_PLATFORM BUILDX_NO_DEFAULT_ATTESTATIONS=1
+# La base des pays est téléchargée une fois par mois.
+PAYS_IP_MOIS=$(date +%Y-%m)
+export PAYS_IP_MOIS DOCKER_DEFAULT_PLATFORM BUILDX_NO_DEFAULT_ATTESTATIONS=1
 git archive HEAD | tar -xf - -C "$TRAVAIL"
 docker compose --env-file "$REGLAGES" --project-directory "$TRAVAIL" \
   -f "$TRAVAIL/docker-compose.prod.yml" -f "$TRAVAIL/docker-compose.gratuit.yml" build --quiet app analyse-media

@@ -35,10 +35,10 @@ public class RouteurMessages {
     private final Echanges echanges;
     private final ConnexionsVisiteurs connexions;
 
-    public void traiter(UUID visiteurId, MessageClient message) {
+    public void traiter(UUID visiteurId, String pays, MessageClient message) {
         switch (message.type()) {
             case "ping" -> repondreAuPing(visiteurId);
-            case "file.rejoindre" -> rejoindre(visiteurId, message);
+            case "file.rejoindre" -> rejoindre(visiteurId, pays);
             case "file.quitter" -> presence.quitter().quitterFile(visiteurId);
             case "session.reprendre" -> presence.reprendre().reprendre(visiteurId, rencontreObligatoire(message));
             case "session.suivant" -> terminer(visiteurId, message, RaisonFin.SUIVANT);
@@ -63,9 +63,9 @@ public class RouteurMessages {
         presence.reprendre().suspendre(visiteurId);
     }
 
-    private void rejoindre(UUID visiteurId, MessageClient message) {
+    private void rejoindre(UUID visiteurId, String pays) {
         presence.reprendre().renoncer(visiteurId);
-        rejoindreFile.rejoindre(visiteurId, message.texte("pays"));
+        rejoindreFile.rejoindre(visiteurId, pays);
     }
 
     private void repondreAuPing(UUID visiteurId) {

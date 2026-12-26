@@ -31,7 +31,7 @@ class ReprendreUseCaseImplTest {
     private static final UUID PAIR = UUID.randomUUID();
     private static final UUID RENCONTRE = UUID.randomUUID();
     private static final Participation PARTICIPATION =
-            new Participation(RENCONTRE, MOI, PAIR, Role.INITIATEUR, "SN");
+            new Participation(RENCONTRE, MOI, PAIR, Role.INITIATEUR, "SN", "FR");
 
     private final FileAttentePort file = mock(FileAttentePort.class);
     private final ReprisesPort reprises = mock(ReprisesPort.class);

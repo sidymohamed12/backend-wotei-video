@@ -116,7 +116,7 @@ function fermerAppel() {
   $('pair').srcObject = null; $('suivant').disabled = true;
 }
 
-function rejoindre() { etat('Recherche de quelqu\'un…'); envoyer('file.rejoindre', { pays: 'SN' }, null); }
+function rejoindre() { etat('Recherche de quelqu\'un…'); envoyer('file.rejoindre', {}, null); }
 
 async function preparer({ iceServers, iceTransportPolicy }) {
   const appel = pc = new RTCPeerConnection({ iceServers, iceTransportPolicy });
@@ -230,7 +230,7 @@ async function consulterAcces() {
 $('entree').onsubmit = async e => {
   e.preventDefault();
   const reponse = await poster('/acces/visiteurs', { reglesVersion, majeurDeclare: $('majeur').checked,
-    pays: 'SN', codeInvitation: $('code').value || null });
+    codeInvitation: $('code').value || null });
   if (reponse.ok) await consulterAcces(); else etat((await reponse.json()).detail);
 };
 consulterAcces().catch(() => etat('Serveur injoignable.'));

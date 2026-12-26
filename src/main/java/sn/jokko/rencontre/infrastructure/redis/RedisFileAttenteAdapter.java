@@ -15,16 +15,19 @@ import sn.jokko.rencontre.domain.port.out.BlocageRepository;
 import sn.jokko.rencontre.domain.port.out.FileAttentePort;
 import sn.jokko.rencontre.infrastructure.config.RencontreProperties;
 
-/** File d'attente dans Redis (ADR 0005). L'état vaut EN_ATTENTE|pays ou APPARIE|pays|rencontre|pair|rôle. */
+/**
+ * File d'attente dans Redis (ADR 0005). L'état vaut EN_ATTENTE|pays, ou
+ * APPARIE|pays|rencontre|pair|rôle|pays du pair. Tous les pays partagent la même file (ADR 0015).
+ */
 @Component
 public class RedisFileAttenteAdapter implements FileAttentePort {
 
-    private static final String FILE = "jokko:file:";
+    private static final String FILE = "jokko:file";
     private static final String ETAT = "jokko:etat:";
     private static final String RECENTS = "jokko:recents:";
     private static final String EN_ATTENTE = "EN_ATTENTE";
     private static final String SEPARATEUR = "\\|";
-    private static final int TAILLE_APPARIE = 5;
+    private static final int TAILLE_APPARIE = 6;
     private static final String CANDIDATS_MAX = "50";
 
     private static final RedisScript<String> APPARIER = script("redis/apparier.lua");
@@ -46,8 +49,8 @@ public class RedisFileAttenteAdapter implements FileAttentePort {
 
     @Override
     public Optional<Participation> apparier(UUID visiteurId, String pays, UUID rencontreId) {
-        String candidat = redis.execute(APPARIER,
-                List.of(FILE + pays, ETAT + visiteurId, RECENTS + visiteurId),
+        String trouve = redis.execute(APPARIER,
+                List.of(FILE, ETAT + visiteurId, RECENTS + visiteurId),
                 visiteurId.toString(),
                 maintenant(),
                 rencontreId.toString(),
@@ -59,16 +62,17 @@ public class RedisFileAttenteAdapter implements FileAttentePort {
                 String.valueOf(properties.delaiRetrouverPeuDeMonde().toMillis()),
                 String.valueOf(properties.seuilPeuDeMonde()),
                 bloques(visiteurId));
-        if (candidat == null || candidat.isEmpty()) {
+        if (trouve == null || trouve.isEmpty()) {
             return Optional.empty();
         }
+        String[] candidat = trouve.split(SEPARATEUR);
         return Optional.of(new Participation(
-                rencontreId, visiteurId, UUID.fromString(candidat), Role.INITIATEUR, pays));
+                rencontreId, visiteurId, UUID.fromString(candidat[0]), Role.INITIATEUR, pays, candidat[1]));
     }
 
     @Override
     public void quitter(UUID visiteurId) {
-        redis.execute(QUITTER, List.of(ETAT + visiteurId), visiteurId.toString(), FILE);
+        redis.execute(QUITTER, List.of(ETAT + visiteurId, FILE), visiteurId.toString());
     }
 
     @Override
@@ -76,7 +80,7 @@ public class RedisFileAttenteAdapter implements FileAttentePort {
         return etat(visiteurId)
                 .filter(parties -> parties.length == TAILLE_APPARIE)
                 .map(parties -> new Participation(UUID.fromString(parties[2]), visiteurId,
-                        UUID.fromString(parties[3]), Role.valueOf(parties[4]), parties[1]));
+                        UUID.fromString(parties[3]), Role.valueOf(parties[4]), parties[1], parties[5]));
     }
 
     @Override
