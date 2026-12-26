@@ -22,7 +22,7 @@ import sn.jokko.shared.infrastructure.web.doc.ProblemDetailDoc;
 public interface SignalementController {
 
     @Operation(summary = "Signaler une personne",
-            description = "Termine la rencontre et bloque les deux personnes entre elles. Le serveur joint sa copie "
+            description = "Termine la rencontre. Les deux personnes peuvent se recroiser. Le serveur joint sa copie "
                     + "du chat. Rejouable : signaler deux fois la même rencontre rend le même identifiant.")
     @ApiResponse(responseCode = "201", description = "Signalement enregistré",
             content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,

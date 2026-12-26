@@ -24,7 +24,7 @@ public enum RaisonFin {
         };
     }
 
-    /** Un échec technique ne doit pas empêcher les deux personnes de se retrouver. */
+    /** Après un départ choisi, on préfère présenter quelqu'un d'autre. Un échec technique ne compte pas. */
     public boolean eviteDeSeRetrouver() {
         return this == SUIVANT || this == ARRET || this == SIGNALEMENT;
     }

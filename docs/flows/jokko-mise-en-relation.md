@@ -26,7 +26,7 @@ sequenceDiagram
     A->>WS: file.rejoindre
     WS->>R: RejoindreFileUseCase(A)
     R->>RD: EVAL apparier.lua (A, file commune, K=50, rencontreId)
-    alt candidat B compatible (non bloqué, non récent, non sanctionné)
+    alt candidat B compatible (non bloqué, non sanctionné ; de préférence quelqu'un qu'on ne vient pas de quitter)
         RD-->>R: B (préférence "Je suis" opposée si disponible)
         R->>PG: INSERT rencontre + 2 participant_rencontre
         Note over PG: UNIQUE (visiteur_id) WHERE quitte_le IS NULL

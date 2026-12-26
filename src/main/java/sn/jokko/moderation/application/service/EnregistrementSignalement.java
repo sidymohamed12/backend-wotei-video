@@ -17,7 +17,10 @@ import sn.jokko.moderation.domain.service.PolitiqueSanction;
 import sn.jokko.shared.domain.model.RencontrePassee;
 import sn.jokko.shared.domain.port.out.RencontresPort;
 
-/** Signalement, blocage et sanction éventuelle : tout est enregistré, ou rien. */
+/**
+ * Signalement et sanction éventuelle : tout est enregistré, ou rien. Les deux personnes peuvent se recroiser,
+ * quelle que soit l'origine du signalement (ADR 0020).
+ */
 @Service
 @RequiredArgsConstructor
 public class EnregistrementSignalement {
@@ -53,7 +56,6 @@ public class EnregistrementSignalement {
         if (!nouveau) {
             return dejaFait(command).orElseThrow();
         }
-        rencontres.bloquer(command.auteurId(), rencontre.pairId(), date);
         return new Resultat(signalement, true, sanctionAutomatique.evaluer(rencontre.pairId(), date));
     }
 

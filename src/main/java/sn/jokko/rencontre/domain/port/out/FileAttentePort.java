@@ -7,7 +7,10 @@ import sn.jokko.rencontre.domain.model.Participation;
 /** État en direct des visiteurs. Chaque opération est atomique. */
 public interface FileAttentePort {
 
-    /** Apparie avec le plus ancien candidat possible, sinon met en attente. Vide si personne ou déjà en rencontre. */
+    /**
+     * Apparie de préférence avec quelqu'un qu'on n'a pas quitté récemment, sinon met en attente.
+     * Vide si personne ou déjà en rencontre.
+     */
     Optional<Participation> apparier(UUID visiteurId, String pays, UUID rencontreId);
 
     void quitter(UUID visiteurId);
