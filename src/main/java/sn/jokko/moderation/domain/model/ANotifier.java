@@ -4,18 +4,14 @@ import java.util.List;
 import java.util.UUID;
 
 /** Ce dont l'administrateur n'a pas encore été prévenu. */
-public record ANotifier(List<AlerteResume> alertes, List<UUID> contestations) {
+public record ANotifier(List<SignalementRecu> signalements, List<UUID> contestations) {
 
     public ANotifier {
-        alertes = List.copyOf(alertes);
+        signalements = List.copyOf(signalements);
         contestations = List.copyOf(contestations);
     }
 
     public boolean vide() {
-        return alertes.isEmpty() && contestations.isEmpty();
-    }
-
-    public long nombre(Motif motif) {
-        return alertes.stream().filter(alerte -> alerte.motif() == motif).count();
+        return signalements.isEmpty() && contestations.isEmpty();
     }
 }

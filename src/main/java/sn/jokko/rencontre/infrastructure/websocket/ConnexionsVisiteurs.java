@@ -92,6 +92,11 @@ public class ConnexionsVisiteurs implements NotificationRencontrePort {
     }
 
     @Override
+    public void prevenirSignalement(UUID visiteurId) {
+        envoyer(visiteurId, MessageServeur.de("moderation.signale", null, Map.of()));
+    }
+
+    @Override
     public void suspendre(UUID visiteurId, Instant fin) {
         envoyer(visiteurId, MessageServeur.de("moderation.suspendu", null, Map.of("jusqua", fin)));
         WebSocketSession session = sessions.get(visiteurId);

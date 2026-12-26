@@ -34,7 +34,7 @@ Vidéo-chat aléatoire au format [OmeTV](https://ome.tv/), pour le Sénégal d'a
 - **Vidéo toujours relayée**, pour cacher l'adresse IP de chacun ([ADR 0002](adr/0002-transport-media-relais-turn.md)).
 - **Règles de suspension** ([ADR 0007](adr/0007-moderation-automatique.md)) :
   - un signalement seul coupe l'appel et empêche de se recroiser, sans suspension ;
-  - une nudité détectée chez 2 rapporteurs fiables distincts, ou 3 signalements de rapporteurs fiables distincts, en 24 h, entraîne 24 h de suspension, puis 7 jours, puis 30 jours ;
+  - 3 signalements en 24 h, réglables, entraînent un bannissement de 24 h par adresse IP ([ADR 0016](adr/0016-bannissement-par-adresse-ip.md)) ;
   - une contestation est possible, traitée par Sidy.
 - **« Je suis »** comme simple préférence d'appariement ([ADR 0005](adr/0005-appariement-redis-lua.md)).
 - **Bêta sur invitation avant l'ouverture au public.** L'ouverture resterait bloquée tant que les conditions B1 à B7 ne sont pas remplies, dont une vérification d'âge réelle et une personne qui traite les alertes graves ([détail](plans/jokko-conformite-moderation.md)).
@@ -103,6 +103,7 @@ Une ADR explique un choix : le contexte, les options comparées, la décision et
 | [0013](adr/0013-visiteur-par-cookie-signe.md) | Visiteur reconnu par un seul cookie signé, sans JWT ni ticket | proposé |
 | [0014](adr/0014-connexion-administrateur.md) | Connexion de l'administrateur : mot de passe et code Telegram | proposé |
 | [0015](adr/0015-pays-par-adresse-ip.md) | Pays déduit de l'adresse IP, tous les pays ouverts | proposé |
+| [0016](adr/0016-bannissement-par-adresse-ip.md) | Bannissement par adresse IP, après un nombre réglable de signalements | accepté |
 
 Une ADR validée passe au statut `accepté`. Si un choix change ensuite, on écrit une nouvelle ADR qui remplace l'ancienne.
 

@@ -19,6 +19,7 @@ import sn.jokko.moderation.domain.model.ContestationDetail;
 import sn.jokko.moderation.domain.model.ContestationResume;
 import sn.jokko.moderation.domain.model.Dossier;
 import sn.jokko.moderation.domain.model.Motif;
+import sn.jokko.moderation.domain.model.SignalementRecu;
 import sn.jokko.moderation.domain.port.out.DossierRepository;
 import sn.jokko.moderation.domain.service.PolitiqueSanction;
 
@@ -31,7 +32,7 @@ public class JdbcDossierRepository implements DossierRepository {
     private static final String MOTIF = "motif";
     private static final String ALERTE = "SELECT id, motif, cree_le, traite_le IS NOT NULL AS traitee FROM signalement ";
     private static final String CONTESTATION = """
-            SELECT c.id, c.cree_le, c.texte, s.rang, s.debut, s.fin, s.visiteur_id
+            SELECT c.id, c.cree_le, c.texte, c.sanction_id, s.rang, s.fin
             FROM contestation c JOIN sanction s ON s.id = c.sanction_id
             """;
 
@@ -50,8 +51,9 @@ public class JdbcDossierRepository implements DossierRepository {
     public Optional<AlerteDetail> alerte(UUID id, Instant date) {
         return jdbc.sql("""
                         SELECT g.id, g.motif, g.auteur_fiable, g.note_image, g.cree_le, g.cible_id, g.traite_le, g.note,
-                               (SELECT count(*) FROM signalement a WHERE a.cible_id = g.cible_id) AS recus,
-                               EXISTS (SELECT 1 FROM sanction s WHERE s.visiteur_id = g.cible_id
+                               (SELECT count(*) FROM signalement a WHERE a.cible_id = g.cible_id OR a.cible_ip = g.cible_ip)
+                                   AS recus,
+                               EXISTS (SELECT 1 FROM sanction s WHERE (s.visiteur_id = g.cible_id OR s.ip = g.cible_ip)
                                        AND s.fin > :date AND s.levee_le IS NULL) AS suspendue
                         FROM signalement g WHERE g.id = :id AND (g.gel OR g.traite_le IS NOT NULL)""")
                 .param("id", id)
@@ -79,29 +81,47 @@ public class JdbcDossierRepository implements DossierRepository {
                 .query((ligne, numero) -> new ContestationDetail(
                         contestationResume(ligne),
                         ligne.getString("texte"),
-                        dossiersContre(ligne.getObject("visiteur_id", UUID.class), instant(ligne, "debut"))))
+                        dossiersContre(ligne.getObject("sanction_id", UUID.class))))
                 .optional();
     }
 
     @Override
-    public ANotifier aNotifier() {
+    public ANotifier aNotifier(Instant date) {
         return new ANotifier(
-                jdbc.sql(ALERTE + "WHERE gel AND notifie_le IS NULL ORDER BY cree_le LIMIT 500")
-                        .query(JdbcDossierRepository::alerteResume).list(),
+                jdbc.sql("""
+                                SELECT g.id, g.motif, g.note_image, g.cree_le,
+                                       (SELECT count(*) FROM signalement a
+                                        WHERE a.cible_id = g.cible_id OR a.cible_ip = g.cible_ip) AS recus,
+                                       (SELECT max(s.fin) FROM sanction s
+                                        WHERE (s.visiteur_id = g.cible_id OR s.ip = g.cible_ip)
+                                          AND s.fin > :date AND s.levee_le IS NULL) AS banni_jusqua
+                                FROM signalement g WHERE g.notifie_le IS NULL ORDER BY g.cree_le LIMIT 500""")
+                        .param("date", date(date))
+                        .query(JdbcDossierRepository::signalementRecu).list(),
                 jdbc.sql("SELECT id FROM contestation WHERE notifiee_le IS NULL ORDER BY cree_le LIMIT 500")
                         .query(UUID.class).list());
     }
 
-    /** Signalements fiables reçus dans la période qui a mené à la sanction. */
-    private List<Dossier> dossiersContre(UUID cibleId, Instant debutSanction) {
+    /** Signalements reçus dans la période qui a mené à la sanction, contre la personne ou son adresse IP. */
+    private List<Dossier> dossiersContre(UUID sanctionId) {
         Duration fenetre = politique.regles().fenetre();
         return jdbc.sql("""
-                        SELECT id, motif, auteur_fiable, note_image, cree_le, cible_id FROM signalement
-                        WHERE cible_id = ? AND auteur_fiable AND cree_le > ? AND cree_le <= ?
-                        ORDER BY cree_le LIMIT 20""")
-                .params(cibleId, date(debutSanction.minus(fenetre)), date(debutSanction))
+                        SELECT g.id, g.motif, g.auteur_fiable, g.note_image, g.cree_le, g.cible_id
+                        FROM signalement g JOIN sanction s ON g.cible_id = s.visiteur_id OR g.cible_ip = s.ip
+                        WHERE s.id = :sanction AND g.cree_le <= s.debut
+                          AND g.cree_le > s.debut - make_interval(secs => :fenetre)
+                        ORDER BY g.cree_le LIMIT 20""")
+                .param("sanction", sanctionId)
+                .param("fenetre", fenetre.toSeconds())
                 .query((ligne, numero) -> dossier(ligne))
                 .list();
+    }
+
+    private static SignalementRecu signalementRecu(ResultSet ligne, int numero) throws SQLException {
+        OffsetDateTime banniJusqua = ligne.getObject("banni_jusqua", OffsetDateTime.class);
+        return new SignalementRecu(ligne.getObject("id", UUID.class), Motif.valueOf(ligne.getString(MOTIF)),
+                ligne.getObject("note_image") != null, instant(ligne, CREE_LE), ligne.getLong("recus"),
+                banniJusqua == null ? null : banniJusqua.toInstant());
     }
 
     private Dossier dossier(ResultSet ligne) throws SQLException {

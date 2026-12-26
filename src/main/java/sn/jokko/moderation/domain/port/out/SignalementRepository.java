@@ -17,6 +17,6 @@ public interface SignalementRepository {
 
     long compterDe(UUID auteurId, Instant depuis);
 
-    /** Personnes fiables différentes qui ont signalé ce visiteur après cette date. */
+    /** Machines différentes d'où ce visiteur, ou son adresse IP, a été signalé après cette date. */
     Temoins compterTemoins(UUID cibleId, Instant apres);
 }

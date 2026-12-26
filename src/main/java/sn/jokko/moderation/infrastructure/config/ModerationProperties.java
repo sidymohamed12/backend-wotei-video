@@ -1,10 +1,8 @@
 package sn.jokko.moderation.infrastructure.config;
 
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import java.time.Duration;
-import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -12,8 +10,9 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties("app.moderation")
 public record ModerationProperties(
         @NotNull Duration delaiSignalement,
-        @Positive int seuilRapporteurs,
+        @Positive int seuilSignalements,
         @NotNull Duration fenetre,
         @NotNull Duration memoire,
-        @NotEmpty List<Duration> durees) {
+        @NotNull Duration dureeBannissement,
+        @NotNull Duration dureeGrave) {
 }
