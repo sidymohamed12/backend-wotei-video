@@ -92,6 +92,8 @@ Un seul serveur, sans Kubernetes (ADR 0009).
 docker compose --env-file .env -f docker-compose.prod.yml up -d
 ```
 
+Pour tester gratuitement et sans nom de domaine : `./outils/essai-gratuit.sh`.
+
 Le choix du serveur et la mise en ligne pas à pas sont dans [docs/deploiement.md](docs/deploiement.md).
 
 Caddy est la seule porte d'entrée. Il obtient le certificat HTTPS de `API_DOMAINE`, n'ouvre que `/api` et `/ws`, et remplace l'en-tête `X-Forwarded-For` reçu, pour qu'un client ne puisse pas choisir son IP et échapper à la limitation de débit. L'application n'a aucun port publié.

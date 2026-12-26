@@ -1,0 +1,35 @@
+# Essai gratuit et sans nom de domaine. S'ajoute à docker-compose.prod.yml, lancé par outils/essai-gratuit.sh.
+name: jokko-essai
+
+services:
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "--url", "http://caddy:80"]
+    networks:
+      - sortie
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    ports: !reset []
+    volumes: !override
+      - ./docker/caddy-essai:/etc/caddy:ro
+      - ${SITE_DOSSIER:?dossier du site construit}:/site:ro
+    restart: "no"
+
+  app:
+    environment:
+      # Vides : la vidéo passe en direct et les alertes s'écrivent dans les journaux.
+      APP_RELAIS_FORCE: ${ESSAI_RELAIS_FORCE:-false}
+      APP_TELEGRAM_OBLIGATOIRE: "false"
+      CLOUDFLARE_TURN_KEY_ID: ${ESSAI_TURN_KEY_ID:-}
+      CLOUDFLARE_TURN_KEY_SECRET: ${ESSAI_TURN_KEY_SECRET:-}
+      TELEGRAM_BOT_TOKEN: ""
+      TELEGRAM_CHAT_ID: ""
+    restart: "no"
+
+  postgres:
+    restart: "no"
+
+  redis:
+    restart: "no"

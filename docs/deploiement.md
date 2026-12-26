@@ -1,8 +1,37 @@
 # Mettre l'API en ligne
 
-Un serveur, Docker Compose, et c'est tout (ADR 0009). Ce guide va du choix du serveur au premier appel vidéo de test.
+Deux façons de faire :
+
+- **tester gratuitement, sans nom de domaine**, depuis son ordinateur : juste en dessous ;
+- **mettre en ligne sur un serveur** (ADR 0009) : à partir du point 1.
 
 **Ne pas ouvrir au public avec ce guide seul.** Il manque encore l'analyse des images, le contrôle d'âge et le texte des règles. Garder des codes d'invitation (`ACCES_CODES_INVITATION`).
+
+## Essai gratuit, sans nom de domaine
+
+Il faut Docker, Node et le dossier du front à côté de celui du back.
+
+```bash
+./outils/essai-gratuit.sh
+```
+
+Le script construit le site, lance l'API et ouvre un tunnel Cloudflare gratuit, sans compte. Il affiche une adresse en `https://….trycloudflare.com` et un code d'invitation à donner aux testeurs. Pour couper :
+
+```bash
+./outils/essai-gratuit.sh arreter
+```
+
+Le site et l'API ont la même adresse : le cookie du visiteur passe donc sans domaine acheté.
+
+À savoir :
+
+- L'ordinateur doit rester allumé et connecté. L'adresse change à chaque démarrage.
+- Cloudflare réserve ces tunnels aux tests : aucune garantie de disponibilité.
+- **Sans relais, chaque testeur peut voir l'adresse IP de l'autre**, et certains réseaux mobiles bloquent la vidéo. Pour l'éviter, remplir `ESSAI_TURN_KEY_ID` et `ESSAI_TURN_KEY_SECRET` dans `.env.essai`, avec `ESSAI_RELAIS_FORCE=true`.
+- L'anti-robot utilise des clés d'essai qui acceptent tout le monde : seul le code d'invitation protège l'entrée. Ne pas le publier.
+- Les alertes Telegram s'écrivent dans les journaux de l'application.
+
+Sans laisser son ordinateur allumé, Oracle Cloud « Always Free » donne un petit serveur Arm gratuit (2 processeurs, 12 Go), mais il peut manquer de place et Oracle peut reprendre un serveur peu utilisé.
 
 ## 1. Choix de l'hébergeur
 
@@ -127,3 +156,5 @@ docker compose --env-file .env -f docker-compose.prod.yml exec -T postgres sh -c
 - https://render.com/pricing et https://render.com/docs/free
 - https://railway.com/pricing
 - https://docs.fly.io/about/pricing
+- https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/
+- https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm
