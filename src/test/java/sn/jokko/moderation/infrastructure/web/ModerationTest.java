@@ -131,7 +131,7 @@ class ModerationTest {
         signalerParApi(auteur, ancienne, "INCONNU").andExpect(status().isBadRequest());
         mockMvc.perform(post(SIGNALEMENTS).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
-        SignalerCommand etranger = new SignalerCommand(visiteurs.nouveau(), ancienne, Motif.SPAM);
+        SignalerCommand etranger = SignalerCommand.parPersonne(visiteurs.nouveau(), ancienne, Motif.SPAM);
         assertThatThrownBy(() -> signaler.signaler(etranger)).isInstanceOf(RencontreInconnueException.class);
     }
 
@@ -157,7 +157,7 @@ class ModerationTest {
     @Test
     void should_suspend_once_when_reliable_reports_arrive_together() throws Exception {
         List<SignalerCommand> commandes = Stream.generate(visiteurs::fiable).limit(6)
-                .map(auteur -> new SignalerCommand(
+                .map(auteur -> SignalerCommand.parPersonne(
                         auteur, visiteurs.rencontre(auteur, cible, Instant.now()), Motif.NUDITE))
                 .toList();
         CountDownLatch depart = new CountDownLatch(1);
@@ -217,7 +217,7 @@ class ModerationTest {
     }
 
     private void signaler(UUID auteur, UUID vise) {
-        signaler.signaler(new SignalerCommand(
+        signaler.signaler(SignalerCommand.parPersonne(
                 auteur, visiteurs.rencontre(auteur, vise, Instant.now()), Motif.NUDITE));
     }
 

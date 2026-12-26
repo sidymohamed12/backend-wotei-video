@@ -1,4 +1,4 @@
-# Développement avec le PostgreSQL de la machine : Redis et le faux service d'analyse seulement.
+# Développement avec le PostgreSQL de la machine : Redis et la détection de nudité seulement.
 name: jokko-mid-dev
 
 services:
@@ -12,23 +12,16 @@ services:
       timeout: 3s
       retries: 10
 
-  # Factice : ne regarde pas les images. Joignable depuis la machine, car l'application n'est pas dans Docker.
+  # Vraie détection de nudité. Joignable depuis la machine, car l'application n'est pas dans Docker.
   analyse-media:
-    image: python:3.12-alpine
-    command: ["python", "/app/server.py"]
-    user: "65534:65534"
+    build: ./analyse-media
+    environment:
+      ANALYSE_MEDIA_TOKEN: developpement-seulement
     read_only: true
-    volumes:
-      - ./docker/analyse-media-factice/server.py:/app/server.py:ro
     ports:
       - "127.0.0.1:${DEV_ANALYSE_MEDIA_PORT:-8000}:8000"
     networks:
       - interne
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/health/readiness"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
 
 networks:
   interne:

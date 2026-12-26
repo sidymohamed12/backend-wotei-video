@@ -222,7 +222,7 @@ class RencontreWebSocketTest {
         moussa.envoyer(CHAT, rencontre, "{\"texte\":\"menace\"}");
         awa.attendre(CHAT);
 
-        UUID signalement = signaler.signaler(new SignalerCommand(visiteurAwa, rencontre, Motif.CHANTAGE)).id();
+        UUID signalement = signaler.signaler(SignalerCommand.parPersonne(visiteurAwa, rencontre, Motif.CHANTAGE)).id();
 
         assertThat(moussa.attendre(TERMINEE).path("data").path(RAISON).asString())
                 .as("la personne signalée n'en sait rien").isEqualTo("PAIR_PARTI");
@@ -243,10 +243,10 @@ class RencontreWebSocketTest {
 
         for (int i = 0; i < 2; i++) {
             UUID auteur = base.fiable();
-            signaler.signaler(new SignalerCommand(
+            signaler.signaler(SignalerCommand.parPersonne(
                     auteur, base.rencontre(auteur, cible, Instant.now()), Motif.NUDITE));
         }
-        signaler.signaler(new SignalerCommand(dernierAuteur, rencontre, Motif.NUDITE));
+        signaler.signaler(SignalerCommand.parPersonne(dernierAuteur, rencontre, Motif.NUDITE));
 
         assertThat(awa.attendre(SUSPENDU).path("data").path("jusqua").asString()).isNotBlank();
         assertThat(awa.fermeture.get(5, TimeUnit.SECONDS).getCode()).isEqualTo(4403);

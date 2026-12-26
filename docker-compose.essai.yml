@@ -28,6 +28,9 @@ services:
       TELEGRAM_CHAT_ID: ""
     restart: "no"
 
+  analyse-media:
+    restart: "no"
+
   postgres:
     restart: "no"
 

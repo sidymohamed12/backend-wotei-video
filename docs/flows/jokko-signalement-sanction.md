@@ -1,6 +1,6 @@
 # Flux prévu : détection, signalement, sanction automatique, contestation et alertes graves
 
-Les sections 2 et 3 sont **construites en partie** (ADR 0007), le reste est **à construire** (ADR 0008 et 0012). Il n'y a **pas de modérateurs**. Les règles R0 à R2 et leur graduation sont celles de l'ADR 0007, et nulle part ailleurs.
+Les sections 2 et 3 sont **construites en partie** (ADR 0007), la section 1 est construite autrement que prévu (voir sa fin), le reste est **à construire** (ADR 0008). Il n'y a **pas de modérateurs**. Les règles R0 à R2 et leur graduation sont celles de l'ADR 0007, et nulle part ailleurs.
 
 ## 1. Détection sur le flux reçu
 
@@ -39,6 +39,39 @@ sequenceDiagram
 ```
 
 Si `analyse-media` est indisponible, aucune sanction n'est prise et le flou reste côté client. Après 3 s sans verdict, le visiteur voit le bouton « Afficher quand même ».
+
+### Tel que construit le 26/12/2026
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Visiteur B (récepteur)
+    participant MO as moderation
+    participant PY as analyse-media
+    participant R as rencontre
+    participant A as Visiteur A (filmé)
+
+    B->>B: vidéo reçue floue
+    B->>MO: POST /api/v1/rencontres/{id}/images (JPEG)
+    MO->>MO: 30 images par minute au plus, B participe à la rencontre ?
+    MO->>PY: POST /v1/images/analyses (2 s au plus)
+    PY-->>MO: note, puis image oubliée
+    alt note < 0,2
+        MO-->>B: SURE : la vidéo devient nette
+    else de 0,2 à 0,9
+        MO-->>B: DOUTEUSE : la vidéo reste floue
+    else au moins 0,9
+        MO->>MO: signalement NUDITE avec la note (un seul par rencontre et par personne)
+        MO-->>R: SignalementEnregistre : fin et blocage réciproque
+        opt 2 personnes fiables différentes en 24 h
+            MO-->>R: SanctionPrononcee
+            R-->>A: moderation.suspendu
+        end
+        MO-->>B: NUDITE
+    else service arrêté ou surchargé
+        MO-->>B: 503 : la vidéo reste floue, aucun effet
+    end
+```
 
 ## 2. Signalement : effet immédiat R0, jamais de suspension sur le seul motif
 

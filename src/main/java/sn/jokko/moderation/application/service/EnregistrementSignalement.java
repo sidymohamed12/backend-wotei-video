@@ -47,7 +47,8 @@ public class EnregistrementSignalement {
             throw new SignalementTardifException();
         }
         Signalement signalement = new Signalement(UUID.randomUUID(), command.rencontreId(), command.auteurId(),
-                rencontre.pairId(), command.motif(), fiabilite.estFiable(command.auteurId(), date), date);
+                rencontre.pairId(), command.motif(), fiabilite.estFiable(command.auteurId(), date),
+                command.noteImage(), date);
         boolean nouveau = signalements.enregistrer(signalement, rencontre.messages());
         if (!nouveau) {
             return dejaFait(command).orElseThrow();

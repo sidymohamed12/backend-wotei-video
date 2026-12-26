@@ -42,3 +42,12 @@ jobs:
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # Tests du service Python, puis construction de son image.
+  analyse-media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --target test analyse-media
+      - run: docker build analyse-media

@@ -50,6 +50,24 @@ Côté Java : port `ClassifieurImagePort` avec l'adaptateur `AnalyseMediaHttpAda
 - **aucune image écrite sur disque**, aucune image dans les journaux ;
 - modèle épinglé par empreinte SHA-256.
 
+## Tel que construit le 26/12/2026
+
+- **Modèle retenu : `Marqo/nsfw-image-detection-384`** (Apache-2.0, 22 Mo), et non Falconsai. L'image Docker le convertit en ONNX depuis le fichier officiel, vérifié par SHA-256.
+- Contrat : le corps est le JPEG lui-même, sans multipart. Une seule note, `scores.nudite`. `401` si le jeton est faux, `422` si l'image est illisible ou dépasse 1920 pixels. Les routes réservées pour l'âge et l'OCR ne sont pas déclarées.
+- Un calcul à la fois sur 2 processeurs, 8 images en attente au plus, puis `503`.
+
+Comparaison sur 15 photos habillées (dont beaucoup de peaux foncées) et 8 images de 4 tableaux de nus :
+
+| Modèle | Note maximale, photos habillées | Nus notés au moins 0,2 | Temps relatif |
+|---|---|---|---|
+| Marqo | 0,06 (0,12 image assombrie) | 8 sur 8 | 1 |
+| Falconsai (int8) | 0,05 | 4 sur 8 | 1,3 |
+| AdamCodd (int8) | 0,11 | 7 sur 8 | 4,8 |
+
+À 320 pixels de large, Marqo ne voit plus que 6 nus sur 8 : envoyer du **640 pixels**. Débit mesuré dans Docker sur le Mac de développement : 6 à 7 images par seconde, 116 Mo de mémoire au repos.
+
+**Limites** : échantillon très petit, et des tableaux ne sont pas des images de webcam. Aucune image pornographique n'a été utilisée. La détection réelle reste à mesurer sur un jeu adulte autorisé.
+
 ## Conséquences
 
 - Le service est codé par `backend-dev` avec ces conventions. À confirmer par Sidy, car aucun agent n'est dédié à Python.
