@@ -73,6 +73,8 @@ app:
     obligatoire: true
     jeton: ${TELEGRAM_BOT_TOKEN:}
     discussion: ${TELEGRAM_CHAT_ID:}
+    # Groupe de l'équipe, pour les alertes seulement. Vide : elles arrivent dans la discussion ci-dessus.
+    discussion-alertes: ${TELEGRAM_ALERTES_CHAT_ID:}
     url: https://api.telegram.org
     delai-appel: 3s
   # Suppression automatique chaque nuit (ADR 0008). Les rencontres suivent la durée de leur pays.

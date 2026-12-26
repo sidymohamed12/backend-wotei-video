@@ -27,7 +27,7 @@ public class NotifierAdminUseCaseImpl implements NotifierAdminUseCase {
         if (nouveautes.vide()) {
             return;
         }
-        messages.envoyer(redaction.rediger(nouveautes));
+        messages.envoyerAlerte(redaction.rediger(nouveautes));
         decisions.marquerNotifies(nouveautes, clock.instant());
     }
 }

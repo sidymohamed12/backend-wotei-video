@@ -18,12 +18,21 @@ public class TelegramAdapter implements MessageAdminPort {
     }
 
     @Override
-    public void envoyer(String texte) {
+    public void envoyerEnPrive(String texte) {
+        envoyer(properties.discussion(), texte);
+    }
+
+    @Override
+    public void envoyerAlerte(String texte) {
+        envoyer(properties.discussionAlertes(), texte);
+    }
+
+    private void envoyer(String discussion, String texte) {
         try {
             client.post()
                     .uri("/sendMessage")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(Map.of("chat_id", properties.discussion(), "text", texte))
+                    .body(Map.of("chat_id", discussion, "text", texte))
                     .retrieve()
                     .toBodilessEntity();
         } catch (RestClientException exception) {
