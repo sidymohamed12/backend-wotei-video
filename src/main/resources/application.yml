@@ -58,7 +58,7 @@ app:
     url: ${ANALYSE_MEDIA_URL:http://localhost:8000}
     jeton: ${ANALYSE_MEDIA_TOKEN:}
     delai-appel: 2s
-    seuil-flou: 0.2
+    seuil-flou: 0.6
     seuil-nudite: 0.9
     temoins-minimum: 2
     par-minute: 30

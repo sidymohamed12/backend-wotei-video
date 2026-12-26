@@ -2,7 +2,7 @@
 -- celui qu'il a quitté depuis le plus longtemps. S'il n'y a personne, le met en attente.
 -- KEYS : file, état du visiteur, récents du visiteur
 -- ARGV : visiteur, heure en ms, rencontre, pays, préfixe des états, durée de vie en s,
---        candidats au plus, durée des récents en ms, visiteurs bloqués
+--        candidats au plus, durée des récents en ms
 -- Retour : le candidat et son pays, séparés par « | », ou une chaîne vide
 local moi, maintenant, rencontre, pays = ARGV[1], tonumber(ARGV[2]), ARGV[3], ARGV[4]
 local prefixe, vie = ARGV[5], tonumber(ARGV[6])
@@ -17,7 +17,7 @@ local recent = tonumber(ARGV[8])
 local choisi, sonEtat, quitteLe
 
 for _, candidat in ipairs(redis.call('ZRANGE', KEYS[1], 0, tonumber(ARGV[7]) - 1)) do
-    if candidat ~= moi and not string.find(ARGV[9], candidat, 1, true) then
+    if candidat ~= moi then
         local cle = prefixe .. candidat
         local etatCandidat = redis.call('GET', cle)
         if not etatCandidat or string.sub(etatCandidat, 1, #attente) ~= attente then

@@ -4,14 +4,13 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Component;
 import sn.jokko.rencontre.domain.model.Participation;
 import sn.jokko.rencontre.domain.model.Role;
-import sn.jokko.rencontre.domain.port.out.BlocageRepository;
 import sn.jokko.rencontre.domain.port.out.FileAttentePort;
 import sn.jokko.rencontre.infrastructure.config.RencontreProperties;
 
@@ -20,6 +19,7 @@ import sn.jokko.rencontre.infrastructure.config.RencontreProperties;
  * APPARIE|pays|rencontre|pair|rôle|pays du pair. Tous les pays partagent la même file (ADR 0015).
  */
 @Component
+@RequiredArgsConstructor
 public class RedisFileAttenteAdapter implements FileAttentePort {
 
     private static final String FILE = "jokko:file";
@@ -36,16 +36,7 @@ public class RedisFileAttenteAdapter implements FileAttentePort {
 
     private final StringRedisTemplate redis;
     private final RencontreProperties properties;
-    private final BlocageRepository blocages;
     private final Clock clock;
-
-    public RedisFileAttenteAdapter(
-            StringRedisTemplate redis, RencontreProperties properties, BlocageRepository blocages, Clock clock) {
-        this.redis = redis;
-        this.properties = properties;
-        this.blocages = blocages;
-        this.clock = clock;
-    }
 
     @Override
     public Optional<Participation> apparier(UUID visiteurId, String pays, UUID rencontreId) {
@@ -58,8 +49,7 @@ public class RedisFileAttenteAdapter implements FileAttentePort {
                 ETAT,
                 String.valueOf(properties.dureeEtat().toSeconds()),
                 CANDIDATS_MAX,
-                String.valueOf(properties.delaiRetrouver().toMillis()),
-                bloques(visiteurId));
+                String.valueOf(properties.delaiRetrouver().toMillis()));
         if (trouve == null || trouve.isEmpty()) {
             return Optional.empty();
         }
@@ -106,10 +96,6 @@ public class RedisFileAttenteAdapter implements FileAttentePort {
     private Optional<String[]> etat(UUID visiteurId) {
         return Optional.ofNullable(redis.opsForValue().get(ETAT + visiteurId))
                 .map(valeur -> valeur.split(SEPARATEUR));
-    }
-
-    private String bloques(UUID visiteurId) {
-        return blocages.bloquesAvec(visiteurId).stream().map(UUID::toString).collect(Collectors.joining(","));
     }
 
     private String maintenant() {

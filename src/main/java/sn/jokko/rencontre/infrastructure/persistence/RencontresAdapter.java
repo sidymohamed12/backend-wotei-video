@@ -9,7 +9,6 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
-import sn.jokko.rencontre.domain.port.out.BlocageRepository;
 import sn.jokko.rencontre.domain.port.out.ConversationPort;
 import sn.jokko.shared.domain.model.ActiviteVisiteur;
 import sn.jokko.shared.domain.model.RencontrePassee;
@@ -22,7 +21,6 @@ public class RencontresAdapter implements RencontresPort {
 
     private final JdbcClient jdbc;
     private final ConversationPort conversations;
-    private final BlocageRepository blocages;
 
     @Override
     public Optional<RencontrePassee> trouver(UUID rencontreId, UUID participantId) {
@@ -54,11 +52,6 @@ public class RencontresAdapter implements RencontresPort {
                 .param("visiteur", visiteurId)
                 .query((ligne, numero) -> new ActiviteVisiteur(ligne.getLong(1), ligne.getLong(2)))
                 .single();
-    }
-
-    @Override
-    public void bloquer(UUID visiteurA, UUID visiteurB, Instant date) {
-        blocages.bloquer(visiteurA, visiteurB, date);
     }
 
     private static Instant instant(OffsetDateTime date) {

@@ -18,8 +18,8 @@ import sn.jokko.shared.domain.model.RencontrePassee;
 import sn.jokko.shared.domain.port.out.RencontresPort;
 
 /**
- * Signalement, blocage et sanction éventuelle : tout est enregistré, ou rien. Seule la nudité vue par l'analyse
- * bloque les deux personnes : après un signalement fait à la main, elles peuvent se recroiser (ADR 0020).
+ * Signalement et sanction éventuelle : tout est enregistré, ou rien. Les deux personnes peuvent se recroiser,
+ * quelle que soit l'origine du signalement (ADR 0020).
  */
 @Service
 @RequiredArgsConstructor
@@ -55,9 +55,6 @@ public class EnregistrementSignalement {
         boolean nouveau = signalements.enregistrer(signalement, rencontre.messages());
         if (!nouveau) {
             return dejaFait(command).orElseThrow();
-        }
-        if (command.vientDUneImage()) {
-            rencontres.bloquer(command.auteurId(), rencontre.pairId(), date);
         }
         return new Resultat(signalement, true, sanctionAutomatique.evaluer(rencontre.pairId(), date));
     }

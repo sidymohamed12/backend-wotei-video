@@ -1,6 +1,6 @@
 # 0020. Se recroiser après « Suivant » ou un signalement
 
-Statut : accepté (26/12/2026, demandé par Sidy). Remplace, dans l'ADR 0005, l'exclusion des rencontres récentes. Remplace, dans l'ADR 0007 (R0), le blocage après un signalement fait à la main.
+Statut : accepté (26/12/2026, demandé par Sidy). Remplace, dans l'ADR 0005, l'exclusion des rencontres récentes. Remplace, dans l'ADR 0007 (R0), le blocage après un signalement.
 
 ## Contexte
 
@@ -9,11 +9,11 @@ Après « Suivant », deux personnes restaient séparées 2 minutes, ou 10 minut
 ## Décision
 
 - **Une rencontre récente n'exclut plus personne.** On présente d'abord quelqu'un qu'on n'a pas quitté depuis 10 minutes (`delai-retrouver`). S'il n'y a que des personnes récentes, on reprend tout de suite celle quittée depuis le plus longtemps.
-- **Un signalement fait à la main ne sépare plus les deux personnes.** Il coupe toujours l'appel, prévient la personne signalée et compte pour le bannissement (ADR 0016).
-- **La nudité détectée par l'analyse d'image sépare toujours les deux personnes**, définitivement.
-- La migration V11 efface les anciens blocages nés d'un signalement fait à la main. Les signalements sont gardés.
+- **Un signalement ne sépare plus les deux personnes.** Il coupe toujours l'appel, prévient la personne signalée et compte pour le bannissement (ADR 0016).
+- **La nudité détectée par l'analyse d'image ne les sépare plus non plus.** Elle arrête l'appel et compte pour le bannissement.
+- La migration V11 vide la table `blocage`, que le code ne lit plus. Une migration suivante la supprimera, une fois cette version en ligne partout. Les signalements sont gardés.
 
 ## Conséquences
 
-- Une personne qui signale un harcèlement, un chantage ou un mineur peut retomber sur la même personne, surtout s'il y a peu de monde, jusqu'à son bannissement éventuel.
+- Une personne qui signale un harcèlement, un chantage ou un mineur, ou à qui on a montré de la nudité, peut retomber sur la même personne, surtout s'il y a peu de monde, jusqu'à son bannissement éventuel.
 - Signaler plusieurs fois la même personne ne compte qu'une fois : une seule machine ne peut pas faire bannir quelqu'un.

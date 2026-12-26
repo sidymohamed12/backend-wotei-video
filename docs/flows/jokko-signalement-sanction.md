@@ -27,7 +27,7 @@ sequenceDiagram
             MO->>MO: image conservée comme preuve (S3 chiffré, sha256)
             MO->>MO: PolitiqueSanction : R1, graduation 24 h / 7 j / 30 j
             MO-->>R: event SanctionPrononcee {ancres de A, fin}
-            R->>R: fin de la rencontre (MODERATION) et blocage réciproque
+            R->>R: fin de la rencontre (MODERATION)
             R-->>A: moderation.suspendu {jusqua}, fermeture 4403
             R-->>B: session.terminee {raison: MODERATION}
         else score élevé, mais B n'est pas fiable
@@ -56,13 +56,13 @@ sequenceDiagram
     MO->>MO: 30 images par minute au plus, B participe à la rencontre ?
     MO->>PY: POST /v1/images/analyses (2 s au plus)
     PY-->>MO: note, puis image oubliée
-    alt note < 0,2
+    alt note < 0,6
         MO-->>B: SURE : la vidéo devient nette
-    else de 0,2 à 0,9
-        MO-->>B: DOUTEUSE : la vidéo reste floue
+    else de 0,6 à 0,9
+        MO-->>B: DOUTEUSE : cachée à la 2e de suite
     else au moins 0,9
         MO->>MO: signalement NUDITE avec la note (un seul par rencontre et par personne)
-        MO-->>R: SignalementEnregistre : fin et blocage réciproque
+        MO-->>R: SignalementEnregistre : fin, sans blocage (ADR 0020)
         opt 2 personnes fiables différentes en 24 h
             MO-->>R: SanctionPrononcee
             R-->>A: moderation.suspendu
@@ -93,7 +93,7 @@ sequenceDiagram
     MO->>PG: INSERT signalement (UNIQUE rencontre_id, auteur_id)
     MO->>RD: copie de chat:{rencontreId} (messages relayés par le serveur, non falsifiables)
     MO-->>R: event SignalementCree
-    R->>R: R0 : fin de la rencontre et blocage réciproque (visiteur, appareil, sub)
+    R->>R: R0 : fin de la rencontre (sans blocage, ADR 0020)
     API-->>B: 201 {signalementId}
     B->>API: POST /signalements/{id}/preuves (≤ 4 JPEG)
     MO->>MO: preuves → analyse-media, R1 possible si B est fiable

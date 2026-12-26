@@ -124,14 +124,14 @@ class ModerationTest {
     }
 
     @Test
-    void should_never_match_again_visitors_separated_by_image_analysis() {
+    void should_match_again_visitors_after_nudity_seen_by_image_analysis() {
         redis.delete(redis.keys("jokko:*"));
         UUID auteur = visiteurs.nouveau();
         signaler.signaler(SignalerCommand.parImage(
                 auteur, visiteurs.rencontre(auteur, cible, Instant.now()), 0.97));
 
         assertThat(file.apparier(auteur, PAYS, UUID.randomUUID())).isEmpty();
-        assertThat(file.apparier(cible, PAYS, UUID.randomUUID())).isEmpty();
+        assertThat(file.apparier(cible, PAYS, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(auteur);
         redis.delete(redis.keys("jokko:*"));
     }
 
