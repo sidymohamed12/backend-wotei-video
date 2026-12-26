@@ -1,5 +1,6 @@
 #!/bin/sh
 # Installe ou met à jour JOKKO sur un serveur Ubuntu, depuis cet ordinateur. Guide : docs/deploiement-gratuit.md
+# Ensuite, chaque fusion dans preprod est mise en ligne toute seule : docs/deploiement-automatique.md
 #   ./outils/serveur-gratuit.sh ubuntu@ADRESSE_IP [clé_ssh]
 # Construit ici le dernier commit de l'API et le site du dossier du front, puis envoie le résultat : un serveur de
 # 2 Go n'aurait pas assez de mémoire pour construire.
@@ -131,7 +132,7 @@ if [ "$(awk '/MemTotal/ {print int($2 / 1048576)}' /proc/meminfo)" -lt 4 ] && [ 
   sudo swapon /swapfile
   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab > /dev/null
 fi
-mkdir -p jokko/sauvegardes jokko/images
+mkdir -p jokko/sauvegardes jokko/images jokko/etat
 chmod 700 jokko
 FIN
 

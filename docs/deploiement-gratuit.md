@@ -104,7 +104,7 @@ ssh -i ~/.ssh/jokko ubuntu@ADRESSE_IP 'cd jokko && sudo docker compose --env-fil
 
 ## 5. Mettre à jour
 
-Relancer la commande du point 3. L'API redémarre : les appels en cours sont coupés un court moment. Le script copie d'abord la base dans `jokko/sauvegardes`, et garde les 5 dernières copies.
+Une fois le [déploiement automatique](deploiement-automatique.md) installé, chaque fusion dans `preprod` suffit. À la main : relancer la commande du point 3. L'API redémarre : les appels en cours sont coupés un court moment. Le script copie d'abord la base dans `jokko/sauvegardes`, et garde les 5 dernières copies.
 
 Pour changer un réglage, comme les codes d'invitation : modifier `.env.serveur`, puis relancer la même commande.
 

@@ -9,6 +9,13 @@
 		}
 	}
 
+	# Résultat de la dernière mise en ligne, lu par GitHub Actions : un numéro et « ok » ou « echec ».
+	handle_path /mise-en-ligne/* {
+		root * /etat
+		header Cache-Control no-store
+		file_server
+	}
+
 	# Le reste est le site : /actuator affiche donc la page d'accueil, jamais l'état du serveur.
 	handle {
 		root * /site

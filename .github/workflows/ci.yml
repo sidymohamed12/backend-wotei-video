@@ -28,8 +28,9 @@ jobs:
       - name: Build, tests et couverture
         run: ./mvnw -B -ntp verify
 
-  # Construit l'image sans la publier : la publication viendra avec la tâche de déploiement.
+  # Vérifie que l'image se construit. Celle de preprod est construite et publiée par le job « publier ».
   image:
+    if: github.event_name == 'pull_request' || github.ref != 'refs/heads/preprod'
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -51,3 +52,78 @@ jobs:
       - uses: actions/checkout@v7
       - run: docker build --target test analyse-media
       - run: docker build analyse-media
+
+  # Chaque fusion dans preprod publie les images privées. Le serveur vient les chercher lui-même (ADR 0019).
+  publier:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/preprod'
+    needs: [test, analyse-media]
+    # Même processeur que le serveur.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      numero: ${{ steps.livraison.outputs.numero }}
+    env:
+      REGISTRE: ghcr.io/${{ github.repository_owner }}
+      SOURCE: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Connexion au registre
+        env:
+          JETON: ${{ github.token }}
+        run: echo "$JETON" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      # La base des pays est téléchargée une fois par mois.
+      - id: mois
+        run: echo "valeur=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - id: api
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          provenance: false
+          tags: ${{ env.REGISTRE }}/jokko-api:preprod
+          labels: ${{ env.SOURCE }}
+          build-args: PAYS_IP_MOIS=${{ steps.mois.outputs.valeur }}
+          cache-from: type=gha,scope=api-arm
+          cache-to: type=gha,mode=max,scope=api-arm
+      - id: analyse
+        uses: docker/build-push-action@v7
+        with:
+          context: analyse-media
+          push: true
+          provenance: false
+          tags: ${{ env.REGISTRE }}/jokko-analyse-media:preprod
+          labels: ${{ env.SOURCE }}
+          cache-from: type=gha,scope=analyse-media-arm
+          cache-to: type=gha,mode=max,scope=analyse-media-arm
+      # En dernier : c'est cette petite image que le serveur surveille. Elle désigne les deux autres par empreinte.
+      - name: Publier la livraison
+        id: livraison
+        env:
+          API: ${{ env.REGISTRE }}/jokko-api@${{ steps.api.outputs.digest }}
+          ANALYSE: ${{ env.REGISTRE }}/jokko-analyse-media@${{ steps.analyse.outputs.digest }}
+          NUMERO: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          mkdir -p livraison/contenu
+          cp --parents docker-compose.prod.yml docker-compose.gratuit.yml docker/caddy-gratuit/Caddyfile livraison/contenu
+          printf 'APP_IMAGE=%s\nANALYSE_MEDIA_IMAGE=%s\n' "$API" "$ANALYSE" > livraison/contenu/images.env
+          echo "$NUMERO" > livraison/contenu/livraison.txt
+          printf 'FROM scratch\nCOPY contenu /contenu\n' > livraison/Dockerfile
+          docker buildx build --push --provenance=false --label "$SOURCE" \
+            -t "$REGISTRE/jokko-livraison:preprod" livraison
+          echo "numero=$NUMERO" >> "$GITHUB_OUTPUT"
+
+  # Rouge si la nouvelle version ne démarre pas : le serveur a alors remis l'ancienne.
+  en-ligne:
+    needs: publier
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Attendre la mise en ligne
+        env:
+          NUMERO: ${{ needs.publier.outputs.numero }}
+        run: ./outils/deploiement/attendre.sh https://jokko-app.duckdns.org api "$NUMERO"
