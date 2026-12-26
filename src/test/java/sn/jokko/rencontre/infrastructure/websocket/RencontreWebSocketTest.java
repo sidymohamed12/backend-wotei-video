@@ -3,6 +3,7 @@ package sn.jokko.rencontre.infrastructure.websocket;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.net.InetAddress;
 import java.net.URI;
 import java.time.Instant;
 import java.util.UUID;
@@ -37,6 +38,7 @@ import sn.jokko.acces.infrastructure.security.CookieVisiteur;
 import sn.jokko.moderation.domain.command.SignalerCommand;
 import sn.jokko.moderation.domain.model.Motif;
 import sn.jokko.moderation.domain.port.in.SignalerUseCase;
+import sn.jokko.shared.domain.port.out.AdresseVisiteurPort;
 import sn.jokko.support.TestContainers;
 import sn.jokko.support.Visiteurs;
 import tools.jackson.databind.JsonNode;
@@ -79,6 +81,9 @@ class RencontreWebSocketTest {
     @Autowired
     private JdbcClient jdbc;
 
+    @Autowired
+    private AdresseVisiteurPort adresses;
+
     @LocalServerPort
     private int port;
 
@@ -86,8 +91,11 @@ class RencontreWebSocketTest {
     private StringRedisTemplate redis;
 
     @BeforeEach
-    void viderRedis() {
+    void nettoyer() {
         redis.delete(redis.keys("jokko:*"));
+        // Tous les clients ont la même adresse IP : un bannissement toucherait les tests suivants.
+        jdbc.sql("DELETE FROM sanction").update();
+        jdbc.sql("DELETE FROM signalement").update();
     }
 
     @AfterEach
@@ -225,7 +233,9 @@ class RencontreWebSocketTest {
         UUID signalement = signaler.signaler(SignalerCommand.parPersonne(visiteurAwa, rencontre, Motif.CHANTAGE)).id();
 
         assertThat(moussa.attendre(TERMINEE).path("data").path(RAISON).asString())
-                .as("la personne signalée n'en sait rien").isEqualTo("PAIR_PARTI");
+                .isEqualTo("PAIR_PARTI");
+        JsonNode avertissement = moussa.attendre("moderation.signale");
+        assertThat(avertissement.path("data").isEmpty()).as("ni motif ni auteur").isTrue();
         assertThat(awa.attendre(TERMINEE).path("data").path(RAISON).asString()).isEqualTo("SUIVANT");
         assertThat(jdbc.sql("SELECT raison_fin FROM rencontre WHERE id = ?")
                 .param(rencontre).query(String.class).single()).isEqualTo("SIGNALEMENT");
@@ -242,10 +252,11 @@ class RencontreWebSocketTest {
         UUID rencontre = mettreEnRelation(cookie, cookieDe(dernierAuteur));
 
         for (int i = 0; i < 2; i++) {
-            UUID auteur = base.fiable();
+            UUID auteur = base.nouveau();
             signaler.signaler(SignalerCommand.parPersonne(
                     auteur, base.rencontre(auteur, cible, Instant.now()), Motif.NUDITE));
         }
+        adresses.retenir(dernierAuteur, InetAddress.getByName("198.51.100.9"));
         signaler.signaler(SignalerCommand.parPersonne(dernierAuteur, rencontre, Motif.NUDITE));
 
         assertThat(awa.attendre(SUSPENDU).path("data").path("jusqua").asString()).isNotBlank();
@@ -256,6 +267,10 @@ class RencontreWebSocketTest {
         intrus.ouvrir(FRONT, cookie);
         intrus.attendre(SUSPENDU);
         assertThat(intrus.fermeture.get(5, TimeUnit.SECONDS).getCode()).isEqualTo(4403);
+        Client autreCookie = new Client();
+        autreCookie.ouvrir(FRONT);
+        autreCookie.attendre(SUSPENDU);
+        assertThat(autreCookie.fermeture.get(5, TimeUnit.SECONDS).getCode()).as("même adresse IP").isEqualTo(4403);
     }
 
     @Test

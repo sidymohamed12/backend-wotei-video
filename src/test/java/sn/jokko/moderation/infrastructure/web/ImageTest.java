@@ -102,9 +102,9 @@ class ImageTest {
     }
 
     @Test
-    void should_never_suspend_because_of_unknown_people() throws Exception {
+    void should_need_as_many_images_as_reports_when_people_are_unknown() throws Exception {
         noter(0.99);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 2; i++) {
             UUID inconnu = visiteurs.nouveau();
             envoyer(inconnu, visiteurs.rencontre(inconnu, cible, Instant.now()), JPEG).andExpect(status().isOk());
         }

@@ -2,6 +2,8 @@
 
 ## Statut
 
+**Remplacé en partie par l'[ADR 0016](0016-bannissement-par-adresse-ip.md) (26/12/2026)** : tout signalement compte, le bannissement suit l'adresse IP et sa durée est fixe.
+
 proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy, en particulier les règles de sanction (« pour la suspension, pensons-y bien »).
 
 **Construit au 25/12/2026** : R0, R2, graduation, rapporteur fiable et abusif, copie du chat, contestation et décision, alertes graves sur Telegram, purges. L'administrateur qui traite une alerte grave peut suspendre pour la durée la plus longue. **Pas encore** : images et R1 (service Python), règle des « 2 signalements annulés », ancrage Google. Être invité ne suffit pas à être fiable, car les codes d'invitation sont partagés. Les réglages sont dans `app.moderation`.

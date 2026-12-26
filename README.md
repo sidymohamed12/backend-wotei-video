@@ -62,6 +62,18 @@ La page http://localhost:4200/admin.html essaie l'administration. Le mot de pass
 
 Les messages échangés sur `/ws/v1` sont décrits au §4.2 de `docs/plans/jokko-mvp.md`. Le client doit envoyer un `ping` toutes les 10 secondes : sans message pendant 30 secondes, le serveur coupe la connexion.
 
+## Signalements et bannissement
+
+Chaque personne peut signaler celle qu'elle vient de rencontrer. La personne signalée est prévenue, et l'administrateur reçoit chaque signalement sur Telegram en une minute environ.
+
+| Variable | Rôle | Défaut |
+|---|---|---|
+| `SIGNALEMENTS_AVANT_BANNISSEMENT` | nombre de signalements, venus de machines différentes | 3 |
+| `SIGNALEMENTS_FENETRE_HEURES` | période où ils s'additionnent, en heures | 24 |
+| `BANNISSEMENT_HEURES` | durée du bannissement, en heures | 24 |
+
+Le bannissement suit l'adresse IP. Deux appareils sur le même Wi-Fi ont la même adresse : leurs signalements l'un contre l'autre ne comptent pas. **Pour essayer un bannissement, utiliser des réseaux différents.** Limites et raisons : [ADR 0016](docs/adr/0016-bannissement-par-adresse-ip.md).
+
 ## Alertes Telegram
 
 1. Dans Telegram, écrire à `@BotFather`, envoyer `/newbot` et garder le jeton : c'est `TELEGRAM_BOT_TOKEN`.
@@ -82,7 +94,7 @@ Toutes les variables sont dans `.env.example`, avec leur rôle. Un test échoue 
 
 ### Pays des visiteurs
 
-Le serveur déduit le pays de l'adresse IP avec une base gardée en mémoire (`PAYS_IP_DOSSIER`), sans rien demander à un service extérieur ni enregistrer l'adresse ([ADR 0015](docs/adr/0015-pays-par-adresse-ip.md)). L'image Docker la télécharge pendant sa construction ; changer `PAYS_IP_MOIS` la renouvelle.
+Le serveur déduit le pays de l'adresse IP avec une base gardée en mémoire (`PAYS_IP_DOSSIER`), sans rien demander à un service extérieur ([ADR 0015](docs/adr/0015-pays-par-adresse-ip.md)). L'image Docker la télécharge pendant sa construction ; changer `PAYS_IP_MOIS` la renouvelle.
 
 En développement, il n'y a pas de base : tout le monde vient du Sénégal, ou du pays donné par `PAYS_PAR_DEFAUT`.
 

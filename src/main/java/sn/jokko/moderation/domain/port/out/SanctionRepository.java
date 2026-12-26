@@ -6,6 +6,7 @@ import java.util.UUID;
 import sn.jokko.moderation.domain.model.Sanction;
 import sn.jokko.moderation.domain.model.SanctionEnCours;
 
+/** Une sanction vaut pour le visiteur et pour son adresse IP : effacer ses cookies ne la lève pas. */
 public interface SanctionRepository {
 
     /** Jusqu'à la fin de la transaction, une seule décision à la fois pour ce visiteur. */

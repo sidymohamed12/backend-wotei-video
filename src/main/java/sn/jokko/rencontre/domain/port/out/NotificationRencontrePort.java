@@ -22,6 +22,9 @@ public interface NotificationRencontrePort {
     /** Prévient que l'autre personne est revenue. Rend faux si le destinataire n'est plus connecté. */
     boolean pairRevenu(Participation participation);
 
+    /** Prévient ce visiteur qu'il a été signalé, sans dire par qui ni pourquoi. */
+    void prevenirSignalement(UUID visiteurId);
+
     /** Annonce la suspension, puis ferme la connexion. */
     void suspendre(UUID visiteurId, Instant fin);
 

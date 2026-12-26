@@ -44,13 +44,14 @@ app:
     delai-retrouver: 10m
     delai-retrouver-peu-de-monde: ${RENCONTRE_DELAI_RETROUVER_PEU_DE_MONDE:2m}
     seuil-peu-de-monde: 10
-  # Sanctions automatiques (ADR 0007)
+  # Bannissement automatique par adresse IP (ADR 0016)
   moderation:
     delai-signalement: 10m
-    seuil-rapporteurs: 3
-    fenetre: 24h
+    seuil-signalements: ${SIGNALEMENTS_AVANT_BANNISSEMENT:3}
+    fenetre: ${SIGNALEMENTS_FENETRE_HEURES:24}h
     memoire: 90d
-    durees: 24h,7d,30d
+    duree-bannissement: ${BANNISSEMENT_HEURES:24}h
+    duree-grave: 30d
     delai-alertes: PT1M
   # Détection de nudité par le service Python interne (ADR 0012)
   images:

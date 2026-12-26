@@ -21,5 +21,5 @@ public interface DossierRepository {
 
     Optional<ContestationDetail> contestation(UUID id);
 
-    ANotifier aNotifier();
+    ANotifier aNotifier(Instant date);
 }
