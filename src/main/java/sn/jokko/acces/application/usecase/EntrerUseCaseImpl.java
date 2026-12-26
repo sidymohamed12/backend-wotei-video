@@ -55,13 +55,17 @@ public class EntrerUseCaseImpl implements EntrerUseCase {
         return Optional.ofNullable(command.visiteurConnu()).flatMap(visiteurs::trouver);
     }
 
-    /** Contrôles réservés aux nouveaux. L'anti-robot vient en dernier : son jeton ne sert qu'une fois. */
+    /** Contrôles réservés aux nouveaux. L'anti-robot vient après l'invitation : son jeton ne sert qu'une fois. */
     private UUID accueillir(EntrerCommand command) {
         if (!regles.accepteInvitation(command.codeInvitation())) {
             throw new InvitationInvalideException();
         }
         if (!antiRobot.estHumain(command.jetonAntiRobot())) {
             throw new VerificationRefuseeException();
+        }
+        // Comptée seulement ici : une vérification ratée ne doit pas user l'invitation.
+        if (!regles.consommerInvitation(command.codeInvitation())) {
+            throw new InvitationInvalideException();
         }
         return UUID.randomUUID();
     }

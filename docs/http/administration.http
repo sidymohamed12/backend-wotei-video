@@ -38,6 +38,62 @@ X-XSRF-TOKEN: {{xsrf}}
 
 { "decision": "ANNULEE", "note": "Signalements abusifs." }
 
+### Contestations déjà décidées
+GET http://localhost:8080/api/v1/admin/contestations?ouvertes=false
+
+### Tous les signalements d'un motif
+GET http://localhost:8080/api/v1/admin/signalements?motif=HARCELEMENT&page=0
+
+### Ouvrir un signalement
+GET http://localhost:8080/api/v1/admin/signalements/{{signalementId}}
+
+### Bannir la personne signalée
+POST http://localhost:8080/api/v1/admin/signalements/{{signalementId}}/bannissement
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrf}}
+
+{ "heures": 24, "note": "Insultes répétées." }
+
+### Bannissements en cours
+GET http://localhost:8080/api/v1/admin/bannissements?enCours=true&page=0
+
+### Ouvrir un bannissement
+GET http://localhost:8080/api/v1/admin/bannissements/{{bannissementId}}
+
+### Lever un bannissement
+POST http://localhost:8080/api/v1/admin/bannissements/{{bannissementId}}/levee
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrf}}
+
+{ "note": "Erreur de la détection." }
+
+### Statistiques
+GET http://localhost:8080/api/v1/admin/statistiques?jours=7
+
+### Journal
+GET http://localhost:8080/api/v1/admin/journal?page=0
+
+### Invitations
+GET http://localhost:8080/api/v1/admin/invitations
+
+### Créer un code (montré une seule fois)
+POST http://localhost:8080/api/v1/admin/invitations
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrf}}
+
+{ "note": "Amis de Dakar", "utilisationsMax": 20, "jours": 30 }
+
+### Retirer un code
+DELETE http://localhost:8080/api/v1/admin/invitations/{{invitationId}}
+X-XSRF-TOKEN: {{xsrf}}
+
+### Réserver le site aux personnes invitées
+PUT http://localhost:8080/api/v1/admin/invitations/reglage
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrf}}
+
+{ "surInvitation": true }
+
 ### Se déconnecter
 DELETE http://localhost:8080/api/v1/admin/connexions
 X-XSRF-TOKEN: {{xsrf}}

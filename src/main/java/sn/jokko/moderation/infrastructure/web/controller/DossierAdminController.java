@@ -99,9 +99,12 @@ public interface DossierAdminController {
             @PathVariable UUID id,
             @Valid @RequestBody TraiterAlerteRequest demande);
 
-    @Operation(summary = "Lister les contestations ouvertes",
-            description = "100 au plus, les plus anciennes d'abord.")
+    @Operation(summary = "Lister les contestations",
+            description = "100 au plus. Ouvertes : les plus anciennes d'abord. Décidées : les plus récentes d'abord.")
     @ApiResponse(responseCode = "200", description = "Contestations à examiner")
+    @ApiResponse(responseCode = "400", description = "Requête invalide",
+            content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                    schema = @Schema(implementation = ProblemDetailDoc.class)))
     @ApiResponse(responseCode = "401", description = "Administrateur non connecté",
             content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                     schema = @Schema(implementation = ProblemDetailDoc.class)))
@@ -112,7 +115,9 @@ public interface DossierAdminController {
             content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                     schema = @Schema(implementation = ProblemDetailDoc.class)))
     @GetMapping(path = "/contestations", produces = MediaType.APPLICATION_JSON_VALUE)
-    List<ContestationResponse> contestations();
+    List<ContestationResponse> contestations(
+            @Parameter(description = "Faux pour revoir celles qui sont décidées", example = "true")
+            @RequestParam(defaultValue = "true") boolean ouvertes);
 
     @Operation(summary = "Ouvrir une contestation",
             description = "Montre l'explication et les signalements en cause. La lecture est inscrite au journal.")

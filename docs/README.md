@@ -104,6 +104,7 @@ Une ADR explique un choix : le contexte, les options comparées, la décision et
 | [0014](adr/0014-connexion-administrateur.md) | Connexion de l'administrateur : mot de passe et code Telegram | proposé |
 | [0015](adr/0015-pays-par-adresse-ip.md) | Pays déduit de l'adresse IP, tous les pays ouverts | proposé |
 | [0016](adr/0016-bannissement-par-adresse-ip.md) | Bannissement par adresse IP, après un nombre réglable de signalements | accepté |
+| [0017](adr/0017-administration-complete.md) | Administration complète : bannissements à la main, statistiques, invitations | accepté |
 
 Une ADR validée passe au statut `accepté`. Si un choix change ensuite, on écrit une nouvelle ADR qui remplace l'ancienne.
 

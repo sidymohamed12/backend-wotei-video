@@ -49,6 +49,7 @@ class EntrerUseCaseImplTest {
     void setUp() {
         when(regles.versionEnVigueur()).thenReturn(VERSION);
         when(regles.accepteInvitation(CODE)).thenReturn(true);
+        when(regles.consommerInvitation(CODE)).thenReturn(true);
         when(pays.estOuvert(PAYS)).thenReturn(true);
         when(antiRobot.estHumain(JETON)).thenReturn(true);
     }
@@ -109,6 +110,23 @@ class EntrerUseCaseImplTest {
 
         assertThatThrownBy(() -> entrer.entrer(commande)).isInstanceOf(InvitationInvalideException.class);
         verifyNoInteractions(antiRobot);
+    }
+
+    @Test
+    void should_not_use_up_invitation_when_antibot_refuses() {
+        EntrerCommand commande = commande(null, ACCEPTEES, PAYS, "faux", CODE);
+
+        assertThatThrownBy(() -> entrer.entrer(commande)).isInstanceOf(VerificationRefuseeException.class);
+        verify(regles, never()).consommerInvitation(any());
+    }
+
+    @Test
+    void should_refuse_when_invitation_was_just_used_up() {
+        when(regles.consommerInvitation(CODE)).thenReturn(false);
+        EntrerCommand commande = commande(null, ACCEPTEES, PAYS, JETON, CODE);
+
+        assertThatThrownBy(() -> entrer.entrer(commande)).isInstanceOf(InvitationInvalideException.class);
+        verify(visiteurs, never()).enregistrer(any());
     }
 
     private static EntrerCommand commande(UUID id, Conditions conditions, String pays, String jeton, String code) {
