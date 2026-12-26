@@ -35,6 +35,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -111,11 +112,11 @@ class AdministrationTest {
     void should_open_session_with_password_then_code_and_close_it() throws Exception {
         Cookie session = connecter();
 
-        mockMvc.perform(get(ALERTES).cookie(session)).andExpect(status().isOk());
-        mockMvc.perform(delete(CONNEXIONS).cookie(session)).andExpect(status().isForbidden());
-        mockMvc.perform(csrf(delete(CONNEXIONS), session))
+        appeler(get(ALERTES).cookie(session)).andExpect(status().isOk());
+        appeler(delete(CONNEXIONS).cookie(session)).andExpect(status().isForbidden());
+        appeler(csrf(delete(CONNEXIONS), session))
                 .andExpect(status().isNoContent()).andExpect(cookie().maxAge(CookieAdmin.NOM, 0));
-        mockMvc.perform(get(ALERTES).cookie(session)).andExpect(status().isUnauthorized());
+        appeler(get(ALERTES).cookie(session)).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -174,10 +175,10 @@ class AdministrationTest {
     void should_refuse_everyone_but_admin() throws Exception {
         Cookie visiteur = new Cookie(CookieVisiteur.NOM, cookies.creer(cible).getValue());
         for (String chemin : new String[] {ALERTES, ALERTES + "/" + cible, CONTESTATIONS}) {
-            mockMvc.perform(get(chemin)).andExpect(status().isUnauthorized());
-            mockMvc.perform(get(chemin).cookie(new Cookie(CookieAdmin.NOM, "invente")))
+            appeler(get(chemin)).andExpect(status().isUnauthorized());
+            appeler(get(chemin).cookie(new Cookie(CookieAdmin.NOM, "invente")))
                     .andExpect(status().isUnauthorized());
-            mockMvc.perform(get(chemin).cookie(visiteur)).andExpect(status().isForbidden());
+            appeler(get(chemin).cookie(visiteur)).andExpect(status().isForbidden());
         }
         mockMvc.perform(get("/api/v1/sanctions/moi").cookie(connecter())).andExpect(status().isUnauthorized());
     }
@@ -187,8 +188,8 @@ class AdministrationTest {
         Cookie session = connecter();
         UUID alerte = signalerChantage();
 
-        mockMvc.perform(get(ALERTES).cookie(session)).andExpect(jsonPath("$[0].id").value(alerte.toString()));
-        mockMvc.perform(get(ALERTES + "/" + alerte).cookie(session))
+        appeler(get(ALERTES).cookie(session)).andExpect(jsonPath("$[0].id").value(alerte.toString()));
+        appeler(get(ALERTES + "/" + alerte).cookie(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.dossier.messages[0].texte").value(TEXTE_CHAT))
                 .andExpect(jsonPath("$.dossier.messages[0].deLaCible").value(true))
@@ -201,8 +202,8 @@ class AdministrationTest {
                 .isAfter(Instant.now().plus(Duration.ofDays(29)));
         assertThat(gele(alerte)).isFalse();
         assertThat(journal(alerte)).containsExactly("ALERTE_LUE", "ALERTE_TRAITEE_SUSPENSION");
-        mockMvc.perform(get(ALERTES).cookie(session)).andExpect(jsonPath("$").isEmpty());
-        mockMvc.perform(get(ALERTES + "?traitees=true").cookie(session))
+        appeler(get(ALERTES).cookie(session)).andExpect(jsonPath("$").isEmpty());
+        appeler(get(ALERTES + "?traitees=true").cookie(session))
                 .andExpect(jsonPath("$[0].traitee").value(true));
     }
 
@@ -221,7 +222,7 @@ class AdministrationTest {
         Cookie session = connecter();
         UUID contestation = suspendreEtContester();
 
-        mockMvc.perform(get(CONTESTATIONS + "/" + contestation).cookie(session))
+        appeler(get(CONTESTATIONS + "/" + contestation).cookie(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.texte").value("Je n'ai rien fait"))
                 .andExpect(jsonPath("$.dossiers.length()").value(3));
@@ -241,7 +242,7 @@ class AdministrationTest {
         decider(session, contestation, "MAINTENUE").andExpect(status().isNoContent());
 
         assertThat(suspensions.suspenduJusqua(cible)).isPresent();
-        mockMvc.perform(get(CONTESTATIONS).cookie(session)).andExpect(jsonPath("$").isEmpty());
+        appeler(get(CONTESTATIONS).cookie(session)).andExpect(jsonPath("$").isEmpty());
     }
 
     @Test
@@ -251,11 +252,11 @@ class AdministrationTest {
         signaler(visiteurs.nouveau(), Motif.SPAM);
         UUID ordinaire = jdbc.sql("SELECT id FROM signalement").query(UUID.class).single();
 
-        mockMvc.perform(get(ALERTES + "/" + ordinaire).cookie(session)).andExpect(status().isNotFound());
-        mockMvc.perform(get(CONTESTATIONS + "/" + inconnu).cookie(session)).andExpect(status().isNotFound());
+        appeler(get(ALERTES + "/" + ordinaire).cookie(session)).andExpect(status().isNotFound());
+        appeler(get(CONTESTATIONS + "/" + inconnu).cookie(session)).andExpect(status().isNotFound());
         traiter(session, inconnu, true, true).andExpect(status().isNotFound());
         decider(session, inconnu, "ANNULEE").andExpect(status().isNotFound());
-        mockMvc.perform(csrf(post(ALERTES + "/" + inconnu + "/traitement"), session)
+        appeler(csrf(post(ALERTES + "/" + inconnu + "/traitement"), session)
                 .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());
     }
 
@@ -322,12 +323,12 @@ class AdministrationTest {
     }
 
     private ResultActions demanderAvec(String motDePasse) throws Exception {
-        return mockMvc.perform(post(CONNEXIONS).contentType(MediaType.APPLICATION_JSON)
+        return appeler(post(CONNEXIONS).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"motDePasse\": \"%s\"}".formatted(motDePasse)));
     }
 
     private ResultActions confirmer(UUID demande, String code) throws Exception {
-        return mockMvc.perform(post(CODES).contentType(MediaType.APPLICATION_JSON)
+        return appeler(post(CODES).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"demandeId\": \"%s\", \"code\": \"%s\"}".formatted(demande, code)));
     }
 
@@ -341,18 +342,23 @@ class AdministrationTest {
     }
 
     private ResultActions traiter(Cookie session, UUID alerte, boolean suspendre, boolean conserver) throws Exception {
-        return mockMvc.perform(csrf(post(ALERTES + "/" + alerte + "/traitement"), session)
+        return appeler(csrf(post(ALERTES + "/" + alerte + "/traitement"), session)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"note\": \"vu\", \"suspendre\": %s, \"conserver\": %s}".formatted(suspendre, conserver)));
     }
 
     private ResultActions decider(Cookie session, UUID contestation, String decision) throws Exception {
-        return mockMvc.perform(csrf(post(CONTESTATIONS + "/" + contestation + "/decision"), session)
+        return appeler(csrf(post(CONTESTATIONS + "/" + contestation + "/decision"), session)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"decision\": \"%s\", \"note\": \"vu\"}".formatted(decision)));
     }
 
     private static MockHttpServletRequestBuilder csrf(MockHttpServletRequestBuilder requete, Cookie session) {
         return requete.cookie(session, new Cookie("XSRF-TOKEN", "jeton")).header("X-XSRF-TOKEN", "jeton");
+    }
+
+    /** Comme le navigateur de l'administrateur : depuis le port autorisé. */
+    private ResultActions appeler(MockHttpServletRequestBuilder requete) throws Exception {
+        return mockMvc.perform(requete.header(HttpHeaders.ORIGIN, "http://localhost:7943"));
     }
 }

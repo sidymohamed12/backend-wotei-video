@@ -114,8 +114,8 @@ class AdministrationCompleteTest {
     @ParameterizedTest
     @ValueSource(strings = {SIGNALEMENTS, BANNISSEMENTS, INVITATIONS, STATISTIQUES, JOURNAL})
     void should_refuse_everyone_but_admin(String chemin) throws Exception {
-        mockMvc.perform(get(chemin)).andExpect(status().isUnauthorized());
-        mockMvc.perform(get(chemin).cookie(new Cookie(CookieVisiteur.NOM, cookies.creer(cible).getValue())))
+        appeler(get(chemin)).andExpect(status().isUnauthorized());
+        appeler(get(chemin).cookie(new Cookie(CookieVisiteur.NOM, cookies.creer(cible).getValue())))
                 .andExpect(status().isForbidden());
         lire(chemin).andExpect(status().isOk());
     }
@@ -124,7 +124,7 @@ class AdministrationCompleteTest {
     void should_refuse_writing_without_csrf_token() throws Exception {
         UUID signalement = signaler(Motif.SPAM);
 
-        mockMvc.perform(post(SIGNALEMENTS + "/" + signalement + "/bannissement").cookie(session())
+        appeler(post(SIGNALEMENTS + "/" + signalement + "/bannissement").cookie(session())
                 .contentType(MediaType.APPLICATION_JSON).content(bannissement(24))).andExpect(status().isForbidden());
 
         assertThat(suspensions.suspenduJusqua(cible)).isEmpty();
@@ -341,15 +341,20 @@ class AdministrationCompleteTest {
     }
 
     private ResultActions lire(String chemin) throws Exception {
-        return mockMvc.perform(get(chemin).cookie(session()));
+        return appeler(get(chemin).cookie(session()));
     }
 
     private ResultActions ecrire(MockHttpServletRequestBuilder requete, String corps) throws Exception {
-        return mockMvc.perform(requete.cookie(session(), new Cookie("XSRF-TOKEN", "jeton"))
+        return appeler(requete.cookie(session(), new Cookie("XSRF-TOKEN", "jeton"))
                 .header("X-XSRF-TOKEN", "jeton").contentType(MediaType.APPLICATION_JSON).content(corps));
     }
 
     private static Cookie session() {
         return new Cookie(CookieAdmin.NOM, SESSION);
+    }
+
+    /** Comme le navigateur de l'administrateur : depuis le port autorisé. */
+    private ResultActions appeler(MockHttpServletRequestBuilder requete) throws Exception {
+        return mockMvc.perform(requete.header(HttpHeaders.ORIGIN, "http://localhost:7943"));
     }
 }
