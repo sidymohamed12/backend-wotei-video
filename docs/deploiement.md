@@ -113,7 +113,7 @@ grep -nE '^[A-Z_]+=.*(change-me|example)' .env
 docker compose --env-file .env -f docker-compose.prod.yml up -d --build --wait
 ```
 
-La première construction prend plusieurs minutes et plusieurs Go de disque, surtout pour convertir le modèle de détection de nudité. Ensuite, depuis n'importe quel ordinateur :
+La première construction prend plusieurs minutes et plusieurs Go de disque, surtout pour préparer le service de détection de nudité. Ensuite, depuis n'importe quel ordinateur :
 
 ```bash
 curl -i https://api.mondomaine.sn/api/v1/acces

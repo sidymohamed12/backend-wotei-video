@@ -44,8 +44,8 @@ TELEGRAM_ALERTES_CHAT_ID=
 # ---- Réglages ----
 # Minutes avant que deux mêmes personnes puissent se recroiser, même seules en ligne. Vide = tout de suite
 RENCONTRE_RECROISER_MINUTES=
-# Sévérité de la détection de nudité, entre 0.01 et 0.9, avec un point. Plus bas = plus sévère
-SEUIL_SEVERITE=0.6
+# Sévérité de la détection de nudité, entre 0.01 et 0.6, avec un point. Plus bas = plus sévère
+SEUIL_SEVERITE=0.25
 
 # ---- Déjà rempli ----
 # Codes à donner aux testeurs, séparés par des virgules

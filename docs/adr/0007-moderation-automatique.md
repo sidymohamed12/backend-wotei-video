@@ -32,12 +32,13 @@ Volume au maximum (calculs dans l'annexe des coûts) :
 Ces points remplacent ceux du texte d'origine, ici et dans les ADR 0008 et 0012 :
 
 - Le client envoie une image à `POST /api/v1/rencontres/{id}/images`. Il n'y a pas de modèle sur le téléphone : le serveur juge toutes les images (une toutes les 3 s jusqu'à 3 images sûres, puis une toutes les 10 s).
-- Note inférieure à 0,6 : image sûre. De 0,6 à 0,9 : image douteuse ; le site la cache après deux images douteuses de suite, sans autre effet. À partir de 0,9 : signalement automatique `NUDITE` et fin de la rencontre, sans blocage ([ADR 0020](0020-se-recroiser.md)).
-- **Le seuil de 0,2 a été relevé à 0,6 le 26/12/2026**, car trop d'images normales étaient cachées. Mesure sur 4 images de webcam habillées et leurs variantes : environ 0,06 en temps normal, mais jusqu'à 0,42 sur un gros plan du cou, 0,32 dans le noir et 0,49 sur une image unie (caméra bouchée). En contrepartie, une nudité peu nette, notée entre 0,2 et 0,6, n'est plus cachée. L'effet sur la détection n'a pas été remesuré.
+- **Depuis le 27/12/2026, la note ne concerne qu'un pénis ou un vagin visible**, trouvé par NudeNet ([ADR 0012](0012-service-python-analyse-media.md)).
+- Note inférieure à 0,25 : image sûre. De 0,25 à 0,6 : image douteuse ; le site la cache après deux images douteuses de suite, sans autre effet. À partir de 0,6 : signalement automatique `NUDITE` et fin de la rencontre, sans blocage ([ADR 0020](0020-se-recroiser.md)).
+- Avec l'ancien modèle, Marqo, **le seuil de 0,2 avait été relevé à 0,6 le 26/12/2026**, car trop d'images normales étaient cachées. Mesure sur 4 images de webcam habillées et leurs variantes : environ 0,06 en temps normal, mais jusqu'à 0,42 sur un gros plan du cou, 0,32 dans le noir et 0,49 sur une image unie (caméra bouchée). En contrepartie, une nudité peu nette, notée entre 0,2 et 0,6, n'est plus cachée. L'effet sur la détection n'a pas été remesuré.
 - **R1 demande 2 personnes fiables différentes en 24 h**, et non une seule. L'image vient du navigateur de celui qui regarde : une personne malveillante pourrait en fabriquer une fausse, et le modèle peut se tromper.
 - **R1 bis** : une personne non fiable coupe l'appel et bloque, mais ne compte pas pour une suspension.
-- **L'image n'est jamais gardée, même au-dessus de 0,9.** Conserver des images de nudité, peut-être de mineurs, est un risque légal. Le dossier de l'administrateur montre la note et le chat.
-- Réglages : `app.images` dans `application.yml`. Le seuil des images douteuses se change avec `SEUIL_SEVERITE`.
+- **L'image n'est jamais gardée, même au-dessus de 0,6.** Conserver des images de nudité, peut-être de mineurs, est un risque légal. Le dossier de l'administrateur montre la note et le chat.
+- Réglages : `app.images` dans `application.yml`. Le seuil des images douteuses se change avec `SEUIL_SEVERITE`, de 0,01 à 0,6. Une valeur choisie pour Marqo n'a plus le même sens : la remettre à 0,25.
 
 ## Règles de sanction (identiques partout dans le plan, les flux et l'admin)
 
