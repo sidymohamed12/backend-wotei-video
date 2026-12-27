@@ -1,13 +1,15 @@
 -- Met un visiteur en relation avec le plus ancien candidat qu'il n'a pas vu récemment. À défaut, avec
 -- celui qu'il a quitté depuis le plus longtemps, si l'attente avant de se recroiser est passée.
 -- S'il n'y a personne, le met en attente.
--- KEYS : file, état du visiteur, récents du visiteur
+-- KEYS : file du type d'appel voulu, état du visiteur, récents du visiteur
 -- ARGV : visiteur, heure en ms, rencontre, pays, préfixe des états, durée de vie en s,
---        candidats au plus, durée des récents en ms, attente avant de se recroiser en ms
+--        candidats au plus, durée des récents en ms, attente avant de se recroiser en ms,
+--        type d'appel
 -- Retour : le candidat et son pays, séparés par « | », ou une chaîne vide
 local moi, maintenant, rencontre, pays = ARGV[1], tonumber(ARGV[2]), ARGV[3], ARGV[4]
 local prefixe, vie = ARGV[5], tonumber(ARGV[6])
-local attente = 'EN_ATTENTE|'
+-- Un candidat parti chercher l'autre type d'appel n'a plus cet état : il est retiré de cette file.
+local attente = 'EN_ATTENTE|' .. ARGV[10] .. '|'
 
 local etat = redis.call('GET', KEYS[2])
 if etat and string.sub(etat, 1, 8) == 'APPARIE|' then

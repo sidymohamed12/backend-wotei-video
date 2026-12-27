@@ -10,6 +10,7 @@ import sn.jokko.shared.domain.exception.PaysFermeException;
 import sn.jokko.rencontre.domain.model.Participation;
 import sn.jokko.rencontre.domain.model.RaisonAnnoncee;
 import sn.jokko.rencontre.domain.model.RaisonFin;
+import sn.jokko.rencontre.domain.model.Recherche;
 import sn.jokko.rencontre.domain.port.in.MaintenirPresenceUseCase;
 import sn.jokko.rencontre.domain.port.in.RejoindreFileUseCase;
 import sn.jokko.rencontre.domain.port.in.TerminerRencontreUseCase;
@@ -31,8 +32,8 @@ public class RejoindreFileUseCaseImpl implements RejoindreFileUseCase, Maintenir
     private final Clock clock;
 
     @Override
-    public void rejoindre(UUID visiteurId, String pays) {
-        if (!paysOuverts.estOuvert(pays)) {
+    public void rejoindre(UUID visiteurId, Recherche recherche) {
+        if (!paysOuverts.estOuvert(recherche.pays())) {
             throw new PaysFermeException();
         }
         if (file.participationEnCours(visiteurId).isPresent()) {
@@ -40,16 +41,16 @@ public class RejoindreFileUseCaseImpl implements RejoindreFileUseCase, Maintenir
         }
         // Annoncé avant l'appariement : le message ne peut pas arriver après « trouvé ».
         notifications.enAttente(visiteurId);
-        tenterAppariement(visiteurId, pays);
+        tenterAppariement(visiteurId, recherche);
     }
 
     @Override
     public void maintenir(UUID visiteurId) {
-        file.prolonger(visiteurId).ifPresent(pays -> tenterAppariement(visiteurId, pays));
+        file.prolonger(visiteurId).ifPresent(recherche -> tenterAppariement(visiteurId, recherche));
     }
 
-    private void tenterAppariement(UUID visiteurId, String pays) {
-        Optional<Participation> trouvee = file.apparier(visiteurId, pays, UUID.randomUUID());
+    private void tenterAppariement(UUID visiteurId, Recherche recherche) {
+        Optional<Participation> trouvee = file.apparier(visiteurId, recherche, UUID.randomUUID());
         trouvee.ifPresent(this::demarrer);
     }
 

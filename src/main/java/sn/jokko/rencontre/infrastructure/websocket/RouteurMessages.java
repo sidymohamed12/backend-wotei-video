@@ -1,5 +1,6 @@
 package sn.jokko.rencontre.infrastructure.websocket;
 
+import java.util.Arrays;
 import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -7,6 +8,8 @@ import org.springframework.stereotype.Component;
 import sn.jokko.rencontre.domain.model.AccesIce;
 import sn.jokko.rencontre.domain.model.MessageRelaye;
 import sn.jokko.rencontre.domain.model.RaisonFin;
+import sn.jokko.rencontre.domain.model.Recherche;
+import sn.jokko.rencontre.domain.model.TypeAppel;
 import sn.jokko.rencontre.domain.port.in.ConverserUseCase;
 import sn.jokko.rencontre.domain.port.in.MaintenirPresenceUseCase;
 import sn.jokko.rencontre.domain.port.in.ObtenirAccesIceUseCase;
@@ -25,6 +28,7 @@ public class RouteurMessages {
     private static final String SDP = "sdp";
     private static final String CANDIDAT = "candidate";
     private static final String TEXTE = "texte";
+    private static final String APPEL = "appel";
     private static final int SDP_MAX = 16_384;
     private static final int CANDIDAT_MAX = 2_048;
     private static final int CHAT_MAX = 500;
@@ -38,7 +42,7 @@ public class RouteurMessages {
     public void traiter(UUID visiteurId, String pays, MessageClient message) {
         switch (message.type()) {
             case "ping" -> repondreAuPing(visiteurId);
-            case "file.rejoindre" -> rejoindre(visiteurId, pays);
+            case "file.rejoindre" -> rejoindre(visiteurId, new Recherche(pays, typeAppel(message)));
             case "file.quitter" -> presence.quitter().quitterFile(visiteurId);
             case "session.reprendre" -> presence.reprendre().reprendre(visiteurId, rencontreObligatoire(message));
             case "session.suivant" -> terminer(visiteurId, message, RaisonFin.SUIVANT);
@@ -63,9 +67,9 @@ public class RouteurMessages {
         presence.reprendre().suspendre(visiteurId);
     }
 
-    private void rejoindre(UUID visiteurId, String pays) {
+    private void rejoindre(UUID visiteurId, Recherche recherche) {
         presence.reprendre().renoncer(visiteurId);
-        rejoindreFile.rejoindre(visiteurId, pays);
+        rejoindreFile.rejoindre(visiteurId, recherche);
     }
 
     private void repondreAuPing(UUID visiteurId) {
@@ -98,6 +102,18 @@ public class RouteurMessages {
         UUID rencontreId = rencontreObligatoire(message);
         UUID pairId = echanges.pair().pairDe(visiteurId, rencontreId);
         connexions.envoyer(pairId, MessageServeur.de(message.type(), rencontreId, data));
+    }
+
+    /** Absent, c'est la vidéo : une page ouverte avant l'arrivée du vocal ne l'envoie pas. */
+    private static TypeAppel typeAppel(MessageClient message) {
+        String recu = message.texte(APPEL);
+        if (recu.isEmpty()) {
+            return TypeAppel.VIDEO;
+        }
+        return Arrays.stream(TypeAppel.values())
+                .filter(type -> type.name().equals(recu))
+                .findFirst()
+                .orElseThrow(MessageInvalideException::new);
     }
 
     private static UUID rencontreObligatoire(MessageClient message) {

@@ -3,6 +3,7 @@ package sn.jokko.rencontre.infrastructure.redis;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -11,23 +12,29 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Component;
 import sn.jokko.rencontre.domain.model.Participation;
+import sn.jokko.rencontre.domain.model.Recherche;
 import sn.jokko.rencontre.domain.model.Role;
+import sn.jokko.rencontre.domain.model.TypeAppel;
 import sn.jokko.rencontre.domain.port.out.FileAttentePort;
 import sn.jokko.rencontre.infrastructure.config.RencontreProperties;
 
 /**
- * File d'attente dans Redis (ADR 0005). L'état vaut EN_ATTENTE|pays, ou
- * APPARIE|pays|rencontre|pair|rôle|pays du pair. Tous les pays partagent la même file (ADR 0015).
+ * Files d'attente dans Redis (ADR 0005), une par type d'appel (ADR 0022). L'état vaut
+ * EN_ATTENTE|type|pays, ou APPARIE|pays|rencontre|pair|rôle|pays du pair. Tous les pays partagent les
+ * mêmes files (ADR 0015).
  */
 @Component
 @RequiredArgsConstructor
 public class RedisFileAttenteAdapter implements FileAttentePort {
 
-    private static final String FILE = "jokko:file";
+    private static final Map<TypeAppel, String> FILES = Map.of(
+            TypeAppel.VIDEO, "jokko:file",
+            TypeAppel.VOCAL, "jokko:file:vocal");
     private static final String ETAT = "jokko:etat:";
     private static final String RECENTS = "jokko:recents:";
     private static final String EN_ATTENTE = "EN_ATTENTE";
     private static final String SEPARATEUR = "\\|";
+    private static final int TAILLE_EN_ATTENTE = 3;
     private static final int TAILLE_APPARIE = 6;
     private static final String CANDIDATS_MAX = "50";
 
@@ -40,29 +47,30 @@ public class RedisFileAttenteAdapter implements FileAttentePort {
     private final Clock clock;
 
     @Override
-    public Optional<Participation> apparier(UUID visiteurId, String pays, UUID rencontreId) {
+    public Optional<Participation> apparier(UUID visiteurId, Recherche recherche, UUID rencontreId) {
         String trouve = redis.execute(APPARIER,
-                List.of(FILE, ETAT + visiteurId, RECENTS + visiteurId),
+                List.of(FILES.get(recherche.type()), ETAT + visiteurId, RECENTS + visiteurId),
                 visiteurId.toString(),
                 maintenant(),
                 rencontreId.toString(),
-                pays,
+                recherche.pays(),
                 ETAT,
                 String.valueOf(properties.dureeEtat().toSeconds()),
                 CANDIDATS_MAX,
                 String.valueOf(properties.delaiRetrouver().toMillis()),
-                String.valueOf(properties.attenteAvantDeSeRecroiser().toMillis()));
+                String.valueOf(properties.attenteAvantDeSeRecroiser().toMillis()),
+                recherche.type().name());
         if (trouve == null || trouve.isEmpty()) {
             return Optional.empty();
         }
         String[] candidat = trouve.split(SEPARATEUR);
         return Optional.of(new Participation(
-                rencontreId, visiteurId, UUID.fromString(candidat[0]), Role.INITIATEUR, pays, candidat[1]));
+                rencontreId, visiteurId, UUID.fromString(candidat[0]), Role.INITIATEUR, recherche.pays(), candidat[1]));
     }
 
     @Override
     public void quitter(UUID visiteurId) {
-        redis.execute(QUITTER, List.of(ETAT + visiteurId, FILE), visiteurId.toString());
+        redis.execute(QUITTER, List.of(ETAT + visiteurId, FILES.get(TypeAppel.VIDEO), FILES.get(TypeAppel.VOCAL)), visiteurId.toString());
     }
 
     @Override
@@ -74,11 +82,11 @@ public class RedisFileAttenteAdapter implements FileAttentePort {
     }
 
     @Override
-    public Optional<String> prolonger(UUID visiteurId) {
+    public Optional<Recherche> prolonger(UUID visiteurId) {
         redis.expire(ETAT + visiteurId, properties.dureeEtat());
         return etat(visiteurId)
-                .filter(parties -> EN_ATTENTE.equals(parties[0]))
-                .map(parties -> parties[1]);
+                .filter(parties -> parties.length == TAILLE_EN_ATTENTE && EN_ATTENTE.equals(parties[0]))
+                .map(parties -> new Recherche(parties[2], TypeAppel.valueOf(parties[1])));
     }
 
     @Override
