@@ -143,7 +143,9 @@ Pour tester gratuitement et sans nom de domaine : `./outils/essai-gratuit.sh`.
 
 Le choix du serveur et la mise en ligne pas à pas sont dans [docs/deploiement.md](docs/deploiement.md). Sans rien payer : [docs/deploiement-gratuit.md](docs/deploiement-gratuit.md).
 
-Caddy est la seule porte d'entrée. Il obtient le certificat HTTPS de `API_DOMAINE`, n'ouvre que `/api` et `/ws`, et remplace l'en-tête `X-Forwarded-For` reçu, pour qu'un client ne puisse pas choisir son IP et échapper à la limitation de débit. L'application n'a aucun port publié.
+Caddy est la seule porte d'entrée. Il obtient le certificat HTTPS de `API_DOMAINE`, n'ouvre que `/api` et `/ws`, et remplace l'en-tête `X-Forwarded-For` reçu, pour qu'un client ne puisse pas choisir son IP et échapper à la limitation de débit. L'application n'a aucun port publié, et ne croit cet en-tête que s'il vient de Caddy.
+
+Sur le serveur gratuit, Caddy contient aussi un WAF (Coraza et règles OWASP) qui lit l'adresse, les en-têtes et le corps des requêtes. Réglages, vérification et fermeture du serveur derrière CloudFront : [docs/waf-et-serveur-ferme.md](docs/waf-et-serveur-ferme.md).
 
 Le front et l'API doivent être sur le même domaine, par exemple `jokko.example` et `api.jokko.example`, avec `COOKIE_DOMAINE=jokko.example`. Sinon le navigateur n'envoie pas le cookie du visiteur (ADR 0013).
 
