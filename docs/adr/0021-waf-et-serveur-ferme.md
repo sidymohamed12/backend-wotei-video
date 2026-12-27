@@ -1,6 +1,6 @@
-# 0021. WAF sur le serveur, et serveur fermé derrière CloudFront
+# 0021. WAF sur le serveur, adresse DuckDNS gardée
 
-Statut : accepté pour le WAF ; proposé pour CloudFront, tant que Sidy n'a pas validé le changement d'adresse (27/12/2026).
+Statut : accepté (27/12/2026). Sidy garde `jokko-app.duckdns.org`, plus facile à taper : CloudFront n'est pas mis en place.
 
 ## Contexte
 
@@ -16,8 +16,8 @@ Sidy veut un WAF et une protection contre les attaques par saturation, sans rien
 |---|---|---|
 | Cloudflare gratuit avec DuckDNS | 0 $ | impossible : il faut gérer le DNS du domaine, et `duckdns.org` ne nous appartient pas |
 | Cloudflare gratuit avec un domaine acheté | environ 10 à 15 $ par an | écarté par Sidy |
-| WAF Coraza dans Caddy, avec DuckDNS | 0 $ | l'adresse IP du serveur reste publique : la règle 1 n'est pas tenue |
-| **Coraza, et CloudFront avec une origine VPC** | 0 $ sous 1 To et 10 millions de requêtes par mois | l'adresse publique devient `….cloudfront.net` |
+| **WAF Coraza dans Caddy, avec DuckDNS** | 0 $ | l'adresse IP du serveur reste publique : la règle 1 n'est pas tenue |
+| Coraza, et CloudFront avec une origine VPC | 0 $ sous 1 To et 10 millions de requêtes par mois | écarté par Sidy : l'adresse publique devient `….cloudfront.net` |
 | Forfait gratuit de CloudFront | 0 $ | n'annonce pas les origines privées, réservées aux forfaits payants |
 
 ## Décision
@@ -27,13 +27,13 @@ Sidy veut un WAF et une protection contre les attaques par saturation, sans rien
 - Une image JPEG n'est pas du texte : la lire comme tel bloque de vraies images. Sur la seule route des images, son corps est inspecté tel quel et doit commencer comme un JPEG.
 - Le WAF démarre en observation (`DetectionOnly`), puis passe en blocage (`On`).
 - `X-Forwarded-For` est vérifié deux fois : Caddy ne le croit que depuis `PROXY_PLAGE`, puis l'application ne le croit que depuis Caddy, dont l'adresse est fixe. Par défaut, personne n'est cru.
-- Le port 80 coupe toute connexion qui ne vient pas de `PROXY_PLAGE`.
-- Le pare-feu AWS n'accepte ensuite que CloudFront. Le WAF payant d'AWS reste désactivé.
+- Le port 80 ne sert qu'à passer en HTTPS. Le reste y est coupé, sauf depuis `PROXY_PLAGE`, vide aujourd'hui.
+- Le projet reste prêt pour un proxy devant le serveur, CloudFront ou un domaine acheté chez Cloudflare.
 
 ## Conséquences
 
-- Tant que DuckDNS mène au serveur, la règle 1 n'est pas tenue.
-- Avec CloudFront, la connexion est chiffrée du visiteur à CloudFront. Le dernier trajet se fait en HTTP, dans le réseau privé d'AWS.
+- **La règle 1 n'est pas tenue** : DuckDNS publie l'adresse IP du serveur, joignable sur les ports 80 et 443. La tenir en gardant un nom facile demande un domaine acheté.
+- Contre la saturation, il reste la protection réseau incluse par AWS et la limitation de débit de l'API.
 - Le WAF lit l'ouverture d'un WebSocket, pas les messages qui suivent : l'application les vérifie elle-même.
 - La vidéo passe par le relais Cloudflare, jamais par le serveur ni par le WAF.
 - Une fausse alerte peut gêner un vrai visiteur : lire les journaux avant de passer en blocage.

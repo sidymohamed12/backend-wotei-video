@@ -1,13 +1,12 @@
-# WAF et serveur fermé
+# WAF, et fermeture du serveur en option
 
 Raisons de ces choix : [ADR 0021](adr/0021-waf-et-serveur-ferme.md). **Ne jamais écrire l'adresse IP du serveur dans un document, une capture ou une PR.**
 
 ```mermaid
 flowchart LR
-  V[Visiteur] -->|HTTPS| C[CloudFront]
-  C -->|réseau privé AWS, port 80| W[Caddy et WAF]
-  W --> A[Application]
-  X[Attaquant] -.->|adresse IP du serveur| P[Pare-feu AWS : refusé]
+  V[Visiteur] -->|HTTPS, adresse DuckDNS| W[Caddy et WAF]
+  W -->|requête normale| A[Application]
+  W -.->|attaque reconnue| B[Refusée, 403]
 ```
 
 ## État
@@ -16,7 +15,8 @@ flowchart LR
 |---|---|
 | WAF, inspection du corps, contrôle de `X-Forwarded-For` | dans le projet, vérifiés en local |
 | Mise en ligne du WAF | à faire : fusion dans `dev`, puis `preprod` |
-| CloudFront et fermeture du serveur | à faire : la partie 3 n'a pas encore été essayée |
+| Adresse IP du serveur cachée | non : DuckDNS la publie |
+| CloudFront et fermeture du serveur | écarté le 27/12/2026 pour garder l'adresse DuckDNS ; partie 3 jamais essayée |
 
 ## Réglages
 
@@ -48,7 +48,7 @@ ssh -i ~/.ssh/jokko ubuntu@ADRESSE_IP 'cd jokko && sudo docker compose --env-fil
 
 La dernière ligne doit être « Tout est conforme. » Si un vrai visiteur est bloqué, revenir à `DetectionOnly`, puis chercher le numéro de la règle dans les journaux. **Ne pas couper l'inspection du corps** : corriger la règle, pour la seule route concernée.
 
-## 3. Fermer le serveur derrière CloudFront
+## 3. En option : fermer le serveur derrière CloudFront
 
 L'adresse publique change. DuckDNS ne peut pas mener à CloudFront.
 
