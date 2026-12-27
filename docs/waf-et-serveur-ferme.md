@@ -25,8 +25,21 @@ Dans `.env.serveur`, puis relancer `outils/serveur-gratuit.sh`.
 | Variable | Rôle | Par défaut |
 |---|---|---|
 | `WAF_MODE` | `DetectionOnly` note sans bloquer, `On` bloque | `DetectionOnly` |
+| `LIMITE_PAR_IP` | requêtes acceptées par adresse IP en 10 secondes, site et API ensemble. Au-delà : erreur 429 | `300` |
 | `PROXY_PLAGE` | plages d'où arrive CloudFront, séparées par des espaces. **Jamais `0.0.0.0/0`** | vide : aucun proxy n'est cru |
 | `ADRESSE_DIRECTE` | adresse servie sans CloudFront ; `http://ferme.invalid` pour la couper | `API_DOMAINE` |
+
+## Contre les abus
+
+| Protection | Où | Réglage |
+|---|---|---|
+| Requêtes par adresse IP | Caddy, avant le WAF | 300 en 10 s, site et API |
+| Requêtes par adresse IP | API | 600 par minute, 60 sur les routes sensibles |
+| Connexions lentes | Caddy | 10 s pour les en-têtes, 30 s pour le corps, 2 min pour la réponse |
+| Connexions à la base | HikariCP | 10 au plus (`DB_POOL_MAX_SIZE`) |
+| Attaques réseau courantes | AWS Shield Standard | inclus, rien à régler |
+
+Contre un DDoS lancé depuis des milliers d'adresses, cela ne suffit pas : il faut un proxy hors du serveur. Des abonnés mobiles partagent souvent la même adresse : si de vrais visiteurs reçoivent des erreurs 429, augmenter `LIMITE_PAR_IP`.
 
 ## 1. Mettre le WAF en ligne
 
@@ -92,6 +105,9 @@ Pour revenir en arrière : rouvrir 80 et 443, et remettre les anciennes valeurs.
 | 150 images JPEG générées | aucune bloquée par le WAF |
 | Adresse forgée, par le proxy, en direct, et droit sur l'application | jamais retenue |
 | Port 80 sans passer par le proxy | connexion coupée |
+| 400 requêtes d'une même adresse | 300 acceptées, 100 refusées ; un autre visiteur n'est pas gêné |
+| En-têtes, puis corps envoyés au compte-gouttes | coupés à 10 s et à 30 s |
+| WebSocket tenu plus longtemps que les délais | reste ouvert |
 
 ## Sources
 
