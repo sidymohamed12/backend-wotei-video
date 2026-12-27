@@ -1,9 +1,58 @@
-# Serveur gratuit : le site et l'API à la même adresse. Le certificat HTTPS est obtenu et renouvelé tout seul.
-{$API_DOMAINE} {
-	# Caddy remplace X-Forwarded-For reçu d'un client : personne ne peut choisir son adresse IP.
+# Serveur gratuit : le site et l'API à la même adresse, derrière le WAF Coraza (ADR 0021).
+{
+	order coraza_waf first
+	servers {
+		# X-Forwarded-For n'est cru que s'il vient de ces plages, lu de droite à gauche : ce qu'un visiteur y a écrit
+		# lui-même est ignoré. Sans proxy réglé, elles ne correspondent à personne.
+		trusted_proxies static {$PROXY_PLAGE}
+		trusted_proxies_strict
+		client_ip_headers X-Forwarded-For
+	}
+}
+
+# Deux entrées : l'adresse directe en HTTPS, et le port 80 pour CloudFront, par le réseau privé d'AWS.
+{$ADRESSE_DIRECTE}, http:// {
+	# Le port 80 ne répond qu'au proxy : personne ne peut le contourner.
+	@contournement {
+		protocol http
+		not remote_ip {$PROXY_PLAGE}
+	}
+	handle @contournement {
+		abort
+	}
+
+	coraza_waf {
+		load_owasp_crs
+		directives `
+			Include @coraza.conf-recommended
+			SecRuleEngine {$WAF_MODE}
+
+			# Le corps est toujours inspecté. Trop gros, il est refusé, jamais laissé passer à moitié lu.
+			SecRequestBodyAccess On
+			SecRequestBodyLimit 2097152
+			SecRequestBodyLimitAction Reject
+
+			# Ce journal garderait le corps et les cookies. Les règles touchées restent dans les journaux de Caddy.
+			SecAuditEngine Off
+
+			Include @crs-setup.conf.example
+			SecAction "id:900200,phase:1,pass,nolog,setvar:'tx.allowed_methods=|GET| |HEAD| |POST| |PUT| |PATCH| |DELETE| |OPTIONS|'"
+			# Seul envoi qui n'est pas du JSON : l'image à analyser. Lue comme du texte, elle déclencherait de fausses
+			# alertes. Son corps reste inspecté tel quel (RAW), et doit commencer comme un JPEG.
+			SecRule REQUEST_URI "@rx ^/api/v1/rencontres/[0-9a-f-]{36}/images$" "id:10001,phase:1,pass,nolog,chain"
+				SecRule REQUEST_HEADERS:Content-Type "@streq image/jpeg" "setvar:'tx.allowed_request_content_type=|image/jpeg|',setvar:'tx.image=1',ctl:requestBodyProcessor=RAW"
+			SecRule TX:image "@eq 1" "id:10002,phase:2,deny,status:403,log,msg:'Image sans en-tête JPEG',chain"
+				SecRule REQUEST_BODY "!@rx ^\xff\xd8\xff" "t:none"
+			Include @owasp_crs/*.conf
+		`
+	}
+
 	@api path /api/* /ws/*
 	handle @api {
 		reverse_proxy app:8080 {
+			# Une seule adresse, déjà vérifiée : l'application n'a rien à deviner.
+			header_up X-Forwarded-For {client_ip}
+			header_up X-Forwarded-Proto https
 			# Une nouvelle configuration ne coupe pas les appels en cours.
 			stream_close_delay 5m
 		}

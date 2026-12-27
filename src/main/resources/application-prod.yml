@@ -10,7 +10,11 @@ server:
   request:
     header:
       forwarded:
-        strategy: framework
+        strategy: web-server
+  tomcat:
+    remoteip:
+      # X-Forwarded-For n'est cru que s'il vient de Caddy. Par défaut, une plage que personne n'utilise.
+      internal-proxies: ${PROXY_INTERNE:192.0.2.1/32}
 
 spring:
   lifecycle:
