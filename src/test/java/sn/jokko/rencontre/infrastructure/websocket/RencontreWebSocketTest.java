@@ -56,6 +56,8 @@ class RencontreWebSocketTest {
     private static final String REGLES = "2026-12-26";
     private static final String FRONT = "https://front.test";
     private static final String REJOINDRE = "{\"v\":1,\"type\":\"file.rejoindre\"}";
+    private static final String REJOINDRE_VOCAL =
+            "{\"v\":1,\"type\":\"file.rejoindre\",\"data\":{\"appel\":\"VOCAL\"}}";
     private static final String TROUVE = "appariement.trouve";
     private static final String TERMINEE = "session.terminee";
     private static final String REPRENDRE = "session.reprendre";
@@ -290,7 +292,8 @@ class RencontreWebSocketTest {
     @ValueSource(strings = {
         "pas du json", "null", "[]", "{\"v\":2,\"type\":\"ping\"}", "{\"v\":1}", "{\"v\":1,\"type\":\"inconnu\"}",
         "{\"v\":1,\"type\":\"chat.message\",\"data\":{\"texte\":\"x\"}}",
-        "{\"v\":1,\"type\":\"rtc.offre\",\"rencontreId\":\"abc\"}"
+        "{\"v\":1,\"type\":\"rtc.offre\",\"rencontreId\":\"abc\"}",
+        "{\"v\":1,\"type\":\"file.rejoindre\",\"data\":{\"appel\":\"FAX\"}}"
     })
     void should_answer_error_and_stay_open_when_message_is_invalid(String message) throws Exception {
         awa.ouvrir(FRONT);
@@ -313,6 +316,23 @@ class RencontreWebSocketTest {
         JsonNode trouve = moussa.attendre(TROUVE).path("data");
         assertThat(trouve.path("pays").asString()).isEqualTo("SN");
         assertThat(trouve.path("pair").path("pays").asString()).isEqualTo("SN");
+    }
+
+    @Test
+    void should_match_voice_calls_together_and_leave_video_alone() throws Exception {
+        awa.ouvrir(FRONT);
+        moussa.ouvrir(FRONT);
+        intrus.ouvrir(FRONT);
+
+        awa.envoyer(REJOINDRE);
+        awa.attendre("file.en-attente");
+        attendreUnePersonneDansLaFile();
+        moussa.envoyer(REJOINDRE_VOCAL);
+        intrus.envoyer(REJOINDRE_VOCAL);
+
+        assertThat(moussa.attendre(TROUVE).path("rencontreId"))
+                .isEqualTo(intrus.attendre(TROUVE).path("rencontreId"));
+        assertThat(awa.recoitAvant(TROUVE, 1)).isFalse();
     }
 
     @Test

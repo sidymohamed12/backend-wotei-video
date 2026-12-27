@@ -24,6 +24,8 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import sn.jokko.rencontre.domain.model.Participation;
 import sn.jokko.rencontre.domain.model.RaisonFin;
+import sn.jokko.rencontre.domain.model.Recherche;
+import sn.jokko.rencontre.domain.model.TypeAppel;
 import sn.jokko.rencontre.domain.port.in.RejoindreFileUseCase;
 import sn.jokko.rencontre.domain.port.out.FileAttentePort;
 import sn.jokko.rencontre.domain.port.out.RencontreRepository;
@@ -34,6 +36,8 @@ import sn.jokko.support.IntegrationTest;
 class AppariementConcurrentTest {
 
     private static final String PAYS = "SN";
+    private static final Recherche VIDEO = new Recherche(PAYS, TypeAppel.VIDEO);
+    private static final Recherche VOCAL = new Recherche(PAYS, TypeAppel.VOCAL);
     private static final int VISITEURS = 200;
 
     @Autowired
@@ -124,7 +128,7 @@ class AppariementConcurrentTest {
         mettreEnAttente(b, 1);
         mettreEnAttente(c, 2);
 
-        assertThat(file.apparier(a, PAYS, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(c);
+        assertThat(file.apparier(a, VIDEO, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(c);
     }
 
     @Test
@@ -138,7 +142,7 @@ class AppariementConcurrentTest {
         mettreEnAttente(b, 1);
         mettreEnAttente(c, 2);
 
-        assertThat(file.apparier(a, PAYS, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(c);
+        assertThat(file.apparier(a, VIDEO, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(c);
         assertThat(file.participationEnCours(b)).isEmpty();
     }
 
@@ -150,16 +154,16 @@ class AppariementConcurrentTest {
         FileAttentePort avant = fileAvecAttente(15, Duration.ZERO);
         avant.liberer(apparierDeux(a, b), true);
 
-        assertThat(avant.apparier(a, PAYS, UUID.randomUUID())).isEmpty();
-        assertThat(avant.apparier(b, PAYS, UUID.randomUUID())).isEmpty();
-        assertThat(fileAvecAttente(15, Duration.ofMinutes(14)).apparier(b, PAYS, UUID.randomUUID())).isEmpty();
+        assertThat(avant.apparier(a, VIDEO, UUID.randomUUID())).isEmpty();
+        assertThat(avant.apparier(b, VIDEO, UUID.randomUUID())).isEmpty();
+        assertThat(fileAvecAttente(15, Duration.ofMinutes(14)).apparier(b, VIDEO, UUID.randomUUID())).isEmpty();
         assertThat(redis.getExpire("jokko:recents:" + a, TimeUnit.MINUTES)).isGreaterThanOrEqualTo(14);
-        assertThat(fileAvecAttente(15, Duration.ofMinutes(16)).apparier(b, PAYS, UUID.randomUUID())
+        assertThat(fileAvecAttente(15, Duration.ofMinutes(16)).apparier(b, VIDEO, UUID.randomUUID())
                 .orElseThrow().pairId()).isEqualTo(a);
 
         avant.liberer(avant.participationEnCours(a).orElseThrow(), true);
-        assertThat(avant.apparier(a, PAYS, UUID.randomUUID())).isEmpty();
-        assertThat(avant.apparier(c, PAYS, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(a);
+        assertThat(avant.apparier(a, VIDEO, UUID.randomUUID())).isEmpty();
+        assertThat(avant.apparier(c, VIDEO, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(a);
     }
 
     @Test
@@ -174,10 +178,10 @@ class AppariementConcurrentTest {
     @Test
     void should_ignore_visitor_who_left_the_queue() {
         UUID parti = UUID.randomUUID();
-        file.apparier(parti, PAYS, UUID.randomUUID());
+        file.apparier(parti, VIDEO, UUID.randomUUID());
         file.quitter(parti);
 
-        assertThat(file.apparier(UUID.randomUUID(), PAYS, UUID.randomUUID())).isEmpty();
+        assertThat(file.apparier(UUID.randomUUID(), VIDEO, UUID.randomUUID())).isEmpty();
         assertThat(file.prolonger(parti)).isEmpty();
     }
 
@@ -185,8 +189,8 @@ class AppariementConcurrentTest {
     void should_free_both_when_they_are_not_connected() {
         UUID a = UUID.randomUUID();
         UUID b = UUID.randomUUID();
-        rejoindre.rejoindre(a, PAYS);
-        rejoindre.rejoindre(b, PAYS);
+        rejoindre.rejoindre(a, VIDEO);
+        rejoindre.rejoindre(b, VIDEO);
 
         assertThat(file.participationEnCours(a)).isEmpty();
         assertThat(file.participationEnCours(b)).isEmpty();
@@ -196,9 +200,9 @@ class AppariementConcurrentTest {
     void should_match_visitors_from_different_countries() {
         UUID a = UUID.randomUUID();
         UUID b = UUID.randomUUID();
-        file.apparier(a, "SN", UUID.randomUUID());
+        file.apparier(a, new Recherche("SN", TypeAppel.VIDEO), UUID.randomUUID());
 
-        Participation deB = file.apparier(b, "FR", UUID.randomUUID()).orElseThrow();
+        Participation deB = file.apparier(b, new Recherche("FR", TypeAppel.VIDEO), UUID.randomUUID()).orElseThrow();
         Participation deA = file.participationEnCours(a).orElseThrow();
 
         assertThat(deB).extracting(Participation::pays, Participation::paysPair).containsExactly("FR", "SN");
@@ -209,11 +213,47 @@ class AppariementConcurrentTest {
     @Test
     void should_leave_the_shared_queue() {
         UUID a = UUID.randomUUID();
-        file.apparier(a, "SN", UUID.randomUUID());
+        file.apparier(a, new Recherche("SN", TypeAppel.VIDEO), UUID.randomUUID());
 
         file.quitter(a);
 
-        assertThat(file.apparier(UUID.randomUUID(), "FR", UUID.randomUUID())).isEmpty();
+        assertThat(file.apparier(UUID.randomUUID(), new Recherche("FR", TypeAppel.VIDEO), UUID.randomUUID())).isEmpty();
+    }
+
+    @Test
+    void should_match_voice_only_with_voice() {
+        UUID enVideo = UUID.randomUUID();
+        UUID enVocal = UUID.randomUUID();
+        assertThat(file.apparier(enVideo, VIDEO, UUID.randomUUID())).isEmpty();
+        assertThat(file.apparier(enVocal, VOCAL, UUID.randomUUID())).isEmpty();
+
+        assertThat(file.prolonger(enVocal)).contains(VOCAL);
+        assertThat(file.apparier(UUID.randomUUID(), VOCAL, UUID.randomUUID()).orElseThrow().pairId())
+                .isEqualTo(enVocal);
+        assertThat(file.apparier(UUID.randomUUID(), VIDEO, UUID.randomUUID()).orElseThrow().pairId())
+                .isEqualTo(enVideo);
+    }
+
+    @Test
+    void should_forget_the_first_choice_when_visitor_changes_call_type() {
+        UUID indecis = UUID.randomUUID();
+        file.apparier(indecis, VIDEO, UUID.randomUUID());
+        file.apparier(indecis, VOCAL, UUID.randomUUID());
+
+        assertThat(file.apparier(UUID.randomUUID(), VIDEO, UUID.randomUUID())).isEmpty();
+        assertThat(file.apparier(UUID.randomUUID(), VOCAL, UUID.randomUUID()).orElseThrow().pairId())
+                .isEqualTo(indecis);
+    }
+
+    @Test
+    void should_leave_the_voice_queue() {
+        UUID parti = UUID.randomUUID();
+        file.apparier(parti, VOCAL, UUID.randomUUID());
+
+        file.quitter(parti);
+
+        assertThat(file.prolonger(parti)).isEmpty();
+        assertThat(redis.opsForZSet().score("jokko:file:vocal", parti.toString())).isNull();
     }
 
     private FileAttentePort fileAvecAttente(int minutes, Duration plusTard) {
@@ -225,13 +265,13 @@ class AppariementConcurrentTest {
 
     /** Directement dans Redis : par la file, deux visiteurs en attente seraient mis ensemble. */
     private void mettreEnAttente(UUID visiteur, int rang) {
-        redis.opsForValue().set("jokko:etat:" + visiteur, "EN_ATTENTE|" + PAYS);
+        redis.opsForValue().set("jokko:etat:" + visiteur, "EN_ATTENTE|VIDEO|" + PAYS);
         redis.opsForZSet().add("jokko:file", visiteur.toString(), rang);
     }
 
     private Participation apparierDeux(UUID a, UUID b) {
-        assertThat(file.apparier(a, PAYS, UUID.randomUUID())).isEmpty();
-        return file.apparier(b, PAYS, UUID.randomUUID()).orElseThrow();
+        assertThat(file.apparier(a, VIDEO, UUID.randomUUID())).isEmpty();
+        return file.apparier(b, VIDEO, UUID.randomUUID()).orElseThrow();
     }
 
     private List<Participation> lancerEnsemble(List<UUID> visiteurs) throws Exception {
@@ -240,7 +280,7 @@ class AppariementConcurrentTest {
             List<Future<Optional<Participation>>> resultats = visiteurs.stream()
                     .map(visiteur -> executor.submit(() -> {
                         depart.await();
-                        return file.apparier(visiteur, PAYS, UUID.randomUUID());
+                        return file.apparier(visiteur, VIDEO, UUID.randomUUID());
                     }))
                     .toList();
             depart.countDown();
