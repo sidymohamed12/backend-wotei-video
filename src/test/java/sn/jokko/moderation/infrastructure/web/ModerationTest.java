@@ -33,6 +33,8 @@ import sn.jokko.moderation.domain.command.SignalerCommand;
 import sn.jokko.moderation.domain.exception.RencontreInconnueException;
 import sn.jokko.moderation.domain.model.Motif;
 import sn.jokko.moderation.domain.port.in.SignalerUseCase;
+import sn.jokko.rencontre.domain.model.Recherche;
+import sn.jokko.rencontre.domain.model.TypeAppel;
 import sn.jokko.rencontre.domain.port.out.ConversationPort;
 import sn.jokko.rencontre.domain.port.out.FileAttentePort;
 import sn.jokko.shared.domain.model.MessageChat;
@@ -47,7 +49,7 @@ class ModerationTest {
     private static final String MA_SANCTION = "/api/v1/sanctions/moi";
     private static final String CODE = "$.code";
     private static final String ID = "$.signalementId";
-    private static final String PAYS = "SN";
+    private static final Recherche VIDEO = new Recherche("SN", TypeAppel.VIDEO);
     private static final String TEXTE = "{\"texte\": \"Je n'ai rien fait\"}";
 
     @Autowired
@@ -118,8 +120,8 @@ class ModerationTest {
         UUID auteur = visiteurs.nouveau();
         signaler(auteur, cible);
 
-        assertThat(file.apparier(auteur, PAYS, UUID.randomUUID())).isEmpty();
-        assertThat(file.apparier(cible, PAYS, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(auteur);
+        assertThat(file.apparier(auteur, VIDEO, UUID.randomUUID())).isEmpty();
+        assertThat(file.apparier(cible, VIDEO, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(auteur);
         redis.delete(redis.keys("jokko:*"));
     }
 
@@ -130,8 +132,8 @@ class ModerationTest {
         signaler.signaler(SignalerCommand.parImage(
                 auteur, visiteurs.rencontre(auteur, cible, Instant.now()), 0.97));
 
-        assertThat(file.apparier(auteur, PAYS, UUID.randomUUID())).isEmpty();
-        assertThat(file.apparier(cible, PAYS, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(auteur);
+        assertThat(file.apparier(auteur, VIDEO, UUID.randomUUID())).isEmpty();
+        assertThat(file.apparier(cible, VIDEO, UUID.randomUUID()).orElseThrow().pairId()).isEqualTo(auteur);
         redis.delete(redis.keys("jokko:*"));
     }
 

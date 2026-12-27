@@ -23,9 +23,9 @@ sequenceDiagram
     WS->>RD: GETDEL ws-ticket:{t}
     A->>API: GET /api/v1/rtc/ice-servers
     API-->>A: 200 {iceServers relais Cloudflare, ttl}
-    A->>WS: file.rejoindre
+    A->>WS: file.rejoindre {appel: VIDEO ou VOCAL}
     WS->>R: RejoindreFileUseCase(A)
-    R->>RD: EVAL apparier.lua (A, file commune, K=50, rencontreId)
+    R->>RD: EVAL apparier.lua (A, file du type d'appel, K=50, rencontreId)
     alt candidat B compatible (non bloqué, non sanctionné ; de préférence quelqu'un qu'on ne vient pas de quitter)
         RD-->>R: B (préférence "Je suis" opposée si disponible)
         R->>PG: INSERT rencontre + 2 participant_rencontre
@@ -71,6 +71,30 @@ sequenceDiagram
 ```
 
 Cas d'erreur : si ICE n'aboutit pas en 10 s, le client envoie `session.echec`. Le serveur termine alors la rencontre (`ECHEC_MEDIA`) et réinscrit les deux visiteurs, sans les placer dans `recents`.
+
+## 2 bis. Passer d'un appel vocal à un appel vidéo
+
+Ces messages vont d'un navigateur à l'autre par le canal de données WebRTC, sans passer par l'API ([ADR 0022](../adr/0022-appel-vocal-et-video.md)).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant A as Visiteur A
+    participant B as Visiteur B
+
+    Note over A,B: appel vocal, micros seuls, emplacement vidéo réservé et vide
+    A->>B: {passage: proposer}
+    alt B accepte
+        B->>B: ouvre sa caméra
+        B->>A: {passage: accepter}
+        A->>A: ouvre sa caméra
+        Note over A,B: images floues jusqu'au premier verdict, comme en vidéo
+    else B refuse, ou sa caméra ne s'ouvre pas
+        B->>A: {passage: refuser}
+    else A change d'avis
+        A->>B: {passage: annuler}
+    end
+```
 
 ## 3. Chat texte pendant l'appel
 

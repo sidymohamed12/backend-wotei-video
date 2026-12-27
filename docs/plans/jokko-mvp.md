@@ -149,7 +149,7 @@ Enveloppe de chaque message : `{ "v": 1, "type": "…", "id": "…", "rencontreI
 
 | Sens | Type | `data` |
 |---|---|---|
-| Client → serveur | `file.rejoindre` (Démarrer) / `file.quitter` | `{pays, autresPays}` / `{}` |
+| Client → serveur | `file.rejoindre` (Démarrer) / `file.quitter` | `{appel: VIDEO / VOCAL}`, vidéo si absent ([ADR 0022](../adr/0022-appel-vocal-et-video.md)) / `{}` |
 | Dans les deux sens | `rtc.serveurs-ice` | demande `{}`, réponse `{iceServers, iceTransportPolicy}` |
 | Serveur → client | `file.en-attente` | — |
 | Serveur → client | `appariement.trouve` | `{role, pair:{pays}, modeMedia: RELAIS}` |
