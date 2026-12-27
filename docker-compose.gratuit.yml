@@ -11,6 +11,8 @@ services:
       PROXY_PLAGE: ${PROXY_PLAGE:-192.0.2.1/32}
       # DetectionOnly note sans bloquer ; On bloque.
       WAF_MODE: ${WAF_MODE:-DetectionOnly}
+      # Requêtes acceptées par adresse IP en 10 secondes, pour le site et l'API ensemble.
+      LIMITE_PAR_IP: ${LIMITE_PAR_IP:-300}
     mem_limit: 384m
     volumes: !override
       - ./docker/caddy-gratuit:/etc/caddy:ro

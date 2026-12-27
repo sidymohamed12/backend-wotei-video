@@ -27,13 +27,16 @@ Sidy veut un WAF et une protection contre les attaques par saturation, sans rien
 - Une image JPEG n'est pas du texte : la lire comme tel bloque de vraies images. Sur la seule route des images, son corps est inspecté tel quel et doit commencer comme un JPEG.
 - Le WAF démarre en observation (`DetectionOnly`), puis passe en blocage (`On`).
 - `X-Forwarded-For` est vérifié deux fois : Caddy ne le croit que depuis `PROXY_PLAGE`, puis l'application ne le croit que depuis Caddy, dont l'adresse est fixe. Par défaut, personne n'est cru.
+- Caddy limite chaque adresse IP à 300 requêtes en 10 secondes, site et API ensemble, avant le WAF. En IPv6, c'est chaque réseau /64.
+- Caddy coupe les connexions lentes : 10 s pour les en-têtes, 30 s pour le corps. Un WebSocket ouvert n'est pas concerné.
+- Le module de limite est fixé à un commit : sa dernière version publiée, `v0.1.0`, ignore en silence le regroupement IPv6.
 - Le port 80 ne sert qu'à passer en HTTPS. Le reste y est coupé, sauf depuis `PROXY_PLAGE`, vide aujourd'hui.
 - Le projet reste prêt pour un proxy devant le serveur, CloudFront ou un domaine acheté chez Cloudflare.
 
 ## Conséquences
 
 - **La règle 1 n'est pas tenue** : DuckDNS publie l'adresse IP du serveur, joignable sur les ports 80 et 443. La tenir en gardant un nom facile demande un domaine acheté.
-- Contre la saturation, il reste la protection réseau incluse par AWS et la limitation de débit de l'API.
+- **Pas de vraie protection contre un DDoS** lancé depuis des milliers d'adresses : Caddy tourne sur le serveur attaqué. Il reste la protection réseau incluse par AWS, et les limites ci-dessus contre un abus venu de quelques machines.
 - Le WAF lit l'ouverture d'un WebSocket, pas les messages qui suivent : l'application les vérifie elle-même.
 - La vidéo passe par le relais Cloudflare, jamais par le serveur ni par le WAF.
 - Une fausse alerte peut gêner un vrai visiteur : lire les journaux avant de passer en blocage.
