@@ -2,6 +2,7 @@
 # Installe ou met à jour JOKKO sur un serveur Ubuntu, depuis cet ordinateur. Guide : docs/deploiement-gratuit.md
 # Ensuite, chaque fusion dans preprod est mise en ligne toute seule : docs/deploiement-automatique.md
 #   ./outils/serveur-gratuit.sh ubuntu@ADRESSE_IP [clé_ssh]
+# Refuse de partir si l'API ou le site n'est pas sur la dernière version de preprod.
 # Construit ici le dernier commit de l'API et le site du dossier du front, puis envoie le résultat : un serveur de
 # 2 Go n'aurait pas assez de mémoire pour construire.
 set -eu
@@ -94,6 +95,19 @@ verifier_adresse() {
   fi
 }
 
+# Une ancienne version avec les réglages d'aujourd'hui peut cacher trop d'images, ou ne pas démarrer.
+verifier_version() {
+  if ! git -C "$1" fetch -q origin preprod; then
+    echo "Impossible de lire preprod sur GitHub pour $1. Rien n'a été envoyé." >&2
+    exit 1
+  fi
+  if [ "$(git -C "$1" rev-parse HEAD)" != "$(git -C "$1" rev-parse FETCH_HEAD)" ]; then
+    echo "$1 n'est pas sur la dernière version de preprod. Rien n'a été envoyé. Lance d'abord :" >&2
+    echo "  git -C \"$1\" switch preprod && git -C \"$1\" pull --ff-only" >&2
+    exit 1
+  fi
+}
+
 # Une image déjà envoyée ne repart pas : la connexion est souvent l'étape la plus lente.
 envoyer_image() {
   image=$1
@@ -110,6 +124,8 @@ envoyer_image() {
 
 [ -f "$REGLAGES" ] || creer_reglages
 verifier_reglages
+verifier_version "$PWD"
+verifier_version "$FRONT"
 DOMAINE=$(valeur API_DOMAINE)
 verifier_adresse "$DOMAINE"
 

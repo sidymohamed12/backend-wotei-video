@@ -49,7 +49,7 @@ Annuler la fusion sur GitHub (**Revert**), puis fusionner cette annulation dans 
 
 ## Changer un réglage
 
-Les mots de passe et les clés restent dans `.env.serveur`, hors de Git. Pour en changer un, le modifier puis relancer `outils/serveur-gratuit.sh`, en se plaçant sur `preprod` à jour dans les deux dossiers. **Une version qui demande une nouvelle variable obligatoire ne démarrera pas** tant que cette variable n'est pas sur le serveur.
+Les mots de passe et les clés restent dans `.env.serveur`, hors de Git. Pour en changer un, le modifier puis relancer `outils/serveur-gratuit.sh`, en se plaçant sur `preprod` à jour dans les deux dossiers. Sinon, le script refuse de partir. **Une version qui demande une nouvelle variable obligatoire ne démarrera pas** tant que cette variable n'est pas sur le serveur.
 
 ## Suspendre
 

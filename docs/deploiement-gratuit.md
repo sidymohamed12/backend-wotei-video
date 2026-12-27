@@ -76,7 +76,7 @@ Dans DuckDNS, mettre l'adresse IP du serveur en face du nom choisi.
 
 ## 3. Installer
 
-Depuis son ordinateur, avec Docker, Node et le dossier du front à côté de celui du back. Se placer d'abord, dans les deux dossiers, sur la version à publier : le script envoie le dernier commit.
+Depuis son ordinateur, avec Docker, Node et le dossier du front à côté de celui du back. Se placer d'abord, dans les deux dossiers, sur `preprod` à jour : sinon, le script refuse de partir et n'envoie rien.
 
 ```bash
 ./outils/serveur-gratuit.sh ubuntu@ADRESSE_IP ~/.ssh/jokko
