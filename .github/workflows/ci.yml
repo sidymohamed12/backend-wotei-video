@@ -53,10 +53,22 @@ jobs:
       - run: docker build --target test analyse-media
       - run: docker build analyse-media
 
+  # Démarre Caddy et son WAF seuls, puis vérifie que la configuration est acceptée.
+  waf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t jokko-caddy:serveur docker/caddy-waf
+      - run: >
+          docker run --rm -v "$PWD/docker/caddy-gratuit:/etc/caddy:ro"
+          -e ADRESSE_DIRECTE=jokko.localhost -e PROXY_PLAGE=192.0.2.1/32 -e WAF_MODE=On
+          jokko-caddy:serveur caddy validate --config /etc/caddy/Caddyfile
+
   # Chaque fusion dans preprod publie les images privées. Le serveur vient les chercher lui-même (ADR 0019).
   publier:
     if: github.event_name == 'push' && github.ref == 'refs/heads/preprod'
-    needs: [test, analyse-media]
+    needs: [test, analyse-media, waf]
     # Même processeur que le serveur.
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
@@ -99,16 +111,29 @@ jobs:
           labels: ${{ env.SOURCE }}
           cache-from: type=gha,scope=analyse-media-arm
           cache-to: type=gha,mode=max,scope=analyse-media-arm
-      # En dernier : c'est cette petite image que le serveur surveille. Elle désigne les deux autres par empreinte.
+      - id: caddy
+        uses: docker/build-push-action@v7
+        with:
+          context: docker/caddy-waf
+          push: true
+          provenance: false
+          tags: ${{ env.REGISTRE }}/jokko-caddy:preprod
+          labels: ${{ env.SOURCE }}
+          cache-from: type=gha,scope=caddy-arm
+          cache-to: type=gha,mode=max,scope=caddy-arm
+      # En dernier : c'est cette petite image que le serveur surveille. Elle désigne les autres par empreinte.
       - name: Publier la livraison
         id: livraison
         env:
           API: ${{ env.REGISTRE }}/jokko-api@${{ steps.api.outputs.digest }}
           ANALYSE: ${{ env.REGISTRE }}/jokko-analyse-media@${{ steps.analyse.outputs.digest }}
+          CADDY: ${{ env.REGISTRE }}/jokko-caddy@${{ steps.caddy.outputs.digest }}
           NUMERO: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           mkdir -p livraison/contenu
           cp --parents docker-compose.prod.yml docker-compose.gratuit.yml docker/caddy-gratuit/Caddyfile livraison/contenu
+          sed -i "s|jokko-caddy:serveur|$CADDY|" livraison/contenu/docker-compose.gratuit.yml
+          grep -qF "$CADDY" livraison/contenu/docker-compose.gratuit.yml
           printf 'APP_IMAGE=%s\nANALYSE_MEDIA_IMAGE=%s\n' "$API" "$ANALYSE" > livraison/contenu/images.env
           echo "$NUMERO" > livraison/contenu/livraison.txt
           printf 'FROM scratch\nCOPY contenu /contenu\n' > livraison/Dockerfile
@@ -126,4 +151,6 @@ jobs:
       - name: Attendre la mise en ligne
         env:
           NUMERO: ${{ needs.publier.outputs.numero }}
-        run: ./outils/deploiement/attendre.sh https://jokko-app.duckdns.org api "$NUMERO"
+          # Variable du dépôt, à créer quand l'adresse publique change (docs/waf-et-serveur-ferme.md).
+          SITE: ${{ vars.ADRESSE_SITE || 'https://jokko-app.duckdns.org' }}
+        run: ./outils/deploiement/attendre.sh "$SITE" api "$NUMERO"
