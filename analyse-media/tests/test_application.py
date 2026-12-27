@@ -1,8 +1,12 @@
+import ast
 import io
 import os
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from types import SimpleNamespace
 
+import numpy as np
+import onnxruntime as ort
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -12,6 +16,12 @@ from analyse_media.modele import Modele
 
 JETON = "jeton-de-test"
 CHEMIN = "/v1/images/analyses"
+PARTIES_NUDENET = [
+    "FEMALE_GENITALIA_COVERED", "FACE_FEMALE", "BUTTOCKS_EXPOSED", "FEMALE_BREAST_EXPOSED",
+    "FEMALE_GENITALIA_EXPOSED", "MALE_BREAST_EXPOSED", "ANUS_EXPOSED", "FEET_EXPOSED", "BELLY_COVERED",
+    "FEET_COVERED", "ARMPITS_COVERED", "ARMPITS_EXPOSED", "FACE_MALE", "BELLY_EXPOSED",
+    "MALE_GENITALIA_EXPOSED", "ANUS_COVERED", "FEMALE_BREAST_COVERED", "BUTTOCKS_COVERED",
+]
 ENTETES = {"X-Service-Token": JETON, "Content-Type": "image/jpeg"}
 
 
@@ -29,12 +39,52 @@ def client():
 
 @pytest.mark.parametrize("couleur", ["black", "white", "#5a3825", "#c68642"])
 def test_une_image_vide_n_accuse_personne(client, couleur):
-    """Le modèle hésite sur une image unie (0,2 à 0,4). Des étiquettes inversées dépasseraient 0,6."""
     reponse = client.post(CHEMIN, content=jpeg(couleur=couleur), headers=ENTETES)
 
     assert reponse.status_code == 200
-    assert reponse.json()["scores"]["nudite"] < 0.5
-    assert reponse.json()["modele"] == "Marqo/nsfw-image-detection-384"
+    assert reponse.json()["scores"]["nudite"] < 0.1
+    assert reponse.json()["modele"] == "NudeNet-320n"
+
+
+@pytest.mark.parametrize(
+    ("notes", "attendue"),
+    [
+        ({"FEMALE_GENITALIA_EXPOSED": 0.7}, 0.7),
+        ({"MALE_GENITALIA_EXPOSED": 0.8}, 0.8),
+        ({"FEMALE_GENITALIA_COVERED": 0.6, "FEMALE_GENITALIA_EXPOSED": 0.4}, 0),
+        ({"FEMALE_BREAST_EXPOSED": 0.9}, 0),
+        ({"MALE_BREAST_EXPOSED": 0.9}, 0),
+        ({"BUTTOCKS_EXPOSED": 0.9}, 0),
+        ({"ANUS_EXPOSED": 0.9}, 0),
+        ({}, 0),
+    ],
+)
+def test_seul_un_sexe_visible_compte(monkeypatch, notes, attendue):
+    # Une zone vide, puis une zone avec les notes de l'essai.
+    sortie = np.zeros((1, 22, 2), dtype=np.float32)
+    for partie, note in notes.items():
+        sortie[0, 4 + PARTIES_NUDENET.index(partie), 1] = note
+
+    class Session:
+        def __init__(self, *_, **__): ...
+
+        def get_inputs(self):
+            return [SimpleNamespace(name="images")]
+
+        def run(self, *_):
+            return [sortie]
+
+    monkeypatch.setattr("analyse_media.modele.ort.InferenceSession", Session)
+
+    assert Modele("modele.onnx", 1).noter(jpeg()) == pytest.approx(attendue)
+
+
+def test_le_modele_range_les_parties_du_corps_dans_l_ordre_attendu():
+    """Un autre fichier NudeNet, avec un autre ordre, ferait bannir pour un visage."""
+    session = ort.InferenceSession(os.environ["ANALYSE_MEDIA_MODELE"], providers=["CPUExecutionProvider"])
+    noms = ast.literal_eval(session.get_modelmeta().custom_metadata_map["names"])
+
+    assert [noms[rang] for rang in range(len(noms))] == PARTIES_NUDENET
 
 
 def test_refuse_sans_le_bon_jeton(client):

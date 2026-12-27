@@ -52,6 +52,7 @@ Côté Java : port `ClassifieurImagePort` avec l'adaptateur `AnalyseMediaHttpAda
 
 ## Tel que construit le 26/12/2026
 
+- **Remplacé le 27/12/2026 par NudeNet, voir plus bas.**
 - **Modèle retenu : `Marqo/nsfw-image-detection-384`** (Apache-2.0, 22 Mo), et non Falconsai. L'image Docker le convertit en ONNX depuis le fichier officiel, vérifié par SHA-256.
 - Contrat : le corps est le JPEG lui-même, sans multipart. Une seule note, `scores.nudite`. `401` si le jeton est faux, `422` si l'image est illisible ou dépasse 1920 pixels. Les routes réservées pour l'âge et l'OCR ne sont pas déclarées.
 - Un calcul à la fois sur 2 processeurs, 8 images en attente au plus, puis `503`.
@@ -67,6 +68,23 @@ Comparaison sur 15 photos habillées (dont beaucoup de peaux foncées) et 8 imag
 À 320 pixels de large, Marqo ne voit plus que 6 nus sur 8 : envoyer du **640 pixels**. Débit mesuré dans Docker sur le Mac de développement : 6 à 7 images par seconde, 116 Mo de mémoire au repos.
 
 **Limites** : échantillon très petit, et des tableaux ne sont pas des images de webcam. Aucune image pornographique n'a été utilisée. La détection réelle reste à mesurer sur un jeu adulte autorisé.
+
+## NudeNet remplace Marqo (27/12/2026)
+
+À la demande du projet, seul un pénis ou un vagin visible est bloqué. Seins, fesses, torse nu, doigt d'honneur et visage jeune passent. Marqo donnait une note globale et ne pouvait pas faire cette différence.
+
+- **Modèle : NudeNet 320n** (12 Mo), pris dans le paquet officiel `nudenet` 3.4.2 et vérifié par SHA-256. Il trouve 18 parties du corps. `scores.nudite` est la meilleure note de `FEMALE_GENITALIA_EXPOSED` ou `MALE_GENITALIA_EXPOSED`, et vaut 0 sinon.
+- **Seuils : flou dès 0,25, appel coupé et signalement dès 0,6.** Les anciens (0,6 et 0,9) étaient ceux de Marqo. Un serveur déjà réglé avec `SEUIL_SEVERITE=0.6` doit passer à `0.25`, sinon plus aucune image n'est floutée avant la coupure. Au-dessus de 0,6, l'API ne démarre pas.
+- Images habillées ou torse nu, au-dessus de chaque seuil :
+
+| Images publiques | Nombre | ≥ 0,25 | ≥ 0,6 | Note maximale |
+|---|---|---|---|---|
+| HaGRIDv2, personnes devant une caméra | 350 | 0,6 % | 0 | 0,39 |
+| Open Images, hommes torse nu | 57 | 3,5 % | 0 | 0,51 |
+
+- **Non mesuré : la part des vrais sexes visibles qui est trouvée**, faute de dataset où l'âge des personnes est contrôlé. Un sexe petit, sombre ou coupé par le cadre peut être manqué.
+- **Risques acceptés par le projet** : licence AGPL-3.0, qui peut obliger à publier le code du service ; données d'entraînement du modèle non documentées, alors que le dataset NudeNet a contenu des images d'abus sur mineurs. Ce dataset reste interdit : seul le fichier du modèle est utilisé.
+- Essayés puis retirés le même jour, à la demande du projet : doigt d'honneur, torse nu, visage jeune et lecture d'une pièce d'identité. **Rien ne détecte un mineur** : il reste la case « 18 ans » et le signalement.
 
 ## Conséquences
 

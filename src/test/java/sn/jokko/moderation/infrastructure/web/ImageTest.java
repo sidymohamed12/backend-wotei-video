@@ -67,9 +67,9 @@ class ImageTest {
 
     @Test
     void should_let_safe_image_through_and_keep_doubtful_one_blurred() throws Exception {
-        noter(0.5);
+        noter(0.2);
         envoyer(auteur, rencontre, JPEG).andExpect(status().isOk()).andExpect(jsonPath(VERDICT).value("SURE"));
-        noter(0.6);
+        noter(0.4);
         envoyer(auteur, rencontre, JPEG).andExpect(jsonPath(VERDICT).value("DOUTEUSE"));
 
         assertThat(notes()).isZero();

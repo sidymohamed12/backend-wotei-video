@@ -59,8 +59,9 @@ app:
     url: ${ANALYSE_MEDIA_URL:http://localhost:8000}
     jeton: ${ANALYSE_MEDIA_TOKEN:}
     delai-appel: 2s
-    seuil-flou: ${SEUIL_SEVERITE:0.6}
-    seuil-nudite: 0.9
+    # Note de NudeNet pour un pénis ou un vagin visible. Le reste du corps vaut 0.
+    seuil-flou: ${SEUIL_SEVERITE:0.25}
+    seuil-nudite: 0.6
     temoins-minimum: 2
     par-minute: 30
   # Administrateur unique : mot de passe, puis code envoyé sur Telegram
