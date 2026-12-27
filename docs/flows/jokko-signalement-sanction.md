@@ -56,11 +56,11 @@ sequenceDiagram
     MO->>MO: 30 images par minute au plus, B participe à la rencontre ?
     MO->>PY: POST /v1/images/analyses (2 s au plus)
     PY-->>MO: note, puis image oubliée
-    alt note < 0,6
+    alt note < 0,25
         MO-->>B: SURE : la vidéo devient nette
-    else de 0,6 à 0,9
+    else de 0,25 à 0,6
         MO-->>B: DOUTEUSE : cachée à la 2e de suite
-    else au moins 0,9
+    else au moins 0,6
         MO->>MO: signalement NUDITE avec la note (un seul par rencontre et par personne)
         MO-->>R: SignalementEnregistre : fin, sans blocage (ADR 0020)
         opt 2 personnes fiables différentes en 24 h

@@ -1,4 +1,4 @@
-"""Lit une image JPEG et rend sa note de nudité. Rien n'est écrit sur disque ni dans les journaux."""
+"""Cherche un sexe visible dans une image JPEG. Rien n'est écrit sur disque ni dans les journaux."""
 
 import io
 
@@ -6,11 +6,18 @@ import numpy as np
 import onnxruntime as ort
 from PIL import Image
 
-NOM = "Marqo/nsfw-image-detection-384"
-VERSION = "0c26ec2"
-COTE = 384
+NOM = "NudeNet-320n"
+VERSION = "3.4.2"
+COTE = 320
 COTE_MAX = 1920
-INDICE_NUDITE = 0
+# Chaque zone trouvée a 4 coordonnées, puis une note pour chacune des 18 parties du corps, dans cet ordre.
+COORDONNEES = 4
+PARTIES = 18
+SEXE_FEMME = 4
+SEXE_HOMME = 14
+
+# Sans cela, ONNX Runtime prépare des statistiques d'usage pour Microsoft.
+ort.disable_telemetry_events()
 
 
 class ImageRefusee(Exception):
@@ -22,12 +29,15 @@ class Modele:
         options = ort.SessionOptions()
         options.intra_op_num_threads = fils
         self._session = ort.InferenceSession(chemin, options, providers=["CPUExecutionProvider"])
+        self._entree = self._session.get_inputs()[0].name
 
     def noter(self, jpeg: bytes) -> float:
-        """Entre 0 (rien) et 1 (nudité certaine)."""
-        (logits,) = self._session.run(None, {"pixel_values": _preparer(jpeg)})
-        exposants = np.exp(logits[0] - logits[0].max())
-        return float(exposants[INDICE_NUDITE] / exposants.sum())
+        """De 0 à 1 : la note du pénis ou du vagin le plus visible. Le reste du corps vaut 0."""
+        zones = self._session.run(None, {self._entree: _preparer(jpeg)})[0][0]
+        parties = zones[COORDONNEES : COORDONNEES + PARTIES]
+        # Une zone est ce que sa meilleure note dit : un sexe couvert ou un ventre n'est pas un sexe visible.
+        est_un_sexe = np.isin(parties.argmax(axis=0), (SEXE_FEMME, SEXE_HOMME))
+        return float(parties.max(axis=0)[est_un_sexe].max(initial=0.0))
 
 
 def _preparer(jpeg: bytes) -> np.ndarray:
@@ -36,8 +46,10 @@ def _preparer(jpeg: bytes) -> np.ndarray:
             # Les dimensions sont lues avant les pixels : une petite image peut en cacher une énorme.
             if max(image.size) > COTE_MAX:
                 raise ImageRefusee
-            pixels = image.convert("RGB").resize((COTE, COTE), Image.Resampling.BICUBIC)
+            # Complétée en carré noir, pour ne pas déformer le corps.
+            carre = Image.new("RGB", (max(image.size),) * 2)
+            carre.paste(image.convert("RGB"))
     except (OSError, SyntaxError, ValueError) as erreur:
         raise ImageRefusee from erreur
-    normalise = (np.asarray(pixels, dtype=np.float32) / 255 - 0.5) / 0.5
-    return normalise.transpose(2, 0, 1)[np.newaxis]
+    pixels = np.asarray(carre.resize((COTE, COTE), Image.Resampling.BILINEAR), dtype=np.float32) / 255
+    return pixels.transpose(2, 0, 1)[np.newaxis]

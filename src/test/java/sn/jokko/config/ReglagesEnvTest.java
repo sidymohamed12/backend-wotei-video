@@ -25,7 +25,7 @@ class ReglagesEnvTest {
     void should_reunite_at_once_and_use_default_severity_when_nothing_is_set() {
         contexte.run(context -> {
             assertThat(context.getBean(RencontreProperties.class).attenteAvantDeSeRecroiser()).isZero();
-            assertThat(context.getBean(ImagesProperties.class).seuilFlou()).isEqualTo(0.6);
+            assertThat(context.getBean(ImagesProperties.class).seuilFlou()).isEqualTo(0.25);
         });
     }
 
@@ -37,10 +37,10 @@ class ReglagesEnvTest {
 
     @Test
     void should_read_delay_in_minutes_and_severity() {
-        contexte.withPropertyValues("RENCONTRE_RECROISER_MINUTES=5", "SEUIL_SEVERITE=0.75").run(context -> {
+        contexte.withPropertyValues("RENCONTRE_RECROISER_MINUTES=5", "SEUIL_SEVERITE=0.4").run(context -> {
             assertThat(context.getBean(RencontreProperties.class).attenteAvantDeSeRecroiser())
                     .isEqualTo(Duration.ofMinutes(5));
-            assertThat(context.getBean(ImagesProperties.class).seuilFlou()).isEqualTo(0.75);
+            assertThat(context.getBean(ImagesProperties.class).seuilFlou()).isEqualTo(0.4);
         });
     }
 

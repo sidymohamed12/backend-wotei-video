@@ -7,17 +7,6 @@ dependencies = ["fastapi", "uvicorn", "onnxruntime", "numpy", "pillow"]
 
 [dependency-groups]
 dev = ["pytest", "httpx", "ruff"]
-conversion = ["timm", "torch", "torchvision", "onnx", "safetensors"]
-
-# Sous Linux, PyPI installerait plusieurs Go pour les cartes graphiques.
-[tool.uv.sources]
-torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
-torchvision = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
-
-[[tool.uv.index]]
-name = "pytorch-cpu"
-url = "https://download.pytorch.org/whl/cpu"
-explicit = true
 
 [tool.ruff]
 line-length = 110

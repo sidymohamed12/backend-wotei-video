@@ -40,11 +40,13 @@ PostgreSQL est exposé sur le port 55432 et Redis sur le 56379, pour ne pas gên
 
 ### Détection de nudité
 
-`analyse-media/` est un petit service Python interne qui note une image de 0 à 1. Compose le construit tout seul : la première fois prend quelques minutes, le temps de télécharger et de convertir le modèle. Ses tests se lancent sans rien installer :
+`analyse-media/` est un petit service Python interne qui note une image de 0 à 1. Compose le construit tout seul : la première fois prend quelques minutes, le temps de télécharger le modèle. Ses tests se lancent sans rien installer :
 
 ```bash
 docker build --target test analyse-media
 ```
+
+Le modèle est NudeNet 320n : seul un pénis ou un vagin visible compte, tout le reste du corps passe. Il est sous licence AGPL-3.0, à lire avant l'ouverture au public (ADR 0012). Son dataset est interdit.
 
 Les images ne sont jamais enregistrées. S'il est arrêté, la vidéo reste floue et personne n'est sanctionné. Seuils et règles : `docs/adr/0007-moderation-automatique.md`.
 
@@ -79,9 +81,9 @@ Le bannissement suit l'adresse IP. Deux appareils sur le même Wi-Fi ont la mêm
 | Variable | Rôle | Défaut |
 |---|---|---|
 | `RENCONTRE_RECROISER_MINUTES` | minutes avant que deux mêmes personnes puissent se recroiser, même seules en ligne. Vide : tout de suite | vide |
-| `SEUIL_SEVERITE` | note de nudité à partir de laquelle une image est cachée, entre 0.01 et 0.9, avec un point. Plus bas = plus sévère | 0.6 |
+| `SEUIL_SEVERITE` | note de nudité à partir de laquelle une image est cachée, entre 0.01 et 0.6, avec un point. Plus bas = plus sévère | 0.25 |
 
-Une valeur invalide empêche l'API de démarrer. À partir de 0,9, l'appel s'arrête toujours. Raisons : [ADR 0020](docs/adr/0020-se-recroiser.md) et [ADR 0007](docs/adr/0007-moderation-automatique.md).
+Une valeur invalide empêche l'API de démarrer. À partir de 0,6, l'appel s'arrête toujours. Raisons : [ADR 0020](docs/adr/0020-se-recroiser.md) et [ADR 0007](docs/adr/0007-moderation-automatique.md).
 
 ## Alertes Telegram
 
