@@ -8,6 +8,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse.BodyHandlers;
 import java.time.Duration;
 import java.time.Instant;
 import net.javacrumbs.shedlock.core.LockConfiguration;
@@ -17,7 +21,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -31,12 +38,13 @@ import sn.jokko.support.TestContainers;
 
 /** Démarre le vrai profil prod, avec les seules variables d'environnement obligatoires. */
 @Testcontainers
-@SpringBootTest(properties = "app.logging.dir=target/logs-prod")
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = "app.logging.dir=target/logs-prod")
 @AutoConfigureMockMvc
 @ActiveProfiles("prod")
 class ProdProfileTest {
 
     private static final String REDIS_PASSWORD = "mot-de-passe-de-test";
+    private static final String COMPTEUR = "jokko:rate-limit:defaut:";
 
     @Container
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(TestContainers.POSTGRES_IMAGE);
@@ -51,6 +59,12 @@ class ProdProfileTest {
 
     @Autowired
     private LockProvider lockProvider;
+
+    @Autowired
+    private StringRedisTemplate redis;
+
+    @LocalServerPort
+    private int port;
 
     @DynamicPropertySource
     static void environment(DynamicPropertyRegistry registry) {
@@ -107,5 +121,20 @@ class ProdProfileTest {
 
         assertThat(lockProvider.lock(configuration)).isPresent();
         assertThat(lockProvider.lock(configuration)).isEmpty();
+    }
+
+    /** Une requête qui ne vient pas de Caddy est comptée sur sa vraie adresse, pas sur celle qu'elle annonce. */
+    @Test
+    void should_ignore_forwarded_address_when_sender_is_not_the_proxy() throws Exception {
+        HttpRequest requete = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/acces"))
+                .header("X-Forwarded-For", "203.0.113.1")
+                .build();
+
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            assertThat(client.send(requete, BodyHandlers.discarding()).statusCode()).isEqualTo(200);
+        }
+
+        assertThat(redis.hasKey(COMPTEUR + "127.0.0.1")).isTrue();
+        assertThat(redis.hasKey(COMPTEUR + "203.0.113.1")).isFalse();
     }
 }

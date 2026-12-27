@@ -1,6 +1,19 @@
 # Serveur gratuit, sans nom de domaine acheté. S'ajoute à docker-compose.prod.yml, lancé par outils/serveur-gratuit.sh.
 services:
   caddy:
+    # La mise en ligne automatique remplace cette image par sa version publiée (.github/workflows/ci.yml).
+    image: jokko-caddy:serveur
+    build: ./docker/caddy-waf
+    environment:
+      # Adresse servie en direct. Une fois le serveur fermé derrière CloudFront : http://ferme.invalid
+      ADRESSE_DIRECTE: ${ADRESSE_DIRECTE:-${API_DOMAINE}}
+      # Plages d'où arrive CloudFront, séparées par des espaces. Vide : une plage réservée aux exemples, donc aucun proxy n'est cru.
+      PROXY_PLAGE: ${PROXY_PLAGE:-192.0.2.1/32}
+      # DetectionOnly note sans bloquer ; On bloque.
+      WAF_MODE: ${WAF_MODE:-DetectionOnly}
+      # Requêtes acceptées par adresse IP en 10 secondes, pour le site et l'API ensemble.
+      LIMITE_PAR_IP: ${LIMITE_PAR_IP:-300}
+    mem_limit: 384m
     volumes: !override
       - ./docker/caddy-gratuit:/etc/caddy:ro
       - ./site:/site:ro

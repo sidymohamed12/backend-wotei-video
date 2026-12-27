@@ -107,6 +107,7 @@ Une ADR explique un choix : le contexte, les options comparées, la décision et
 | [0017](adr/0017-administration-complete.md) | Administration complète : bannissements à la main, statistiques, invitations | accepté |
 | [0018](adr/0018-administration-en-local-seulement.md) | Administration utilisable depuis un seul port local, jamais mise en ligne | accepté |
 | [0019](adr/0019-deploiement-automatique.md) | Déploiement automatique : le serveur vient chercher les versions | accepté |
+| [0021](adr/0021-waf-et-serveur-ferme.md) | WAF Coraza sur le serveur, adresse DuckDNS gardée | accepté |
 
 Une ADR validée passe au statut `accepté`. Si un choix change ensuite, on écrit une nouvelle ADR qui remplace l'ancienne.
 

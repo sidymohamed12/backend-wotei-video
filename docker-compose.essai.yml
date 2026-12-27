@@ -6,7 +6,7 @@ services:
     image: cloudflare/cloudflared:latest
     command: ["tunnel", "--no-autoupdate", "--url", "http://caddy:80"]
     networks:
-      - sortie
+      - facade
     security_opt:
       - no-new-privileges:true
 
