@@ -10,7 +10,8 @@ services:
       - "80:80"
       - "443:443"
     networks:
-      - sortie
+      facade:
+        ipv4_address: 10.203.0.2
     volumes:
       - ./docker/caddy:/etc/caddy:ro
       - caddy-data:/data
@@ -63,10 +64,13 @@ services:
       SIGNALEMENTS_AVANT_BANNISSEMENT: ${SIGNALEMENTS_AVANT_BANNISSEMENT:-3}
       SIGNALEMENTS_FENETRE_HEURES: ${SIGNALEMENTS_FENETRE_HEURES:-24}
       BANNISSEMENT_HEURES: ${BANNISSEMENT_HEURES:-24}
+      # Seul Caddy est cru quand il annonce l'adresse d'un visiteur.
+      PROXY_INTERNE: 10.203.0.2/32
     # Aucun port publié : seul Caddy y accède.
     networks:
-      - interne
-      - sortie
+      interne:
+      facade:
+        ipv4_address: 10.203.0.3
     volumes:
       - app-logs:/var/log/app
     depends_on:
@@ -131,7 +135,11 @@ services:
 networks:
   interne:
     internal: true
-  sortie:
+  # Caddy, l'application et Internet. Adresses fixes : l'application reconnaît Caddy à la sienne.
+  facade:
+    ipam:
+      config:
+        - subnet: 10.203.0.0/29
 
 volumes:
   caddy-data:
