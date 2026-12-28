@@ -1,4 +1,4 @@
-# Serveur gratuit, sans nom de domaine acheté. S'ajoute à docker-compose.prod.yml, lancé par outils/serveur-gratuit.sh.
+# Serveur de JOKKO, derrière le WAF. S'ajoute à docker-compose.prod.yml, lancé par outils/serveur-gratuit.sh.
 services:
   caddy:
     # La mise en ligne automatique remplace cette image par sa version publiée (.github/workflows/ci.yml).
@@ -7,6 +7,8 @@ services:
     environment:
       # Adresse servie en direct. Une fois le serveur fermé derrière CloudFront : http://ferme.invalid
       ADRESSE_DIRECTE: ${ADRESSE_DIRECTE:-${API_DOMAINE}}
+      # Autres adresses à renvoyer vers API_DOMAINE, séparées par des virgules. Vide : une adresse qui n'existe pas.
+      ADRESSES_REDIRIGEES: ${ADRESSES_REDIRIGEES:-http://redirection.invalid}
       # Plages d'où arrive CloudFront, séparées par des espaces. Vide : une plage réservée aux exemples, donc aucun proxy n'est cru.
       PROXY_PLAGE: ${PROXY_PLAGE:-192.0.2.1/32}
       # DetectionOnly note sans bloquer ; On bloque.

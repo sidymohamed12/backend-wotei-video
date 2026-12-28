@@ -152,5 +152,5 @@ jobs:
         env:
           NUMERO: ${{ needs.publier.outputs.numero }}
           # Variable du dépôt, à créer quand l'adresse publique change (docs/waf-et-serveur-ferme.md).
-          SITE: ${{ vars.ADRESSE_SITE || 'https://jokko-app.duckdns.org' }}
+          SITE: ${{ vars.ADRESSE_SITE || 'https://jokko.live' }}
         run: ./outils/deploiement/attendre.sh "$SITE" api "$NUMERO"

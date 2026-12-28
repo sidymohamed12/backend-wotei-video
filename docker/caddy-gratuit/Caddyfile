@@ -22,6 +22,11 @@
 	}
 }
 
+# Le site n'a qu'une adresse : www et les anciennes y mènent, avec la même page. Chacune a son propre certificat.
+{$ADRESSES_REDIRIGEES} {
+	redir https://{$API_DOMAINE}{uri} permanent
+}
+
 # Deux entrées : l'adresse directe en HTTPS, et le port 80 pour CloudFront, par le réseau privé d'AWS.
 {$ADRESSE_DIRECTE}, http:// {
 	# Le port 80 ne répond qu'au proxy : personne ne peut le contourner.
