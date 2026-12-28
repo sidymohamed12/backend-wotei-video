@@ -4,7 +4,7 @@ Raisons de ces choix : [ADR 0021](adr/0021-waf-et-serveur-ferme.md). **Ne jamais
 
 ```mermaid
 flowchart LR
-  V[Visiteur] -->|HTTPS, adresse DuckDNS| W[Caddy et WAF]
+  V[Visiteur] -->|HTTPS, jokko.live| W[Caddy et WAF]
   W -->|requête normale| A[Application]
   W -.->|attaque reconnue| B[Refusée, 403]
 ```
@@ -15,8 +15,8 @@ flowchart LR
 |---|---|
 | WAF, inspection du corps, contrôle de `X-Forwarded-For` | dans le projet, vérifiés en local |
 | Mise en ligne du WAF | à faire : fusion dans `dev`, puis `preprod` |
-| Adresse IP du serveur cachée | non : DuckDNS la publie |
-| CloudFront et fermeture du serveur | écarté le 27/12/2026 pour garder l'adresse DuckDNS ; partie 3 jamais essayée |
+| Adresse IP du serveur cachée | non : la zone DNS la publie |
+| CloudFront et fermeture du serveur | écarté le 27/12/2026 pour garder une adresse facile à taper ; partie 3 jamais essayée |
 
 ## Réglages
 
@@ -27,6 +27,7 @@ Dans `.env.serveur`, puis relancer `outils/serveur-gratuit.sh`.
 | `WAF_MODE` | `DetectionOnly` note sans bloquer, `On` bloque | `DetectionOnly` |
 | `LIMITE_PAR_IP` | requêtes acceptées par adresse IP en 10 secondes, site et API ensemble. Au-delà : erreur 429 | `300` |
 | `PROXY_PLAGE` | plages d'où arrive CloudFront, séparées par des espaces. **Jamais `0.0.0.0/0`** | vide : aucun proxy n'est cru |
+| `ADRESSES_REDIRIGEES` | autres adresses renvoyées vers `API_DOMAINE`, séparées par des virgules | vide : aucune |
 | `ADRESSE_DIRECTE` | adresse servie sans CloudFront ; `http://ferme.invalid` pour la couper | `API_DOMAINE` |
 
 ## Contre les abus
@@ -63,7 +64,7 @@ La dernière ligne doit être « Tout est conforme. » Si un vrai visiteur est b
 
 ## 3. En option : fermer le serveur derrière CloudFront
 
-L'adresse publique change. DuckDNS ne peut pas mener à CloudFront.
+Écrit quand le site était à `jokko-app.duckdns.org`, qui ne peut pas mener à CloudFront. Avec `jokko.live`, l'adresse publique pourrait rester la même : étapes à revoir avant de s'en servir.
 
 1. **Origine VPC.** CloudFront > Origines du VPC > Créer. Choisir l'instance `jokko`, IPv4, **HTTP uniquement**, port 80. Attendre « Déployé », jusqu'à 15 minutes.
 2. **Pare-feu.** Dans le groupe de sécurité de l'instance, autoriser le port 80 depuis le groupe `CloudFront-VPCOrigins-Service-SG`. Garder pour l'instant les règles 80 et 443 ouvertes à tous.

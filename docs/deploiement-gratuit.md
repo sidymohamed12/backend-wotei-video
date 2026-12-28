@@ -6,6 +6,8 @@ Pour la phase de test avec de vraies personnes, sans rien payer et sans acheter 
 - une adresse fixe **DuckDNS**, par exemple `https://jokko-test.duckdns.org` ;
 - le site et l'API sur ce même serveur : le cookie du visiteur passe donc sans domaine acheté. Netlify ne sert pas ici.
 
+Pour passer ensuite sur un nom acheté : [domaine-jokko-live.md](domaine-jokko-live.md).
+
 Compter environ une heure la première fois.
 
 ## Choisir le serveur
