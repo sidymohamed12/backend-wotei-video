@@ -23,7 +23,7 @@
 }
 
 # Le site n'a qu'une adresse : www et les anciennes y mènent, avec la même page. Chacune a son propre certificat.
-{$ADRESSES_REDIRIGEES} {
+{$ADRESSES_REDIRIGEES:http://redirection.invalid} {
 	redir https://{$API_DOMAINE}{uri} permanent
 }
 
