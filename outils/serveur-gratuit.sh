@@ -53,7 +53,7 @@ WAF_MODE=DetectionOnly
 # Serveur fermé derrière CloudFront : plages d'où il arrive, puis adresse directe à couper
 PROXY_PLAGE=
 ADRESSE_DIRECTE=
-# Autres adresses renvoyées vers le site, séparées par des virgules, par exemple www.jokko.live
+# Autres adresses renvoyées vers le site, séparées par une virgule et une espace, par exemple www.jokko.live
 ADRESSES_REDIRIGEES=
 
 # ---- Déjà rempli ----

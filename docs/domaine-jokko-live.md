@@ -45,7 +45,7 @@ ADRESSES_REDIRIGEES=www.jokko.live, jokko-app.duckdns.org
 CORS_ALLOWED_ORIGINS=https://${API_DOMAINE}
 ```
 
-Une même adresse ne doit pas être à la fois dans `ADRESSE_DIRECTE` et dans `ADRESSES_REDIRIGEES` : Caddy refuserait de démarrer.
+Une même adresse ne doit pas être à la fois dans `ADRESSE_DIRECTE` et dans `ADRESSES_REDIRIGEES` : Caddy refuserait de démarrer. Garder aussi l'espace après chaque virgule, pour la même raison.
 
 Après chaque changement de `jokko/.env`, sur le serveur, dans le dossier `jokko` :
 

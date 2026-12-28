@@ -68,7 +68,7 @@ jobs:
       - run: >
           docker run --rm -v "$PWD/docker/caddy-gratuit:/etc/caddy:ro"
           -e ADRESSE_DIRECTE=jokko.localhost -e PROXY_PLAGE=192.0.2.1/32 -e WAF_MODE=On -e LIMITE_PAR_IP=300
-          -e API_DOMAINE=jokko.localhost -e ADRESSES_REDIRIGEES=www.jokko.localhost,ancien.localhost
+          -e API_DOMAINE=jokko.localhost -e "ADRESSES_REDIRIGEES=www.jokko.localhost, ancien.localhost"
           jokko-caddy:serveur caddy validate --config /etc/caddy/Caddyfile
 
   # Chaque fusion dans preprod publie les images privées. Le serveur vient les chercher lui-même (ADR 0019).

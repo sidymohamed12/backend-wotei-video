@@ -27,7 +27,7 @@ Dans `.env.serveur`, puis relancer `outils/serveur-gratuit.sh`.
 | `WAF_MODE` | `DetectionOnly` note sans bloquer, `On` bloque | `DetectionOnly` |
 | `LIMITE_PAR_IP` | requêtes acceptées par adresse IP en 10 secondes, site et API ensemble. Au-delà : erreur 429 | `300` |
 | `PROXY_PLAGE` | plages d'où arrive CloudFront, séparées par des espaces. **Jamais `0.0.0.0/0`** | vide : aucun proxy n'est cru |
-| `ADRESSES_REDIRIGEES` | autres adresses renvoyées vers `API_DOMAINE`, séparées par des virgules | vide : aucune |
+| `ADRESSES_REDIRIGEES` | autres adresses renvoyées vers `API_DOMAINE`, séparées par une virgule et une espace | vide : aucune |
 | `ADRESSE_DIRECTE` | adresse servie sans CloudFront ; `http://ferme.invalid` pour la couper | `API_DOMAINE` |
 
 ## Contre les abus
