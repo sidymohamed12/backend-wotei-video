@@ -11,11 +11,15 @@ flowchart LR
   C -->|autres adresses : renvoi vers jokko.live| A
 ```
 
+## État
+
+Étapes 1 à 4 faites le 28/12/2026 : `https://jokko.live` répond, en même temps que l'ancienne adresse. `www.jokko.live` ne marchera qu'après l'étape 6.
+
 ## Dans quel ordre
 
 L'ordre compte : Caddy ne peut obtenir un certificat HTTPS que si l'adresse mène déjà au serveur, et les essais ratés sont limités.
 
-1. **Zone DNS**, chez OVHcloud : Web Cloud > Noms de domaine > `jokko.live` > Zone DNS. Mettre l'adresse IP du serveur dans l'entrée A de `jokko.live` et dans celle de `www.jokko.live`. Ne pas toucher aux entrées MX, SPF et NS.
+1. **Zone DNS**, chez OVHcloud : Web Cloud > Noms de domaine > `jokko.live` > Zone DNS. Mettre l'adresse IP du serveur dans l'entrée A de `jokko.live` et dans celle de `www.jokko.live`. Ne pas toucher aux entrées MX, SPF et NS. Si OVHcloud répond « User not granted for this request », la politique de l'utilisateur doit contenir la ressource **zone DNS** `jokko.live`, en plus du nom de domaine : ce sont deux ressources différentes.
 2. **Attendre** que les deux adresses mènent au serveur :
 
 ```bash
