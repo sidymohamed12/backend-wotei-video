@@ -1,6 +1,6 @@
 # 0021. WAF sur le serveur, adresse DuckDNS gardée
 
-Statut : accepté (27/12/2026). Sidy garde `jokko-app.duckdns.org`, plus facile à taper : CloudFront n'est pas mis en place.
+Statut : accepté (27/12/2026). Sidy garde `jokko-app.duckdns.org`, plus facile à taper : CloudFront n'est pas mis en place. L'adresse a changé ensuite : [ADR 0023](0023-domaine-jokko-live.md).
 
 ## Contexte
 

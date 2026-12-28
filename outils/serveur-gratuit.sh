@@ -31,7 +31,7 @@ creer_reglages() {
 # Créé par outils/serveur-gratuit.sh. Jamais commité. À garder : il contient tous les mots de passe du serveur.
 
 # ---- À remplir (docs/deploiement-gratuit.md) ----
-# Adresse du site, sans https://, par exemple jokko-test.duckdns.org
+# Adresse du site, sans https://, par exemple jokko.live
 API_DOMAINE=
 TURNSTILE_SITE_KEY=
 TURNSTILE_SECRET=
@@ -53,6 +53,8 @@ WAF_MODE=DetectionOnly
 # Serveur fermé derrière CloudFront : plages d'où il arrive, puis adresse directe à couper
 PROXY_PLAGE=
 ADRESSE_DIRECTE=
+# Autres adresses renvoyées vers le site, séparées par une virgule et une espace, par exemple www.jokko.live
+ADRESSES_REDIRIGEES=
 
 # ---- Déjà rempli ----
 # Codes à donner aux testeurs, séparés par des virgules
@@ -97,7 +99,7 @@ verifier_adresse() {
   ip=${SERVEUR#*@}
   vue=$(dig +short A "$1" | tail -1)
   if [ "$vue" != "$ip" ]; then
-    echo "$1 mène à « ${vue:-rien} » et non à $ip. Corrige l'adresse IP dans DuckDNS, puis attends une minute." >&2
+    echo "$1 mène à « ${vue:-rien} » et non à $ip. Corrige l'entrée A dans la zone DNS du domaine, puis attends sa prise en compte." >&2
     exit 1
   fi
 }
@@ -136,6 +138,9 @@ verifier_version "$FRONT"
 DOMAINE=$(valeur API_DOMAINE)
 DIRECTE=$(valeur ADRESSE_DIRECTE)
 verifier_adresse "${DIRECTE:-$DOMAINE}"
+for adresse in $(valeur ADRESSES_REDIRIGEES | tr ',' ' '); do
+  verifier_adresse "$adresse"
+done
 
 echo "1/5 Construction du site ($(git -C "$FRONT" log -1 --format='%h %s'))"
 (cd "$FRONT" && NG_APP_API_URL='' npm run build -- -c production > /dev/null)
