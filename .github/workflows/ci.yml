@@ -78,10 +78,23 @@ jobs:
           -e "ADRESSES_REDIRIGEES=www.jokko.localhost, http://www.jokko.localhost:8081"
           jokko-caddy:serveur caddy validate --config /etc/caddy/Caddyfile
 
+  # Surveillance extérieure et contrôle du serveur (ADR 0026).
+  surveillance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - run: node --test
+        working-directory: surveillance
+      - run: sh outils/deploiement/sante.test.sh
+
   # Chaque fusion dans preprod publie les images privées. Le serveur vient les chercher lui-même (ADR 0019).
   publier:
     if: github.event_name == 'push' && github.ref == 'refs/heads/preprod'
-    needs: [test, analyse-media, waf]
+    needs: [test, analyse-media, waf, surveillance]
     # Même processeur que le serveur.
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30

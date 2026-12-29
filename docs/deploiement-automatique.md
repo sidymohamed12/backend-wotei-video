@@ -23,7 +23,7 @@ JOKKO doit déjà tourner sur le serveur ([guide](deploiement-gratuit.md)).
 
 Le jeton va directement sur le serveur. Il ne passe ni par Git, ni par GitHub Actions.
 
-À relancer quand le jeton expire, ou quand `outils/deploiement/mise-a-jour.sh` change.
+À relancer quand le jeton expire, ou quand un fichier de `outils/deploiement/` change. La même commande installe le contrôle du serveur, lu par la [surveillance](surveillance.md).
 
 ## Suivre une mise en ligne
 

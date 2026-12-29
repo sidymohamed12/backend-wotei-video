@@ -49,6 +49,8 @@ ecrire_etat() {
 nouvelle_version() {
   image="$REGISTRE/$2:$VERSION"
   docker pull -q "$image" > /dev/null || return 1
+  # Preuve que GitHub répond et que le jeton est valable, lue par sante.sh.
+  touch maj/registre
   empreinte=$(docker image inspect -f '{{.Id}}' "$image")
   [ "$empreinte" != "$(cat "maj/$1.vu" 2> /dev/null || true)" ] || return 1
   conteneur=$(docker create "$image" rien) || return 1
