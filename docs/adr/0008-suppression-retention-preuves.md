@@ -2,7 +2,7 @@
 
 ## Statut
 
-proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy. Avis du juriste requis avant la phase B : ces durées sont des propositions techniques, pas un avis juridique.
+accepté (29/12/2026, une fois en ligne). Les preuves sont en base, pas dans un stockage objet. Avis du juriste requis avant la phase B : ces durées sont des propositions techniques, pas un avis juridique.
 
 ## Contexte
 

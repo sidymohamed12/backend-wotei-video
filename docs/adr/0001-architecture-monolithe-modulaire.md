@@ -2,7 +2,7 @@
 
 ## Statut
 
-proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy.
+accepté (29/12/2026, une fois en ligne). Écarts : le stockage objet n'a pas été construit, les preuves sont en base ; l'administration est une application à part ([ADR 0018](0018-administration-en-local-seulement.md)).
 
 ## Contexte
 

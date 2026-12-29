@@ -24,16 +24,18 @@ L'analyse calculait encore des images que l'application n'attendait plus. À 70 
 
 ## Relais vidéo Cloudflare
 
-Débit mesuré entre deux vrais navigateurs, avec une image animée de 640 × 480 : **1,78 Mbit/s par sens**. Le plan prévoyait 0,35, avec un mode économie qui n'a pas été construit : le site ne fixe aucun plafond.
+Le site ne fixait aucun plafond : **1,78 Mbit/s par sens**, cinq fois plus que prévu. L'image est maintenant plafonnée à 320 kbit/s (`DEBIT_IMAGE_MAX`, dans `appel-video.ts` du site), soit **0,37 Mbit/s** avec le son. C'est le débit prévu au plan.
 
-| | Aujourd'hui | Débit prévu au plan |
+| | Sans plafond | Avec le plafond |
 |---|---|---|
-| Un appel d'une heure | 1,6 Go | 0,35 Go |
-| Gratuit chaque mois (1 000 Go) | environ 620 heures d'appel | environ 2 900 heures |
-| Soit, à 20 minutes par personne et par jour | environ 125 visiteurs par jour | environ 580 visiteurs par jour |
-| 900 visiteurs par jour | environ 7 200 Go, soit 310 $ par mois | environ 1 560 Go, soit 28 $ par mois |
+| Image reçue | 640 × 480, 30 images par seconde | la même taille et la même fluidité, un peu moins de détails |
+| Un appel d'une heure | 1,6 Go | 0,33 Go |
+| Gratuit chaque mois (1 000 Go) | environ 620 heures d'appel | environ 3 000 heures |
+| Soit, à 20 minutes par personne et par jour | environ 125 visiteurs par jour | **environ 600 visiteurs par jour** |
+| 900 visiteurs par jour | environ 7 200 Go, soit 310 $ par mois | environ 1 500 Go, soit 25 $ par mois |
+| Forfait d'un visiteur, envoi et réception | 27 Mo par minute | 5,5 Mo par minute |
 
-Un visiteur dépense aussi environ 27 Mo de forfait par minute, en envoi et en réception. **À décider : plafonner le débit dans le site.** Un réseau faible consomme déjà moins, car le navigateur s'adapte.
+Mesuré entre deux vrais navigateurs Chromium, avec une image animée dessinée, pas une vraie caméra. Un visage qui bouge vite ou une pièce sombre peuvent perdre plus de détails.
 
 ## Crédits du processeur (AWS)
 

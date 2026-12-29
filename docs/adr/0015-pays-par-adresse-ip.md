@@ -1,6 +1,6 @@
 # 0015. Pays déduit de l'adresse IP, tous les pays ouverts
 
-Statut : proposé (26/12/2026). Depuis l'[ADR 0016](0016-bannissement-par-adresse-ip.md), une empreinte de l'adresse est enregistrée. Remplace, dans l'ADR 0005, le choix du pays et les files par pays.
+Statut : accepté (29/12/2026, une fois en ligne). Depuis l'[ADR 0016](0016-bannissement-par-adresse-ip.md), une empreinte de l'adresse est enregistrée. Remplace, dans l'ADR 0005, le choix du pays et les files par pays.
 
 ## Contexte
 

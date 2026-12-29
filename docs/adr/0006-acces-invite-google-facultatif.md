@@ -2,9 +2,9 @@
 
 ## Statut
 
-proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy. **Jetons et tickets remplacés par l'ADR 0013.**
+accepté (29/12/2026, une fois en ligne) pour l'accès invité, Turnstile et les invitations. **Jetons et tickets remplacés par l'ADR 0013.** La connexion Google et le genre déclaré n'ont pas été construits ; le genre déclaré est abandonné.
 
-**Interprétation à confirmer** : le message de Sidy « pas connexion facultatif » a été compris comme un accès en invité sans compte, avec une connexion facultative. Ce point doit être confirmé. L'e-mail est écarté, puisqu'au Sénégal tout le monde n'en a pas.
+L'e-mail est écarté, puisqu'au Sénégal tout le monde n'en a pas.
 
 ## Contexte
 
@@ -31,7 +31,7 @@ Sans compte, il faut pourtant de quoi faire tenir trois choses :
 **A**, avec Google facultatif. **C** est prévu comme renforcement en phase B.
 
 - **Création d'un invité** : `POST /api/v1/acces/visiteurs` avec :
-  - `{accepteReglesVersion, majeurDeclare: true, genreDeclare?, pays, jetonTurnstile, codeInvitation?}` ;
+  - `{accepteReglesVersion, majeurDeclare: true, pays, jetonTurnstile, codeInvitation?}` ;
   - le serveur crée un `visiteur` et un `appareil`, puis pose :
     - le cookie `appareil` : identifiant aléatoire signé HMAC, `HttpOnly; Secure; SameSite=Strict`, valable un an ;
     - le cookie de refresh `HttpOnly` (30 jours, schéma du skill) ;
