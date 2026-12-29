@@ -4,6 +4,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -26,13 +27,12 @@ public class CookieVisiteur {
     private final SignatureServeur signature;
 
     public ResponseCookie creer(UUID visiteurId) {
-        return ResponseCookie.from(NOM, visiteurId + "." + signer(visiteurId))
-                .httpOnly(true)
-                .secure(properties.cookieSecurise())
-                .sameSite("Strict")
-                .path("/")
-                .maxAge(properties.cookieDuree())
-                .build();
+        return construire(visiteurId + "." + signer(visiteurId), properties.cookieDuree());
+    }
+
+    /** Remplace le cookie par un autre, déjà expiré. */
+    public ResponseCookie effacer() {
+        return construire("", Duration.ZERO);
     }
 
     /** L'identifiant, seulement si la signature est exacte. */
@@ -52,6 +52,16 @@ public class CookieVisiteur {
         } catch (IllegalArgumentException exception) {
             return Optional.empty();
         }
+    }
+
+    private ResponseCookie construire(String valeur, Duration duree) {
+        return ResponseCookie.from(NOM, valeur)
+                .httpOnly(true)
+                .secure(properties.cookieSecurise())
+                .sameSite("Strict")
+                .path("/")
+                .maxAge(duree)
+                .build();
     }
 
     private String signer(UUID visiteurId) {

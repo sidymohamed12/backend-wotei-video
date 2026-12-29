@@ -9,3 +9,7 @@ Content-Type: application/json
   "reglesVersion": "2026-12-26",
   "majeurDeclare": true
 }
+
+### Effacer ses données (refusé pendant une suspension et 10 minutes après une rencontre)
+DELETE http://localhost:8080/api/v1/acces/visiteurs/moi
+X-XSRF-TOKEN: {{xsrf}}

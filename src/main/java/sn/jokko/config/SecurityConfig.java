@@ -100,6 +100,8 @@ public class SecurityConfig {
                                 StatistiquesController.BASE_PATH + StatistiquesController.EN_LIGNE).permitAll()
                         .requestMatchers(HttpMethod.POST, AccesController.BASE_PATH + AccesController.VISITEURS)
                         .permitAll()
+                        .requestMatchers(HttpMethod.DELETE, AccesController.BASE_PATH + AccesController.MOI)
+                        .permitAll()
                         .requestMatchers(HttpMethod.POST, ConnexionAdminController.BASE_PATH,
                                 ConnexionAdminController.BASE_PATH + ConnexionAdminController.CODES).permitAll()
                         .requestMatchers(CookieAdmin.CHEMIN + "/**").hasRole("ADMIN")

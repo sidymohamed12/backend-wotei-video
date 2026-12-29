@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -26,6 +27,7 @@ public interface AccesController {
 
     String BASE_PATH = "/api/v1/acces";
     String VISITEURS = "/visiteurs";
+    String MOI = VISITEURS + "/moi";
 
     String EXEMPLE_ENTREE = """
             {"reglesVersion": "2026-12-26", "majeurDeclare": true, "jetonTurnstile": "0.abc"}""";
@@ -79,4 +81,27 @@ public interface AccesController {
                     content = @Content(schema = @Schema(implementation = EntrerRequest.class),
                             examples = @ExampleObject(name = "Première visite", value = EXEMPLE_ENTREE)))
             @Valid @RequestBody EntrerRequest entree);
+
+    @Operation(summary = "Effacer ses données",
+            description = "Efface le visiteur, son adresse IP chiffrée et ses participations, puis retire son cookie. "
+                    + "Les signalements et les suspensions passées gardent leur durée habituelle. Rejouable. "
+                    + "L'en-tête X-XSRF-TOKEN est exigé.")
+    @ApiResponse(responseCode = "204", description = "Données effacées, ou visiteur déjà inconnu",
+            headers = @Header(name = HttpHeaders.SET_COOKIE, description = "Cookie du visiteur, expiré",
+                    schema = @Schema(type = "string")))
+    @ApiResponse(responseCode = "403", description = "Origine inconnue ou jeton CSRF absent",
+            content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                    schema = @Schema(implementation = ProblemDetailDoc.class)))
+    @ApiResponse(responseCode = "409",
+            description = "SUSPENSION_EN_COURS, ou RENCONTRE_RECENTE tant que l'autre personne peut encore signaler",
+            content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                    schema = @Schema(implementation = ProblemDetailDoc.class)))
+    @ApiResponse(responseCode = "429", description = "Trop de requêtes",
+            content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                    schema = @Schema(implementation = ProblemDetailDoc.class)))
+    @ApiResponse(responseCode = "503", description = "Service momentanément indisponible",
+            content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                    schema = @Schema(implementation = ProblemDetailDoc.class)))
+    @DeleteMapping(path = MOI)
+    ResponseEntity<Void> effacer(HttpServletRequest request);
 }

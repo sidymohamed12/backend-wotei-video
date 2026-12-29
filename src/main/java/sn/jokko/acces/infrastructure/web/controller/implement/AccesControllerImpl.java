@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import sn.jokko.acces.domain.command.EntrerCommand;
 import sn.jokko.acces.domain.command.EntrerCommand.Conditions;
 import sn.jokko.acces.domain.model.Visiteur;
+import sn.jokko.acces.domain.port.in.EffacerVisiteurUseCase;
 import sn.jokko.acces.domain.port.in.EntrerUseCase;
 import sn.jokko.acces.infrastructure.security.CookieVisiteur;
 import sn.jokko.acces.infrastructure.web.controller.AccesController;
@@ -23,6 +24,7 @@ import sn.jokko.shared.domain.port.out.LocalisationPort;
 public class AccesControllerImpl implements AccesController {
 
     private final EntrerUseCase entrer;
+    private final EffacerVisiteurUseCase effacer;
     private final CookieVisiteur cookie;
     private final AccesResponseFactory reponses;
     private final LocalisationPort localisation;
@@ -47,6 +49,15 @@ public class AccesControllerImpl implements AccesController {
                 entree.codeInvitation()));
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, cookie.creer(visiteur.id()).toString())
+                .build();
+    }
+
+    /** Lu dans le cookie et non dans le principal : effacer n'oblige pas à accepter d'abord de nouvelles règles. */
+    @Override
+    public ResponseEntity<Void> effacer(HttpServletRequest request) {
+        cookie.lire(request).ifPresent(effacer::effacer);
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, cookie.effacer().toString())
                 .build();
     }
 }
