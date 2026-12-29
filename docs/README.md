@@ -109,6 +109,7 @@ Une ADR explique un choix : le contexte, les options comparées, la décision et
 | [0019](adr/0019-deploiement-automatique.md) | Déploiement automatique : le serveur vient chercher les versions | accepté |
 | [0021](adr/0021-waf-et-serveur-ferme.md) | WAF Coraza sur le serveur, adresse DuckDNS gardée | accepté |
 | [0022](adr/0022-appel-vocal-et-video.md) | Appel vocal ou vidéo, passage en vidéo d'un commun accord | à valider |
+| [0023](adr/0023-domaine-jokko-live.md) | Adresse publique jokko.live | accepté |
 
 Une ADR validée passe au statut `accepté`. Si un choix change ensuite, on écrit une nouvelle ADR qui remplace l'ancienne.
 

@@ -147,6 +147,8 @@ Caddy est la seule porte d'entrée. Il obtient le certificat HTTPS de `API_DOMAI
 
 Sur le serveur gratuit, Caddy contient aussi un WAF (Coraza et règles OWASP) qui lit l'adresse, les en-têtes et le corps des requêtes. Réglages et vérification : [docs/waf-et-serveur-ferme.md](docs/waf-et-serveur-ferme.md).
 
+JOKKO est à https://jokko.live. Le changement d'adresse, étape par étape : [docs/domaine-jokko-live.md](docs/domaine-jokko-live.md).
+
 Le front et l'API doivent être sur le même domaine, par exemple `jokko.example` et `api.jokko.example`, avec `COOKIE_DOMAINE=jokko.example`. Sinon le navigateur n'envoie pas le cookie du visiteur (ADR 0013).
 
 `ACCES_CODES_INVITATION` limite l'entrée aux personnes qui ont un code. Laisser vide permet à l'administrateur de choisir : site ouvert à tous, ou réservé aux personnes qui ont un code créé depuis l'administration (ADR 0017). Turnstile (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`) est obligatoire.
