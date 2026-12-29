@@ -1,0 +1,21 @@
+# Réglages du serveur Caddy, communs aux deux installations. Rangé dans l'image, donc toujours à jour avec elle.
+order coraza_waf first
+# Avant le WAF : un abus est refusé sans le faire travailler.
+order rate_limit before coraza_waf
+servers {
+	# L'en-tête d'adresse n'est cru que s'il vient de ces plages, lu de droite à gauche : ce qu'un visiteur y a écrit
+	# lui-même est ignoré. Sans proxy réglé, elles ne correspondent à personne.
+	trusted_proxies static {$PROXY_PLAGE}
+	trusted_proxies_strict
+	client_ip_headers {$PROXY_ENTETE_IP:X-Forwarded-For}
+
+	# Contre les connexions lentes, qui occupent le serveur sans rien envoyer. Un WebSocket ouvert n'est pas concerné.
+	timeouts {
+		read_header 10s
+		read_body 30s
+		# Large : un téléphone sur un réseau faible doit pouvoir charger le site.
+		write 2m
+		idle 2m
+	}
+	max_header_size 32KB
+}

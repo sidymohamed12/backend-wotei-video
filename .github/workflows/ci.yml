@@ -64,6 +64,11 @@ jobs:
           docker run --rm -v "$PWD/docker/caddy-gratuit:/etc/caddy:ro"
           -e ADRESSE_DIRECTE=jokko.localhost -e PROXY_PLAGE=192.0.2.1/32 -e WAF_MODE=On -e LIMITE_PAR_IP=300
           jokko-caddy:serveur caddy validate --config /etc/caddy/Caddyfile
+      # Installation payante (docs/deploiement.md).
+      - run: >
+          docker run --rm -v "$PWD/docker/caddy:/etc/caddy:ro"
+          -e API_DOMAINE=api.jokko.localhost -e PROXY_PLAGE=192.0.2.1/32 -e WAF_MODE=On -e LIMITE_PAR_IP=300
+          jokko-caddy:serveur caddy validate --config /etc/caddy/Caddyfile
       # Avec des adresses redirigées, comme sur le serveur.
       - run: >
           docker run --rm -v "$PWD/docker/caddy-gratuit:/etc/caddy:ro"

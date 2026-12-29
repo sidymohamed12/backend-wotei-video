@@ -11,6 +11,9 @@ services:
       - no-new-privileges:true
 
   caddy:
+    # Essai court, protégé par un code d'invitation : Caddy sans WAF, rien à construire.
+    image: caddy:2-alpine
+    build: !reset null
     ports: !reset []
     volumes: !override
       - ./docker/caddy-essai:/etc/caddy:ro

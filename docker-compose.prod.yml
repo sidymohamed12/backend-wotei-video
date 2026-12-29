@@ -3,9 +3,19 @@ name: jokko
 
 services:
   caddy:
-    image: caddy:2-alpine
+    # Caddy avec le WAF Coraza et la limite par adresse IP (ADR 0021).
+    image: jokko-caddy:local
+    build: ./docker/caddy-waf
     environment:
       API_DOMAINE: ${API_DOMAINE:?domaine de l'API}
+      # Plages d'où arrive le proxy, séparées par des espaces. Vide : une plage réservée aux exemples, donc aucun proxy n'est cru.
+      PROXY_PLAGE: ${PROXY_PLAGE:-192.0.2.1/32}
+      # En-tête où le proxy écrit l'adresse du visiteur. Lu seulement s'il vient de PROXY_PLAGE.
+      PROXY_ENTETE_IP: ${PROXY_ENTETE_IP:-X-Forwarded-For}
+      # DetectionOnly note sans bloquer ; On bloque.
+      WAF_MODE: ${WAF_MODE:-DetectionOnly}
+      # Requêtes acceptées par adresse IP en 10 secondes, pour le site et l'API ensemble.
+      LIMITE_PAR_IP: ${LIMITE_PAR_IP:-300}
     ports:
       - "80:80"
       - "443:443"
