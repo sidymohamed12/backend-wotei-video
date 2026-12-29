@@ -1,6 +1,7 @@
 package sn.jokko.acces.infrastructure.config;
 
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
@@ -12,6 +13,7 @@ import org.springframework.validation.annotation.Validated;
  * @param reglesVersion    à changer quand les règles changent : chacun devra les accepter à nouveau
  * @param codesInvitation  vide = ouvert à tous
  * @param cookieSecret     clé de signature du cookie ; la changer déconnecte tout le monde
+ * @param visiteursAdressePartagee à partir de ce nombre de visiteurs en 24 h, une adresse IP n'est plus bannie (ADR 0025)
  */
 @Validated
 @ConfigurationProperties("app.acces")
@@ -20,7 +22,8 @@ public record AccesProperties(
         @NotNull List<String> codesInvitation,
         String cookieSecret,
         boolean cookieSecurise,
-        @NotNull Duration cookieDuree) {
+        @NotNull Duration cookieDuree,
+        @Min(2) int visiteursAdressePartagee) {
 
     private static final int SECRET_MIN = 32;
     private static final String VALEUR_EXEMPLE = "change-me";

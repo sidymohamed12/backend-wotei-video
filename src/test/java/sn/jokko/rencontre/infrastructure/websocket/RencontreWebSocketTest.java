@@ -102,9 +102,11 @@ class RencontreWebSocketTest {
     @BeforeEach
     void nettoyer() {
         redis.delete(redis.keys("jokko:*"));
-        // Tous les clients ont la même adresse IP : un bannissement toucherait les tests suivants.
+        // Tous les clients ont la même adresse IP : un bannissement toucherait les tests suivants, et l'adresse
+        // passerait pour celle d'un réseau partagé.
         jdbc.sql("DELETE FROM sanction").update();
         jdbc.sql("DELETE FROM signalement").update();
+        jdbc.sql("UPDATE visiteur SET ip_empreinte = NULL").update();
     }
 
     @AfterEach

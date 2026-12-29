@@ -48,6 +48,6 @@ class AccesPropertiesTest {
     }
 
     private static AccesProperties proprietes(List<String> codes, String secret) {
-        return new AccesProperties("2026-12-29", codes, secret, true, Duration.ofDays(365));
+        return new AccesProperties("2026-12-29", codes, secret, true, Duration.ofDays(365), 3);
     }
 }

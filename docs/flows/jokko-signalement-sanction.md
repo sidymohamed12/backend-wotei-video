@@ -128,7 +128,7 @@ sequenceDiagram
     B->>MO: POST /api/v1/signalements {rencontreId, motif}
     MO->>MO: enregistre avec les empreintes IP (A et B peuvent se recroiser, ADR 0020)
     MO-->>R: SignalementEnregistre : fin de la rencontre
-    MO->>MO: machines différentes en 24 h contre A ou son adresse IP ?
+    MO->>MO: machines différentes en 24 h contre A, ou son adresse IP si elle lui est propre (ADR 0025) ?
     alt seuil atteint
         MO-->>R: SanctionPrononcee
         R-->>A: moderation.suspendu {jusqua}, fermeture 4403
@@ -180,7 +180,7 @@ Atténuations :
 - Turnstile à la création de chaque invité ;
 - rate-limit par IP, avec des seuils larges à cause du CGNAT ;
 - un nouvel invité n'est jamais rapporteur fiable pendant 24 h ;
-- la sanction suit aussi l'adresse IP (ADR 0016).
+- la sanction suit aussi l'adresse IP (ADR 0016), sauf si l'adresse est celle d'un réseau partagé (ADR 0025).
 
 En phase B, il faudra un ancrage plus fort : numéro de téléphone, ou vérification d'âge (porte de la phase B dans le plan).
 

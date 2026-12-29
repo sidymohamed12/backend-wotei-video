@@ -27,6 +27,8 @@ app:
     cookie-secret: ${VISITEUR_COOKIE_SECRET:}
     cookie-securise: true
     cookie-duree: 365d
+    # Au-delà, l'adresse est celle d'un réseau partagé : le bannissement ne suit que le cookie (ADR 0025)
+    visiteurs-adresse-partagee: ${ADRESSE_PARTAGEE_VISITEURS:3}
   # Pays déduit de l'adresse IP (ADR 0015). ZZ : pays inconnu.
   localisation:
     obligatoire: true

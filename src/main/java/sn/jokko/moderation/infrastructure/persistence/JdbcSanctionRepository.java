@@ -96,13 +96,13 @@ public class JdbcSanctionRepository implements SanctionRepository, SuspensionPor
                 .update() == 1;
     }
 
-    /** Le visiteur lui-même, ou quiconque se connecte depuis l'adresse sanctionnée. */
+    /** Le visiteur lui-même, ou quiconque se connecte depuis l'adresse sanctionnée, si elle n'est pas partagée. */
     private JdbcClient.StatementSpec concernant(UUID visiteurId, String sql) {
         return jdbc.sql(sql.formatted(CONCERNE)).param(VISITEUR, visiteurId).param(IP, ip(visiteurId), Types.VARCHAR);
     }
 
     private String ip(UUID visiteurId) {
-        return adresses.empreinteDe(visiteurId).orElse(null);
+        return adresses.empreintePropre(visiteurId).orElse(null);
     }
 
     private static OffsetDateTime date(Instant instant) {
