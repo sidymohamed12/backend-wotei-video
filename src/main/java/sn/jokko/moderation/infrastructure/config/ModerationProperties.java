@@ -14,5 +14,7 @@ public record ModerationProperties(
         @NotNull Duration fenetre,
         @NotNull Duration memoire,
         @NotNull Duration dureeBannissement,
-        @NotNull Duration dureeGrave) {
+        @NotNull Duration dureeGrave,
+        @NotNull Duration conservationPreuves,
+        @NotNull Duration preavisPreuves) {
 }
