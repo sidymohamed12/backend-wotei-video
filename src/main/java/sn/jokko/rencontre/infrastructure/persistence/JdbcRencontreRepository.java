@@ -3,6 +3,7 @@ package sn.jokko.rencontre.infrastructure.persistence;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import sn.jokko.rencontre.domain.model.Participation;
 import sn.jokko.rencontre.domain.model.RaisonFin;
+import sn.jokko.rencontre.domain.model.RencontreOuverte;
 import sn.jokko.rencontre.domain.port.out.RencontreRepository;
 
 /** SQL direct : deux insertions et une mise à jour conditionnelle, sans objet à charger. */
@@ -76,6 +78,21 @@ public class JdbcRencontreRepository implements RencontreRepository {
                         VALUES (?, ?, ?, ?)""")
                 .params(participation.rencontreId(), participation.visiteurId(), participation.role().name(), debut)
                 .update();
+    }
+
+    @Override
+    public List<RencontreOuverte> ouvertesAvant(Instant date) {
+        return jdbc.sql("""
+                        SELECT r.id, r.demarree_le,
+                               array(SELECT p.visiteur_id FROM participant_rencontre p WHERE p.rencontre_id = r.id) AS participants
+                        FROM rencontre r WHERE r.terminee_le IS NULL AND r.demarree_le < ?
+                        ORDER BY r.demarree_le LIMIT 500""")
+                .param(date.atOffset(ZoneOffset.UTC))
+                .query((ligne, numero) -> new RencontreOuverte(
+                        ligne.getObject("id", UUID.class),
+                        ligne.getObject("demarree_le", OffsetDateTime.class).toInstant(),
+                        List.of((UUID[]) ligne.getArray("participants").getArray())))
+                .list();
     }
 
     @Override

@@ -42,6 +42,8 @@ app:
     duree-etat: 2m
     silence-max: ${RENCONTRE_SILENCE_MAX:30s}
     delai-reprise: 10s
+    # Recherche des rencontres que personne n'a reprises
+    delai-fermeture: PT1M
     duree-chat: 15m
     delai-retrouver: 10m
     recroiser-minutes: ${RENCONTRE_RECROISER_MINUTES:}

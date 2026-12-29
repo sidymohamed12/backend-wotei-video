@@ -1,5 +1,6 @@
 package sn.jokko.rencontre.domain.port.out;
 
+import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 import sn.jokko.rencontre.domain.model.Participation;
@@ -13,6 +14,9 @@ public interface FileAttentePort {
      * Vide si personne ou déjà en rencontre.
      */
     Optional<Participation> apparier(UUID visiteurId, Recherche recherche, UUID rencontreId);
+
+    /** Temps au bout duquel un visiteur sans signe de vie est oublié. */
+    Duration dureeEtat();
 
     void quitter(UUID visiteurId);
 
