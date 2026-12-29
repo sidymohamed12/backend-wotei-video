@@ -2,7 +2,7 @@
 
 ## Statut
 
-proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy. **Ticket d'ouverture remplacé par le cookie de l'ADR 0013.**
+accepté (29/12/2026, une fois en ligne). **Ticket d'ouverture remplacé par le cookie de l'ADR 0013.**
 
 ## Contexte
 

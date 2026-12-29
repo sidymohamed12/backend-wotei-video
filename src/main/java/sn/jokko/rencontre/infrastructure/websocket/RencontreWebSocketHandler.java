@@ -113,10 +113,14 @@ public class RencontreWebSocketHandler extends TextWebSocketHandler {
         }
     }
 
-    /** Le serveur ferme lui-même les connexions en s'arrêtant : les rencontres reprendront après son retour. */
+    /**
+     * Le serveur ferme lui-même les connexions en s'arrêtant : les rencontres reprendront après son retour. Le site,
+     * prévenu, attend plus longtemps qu'après une simple coupure.
+     */
     @EventListener(ContextClosedEvent.class)
     public void preparerArret() {
         serveurEnArret = true;
+        connexions.annoncerRedemarrage(properties.reprisePossible());
     }
 
     private void traiter(UUID visiteurId, String pays, MessageClient message) {

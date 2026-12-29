@@ -27,6 +27,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class ConnexionsVisiteurs implements NotificationRencontrePort, ConnexionsPort {
 
     public static final CloseStatus SUSPENDU = new CloseStatus(4403, "Suspendu");
+    public static final CloseStatus EFFACE = new CloseStatus(4401, "Visiteur effacé");
 
     private final Map<UUID, WebSocketSession> sessions = new ConcurrentHashMap<>();
     private final JsonMapper jsonMapper;
@@ -98,17 +99,32 @@ public class ConnexionsVisiteurs implements NotificationRencontrePort, Connexion
         envoyer(visiteurId, MessageServeur.de("moderation.signale", null, Map.of()));
     }
 
+    public void annoncerRedemarrage(Duration reprisePossible) {
+        MessageServeur annonce = MessageServeur.de(
+                "serveur.redemarrage", null, Map.of("reprisePossible", reprisePossible.toSeconds()));
+        sessions.keySet().forEach(visiteurId -> envoyer(visiteurId, annonce));
+    }
+
     @Override
     public void suspendre(UUID visiteurId, Instant fin) {
         envoyer(visiteurId, MessageServeur.de("moderation.suspendu", null, Map.of("jusqua", fin)));
+        fermer(visiteurId, SUSPENDU);
+    }
+
+    @Override
+    public void oublier(UUID visiteurId) {
+        fermer(visiteurId, EFFACE);
+    }
+
+    private void fermer(UUID visiteurId, CloseStatus raison) {
         WebSocketSession session = sessions.get(visiteurId);
         if (session == null) {
             return;
         }
         try {
-            session.close(SUSPENDU);
+            session.close(raison);
         } catch (IOException exception) {
-            log.warn("Connexion d'un visiteur suspendu mal fermée", exception);
+            log.warn("Connexion mal fermée, code {}", raison.getCode(), exception);
         }
     }
 

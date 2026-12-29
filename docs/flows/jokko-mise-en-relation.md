@@ -26,8 +26,8 @@ sequenceDiagram
     A->>WS: file.rejoindre {appel: VIDEO ou VOCAL}
     WS->>R: RejoindreFileUseCase(A)
     R->>RD: EVAL apparier.lua (A, file du type d'appel, K=50, rencontreId)
-    alt candidat B compatible (non bloqué, non sanctionné ; de préférence quelqu'un qu'on ne vient pas de quitter)
-        RD-->>R: B (préférence "Je suis" opposée si disponible)
+    alt candidat B compatible (non bloqué, non sanctionné, de préférence quelqu'un qu'on ne vient pas de quitter)
+        RD-->>R: B
         R->>PG: INSERT rencontre + 2 participant_rencontre
         Note over PG: UNIQUE (visiteur_id) WHERE quitte_le IS NULL
         WS-->>A: appariement.trouve {rencontreId, role: INITIATEUR, pays, pair:{pays}, modeMedia: RELAIS}
@@ -38,7 +38,7 @@ sequenceDiagram
     end
 ```
 
-Le pair est identifié par son **pays seulement**, déduit de son adresse IP ([ADR 0015](../adr/0015-pays-par-adresse-ip.md)). `pays` est celui du destinataire du message. Ni le genre déclaré ni l'identifiant du pair ne sont envoyés au client.
+Le pair est identifié par son **pays seulement**, déduit de son adresse IP ([ADR 0015](../adr/0015-pays-par-adresse-ip.md)). `pays` est celui du destinataire du message. L'identifiant du pair n'est jamais envoyé au client.
 
 ## 2. Négociation WebRTC, relais forcé et flou protecteur
 

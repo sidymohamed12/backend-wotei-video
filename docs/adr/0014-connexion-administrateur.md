@@ -1,6 +1,6 @@
 # 0014. Connexion de l'administrateur : mot de passe et code Telegram
 
-Statut : proposé (25/12/2026). Remplace « Google et TOTP » prévu au plan pour l'administration.
+Statut : accepté (29/12/2026, une fois en ligne). Remplace « Google et TOTP » prévu au plan pour l'administration.
 
 ## Contexte
 

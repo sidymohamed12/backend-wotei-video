@@ -1,6 +1,6 @@
 # 0016. Bannissement par adresse IP, après un nombre réglable de signalements
 
-Statut : accepté (26/12/2026, demandé par Sidy). Remplace, dans l'ADR 0007, la règle R2 (rapporteurs fiables), la graduation 24 h / 7 j / 30 j et le silence envers la personne signalée. Remplace, dans l'ADR 0015, « l'adresse n'est pas enregistrée ».
+Statut : accepté (26/12/2026, demandé par Sidy). Complété par l'[ADR 0025](0025-adresse-ip-partagee.md) : une adresse partagée n'est plus bannie. Remplace, dans l'ADR 0007, la règle R2 (rapporteurs fiables), la graduation 24 h / 7 j / 30 j et le silence envers la personne signalée. Remplace, dans l'ADR 0015, « l'adresse n'est pas enregistrée ».
 
 ## Contexte
 

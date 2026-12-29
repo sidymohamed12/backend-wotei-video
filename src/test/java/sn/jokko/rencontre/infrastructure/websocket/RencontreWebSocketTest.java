@@ -8,6 +8,7 @@ import java.net.InetAddress;
 import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
@@ -36,11 +37,13 @@ import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 import sn.jokko.acces.domain.model.Visiteur;
+import sn.jokko.acces.domain.port.in.EffacerVisiteurUseCase;
 import sn.jokko.acces.domain.port.out.VisiteurRepository;
 import sn.jokko.acces.infrastructure.security.CookieVisiteur;
 import sn.jokko.moderation.domain.command.SignalerCommand;
 import sn.jokko.moderation.domain.model.Motif;
 import sn.jokko.moderation.domain.port.in.SignalerUseCase;
+import sn.jokko.rencontre.infrastructure.config.RencontreProperties;
 import sn.jokko.shared.domain.port.out.AdresseVisiteurPort;
 import sn.jokko.support.TestContainers;
 import sn.jokko.support.Visiteurs;
@@ -53,7 +56,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Import(TestContainers.class)
 class RencontreWebSocketTest {
 
-    private static final String REGLES = "2026-12-26";
+    private static final String REGLES = "2026-12-29";
     private static final String FRONT = "https://front.test";
     private static final String REJOINDRE = "{\"v\":1,\"type\":\"file.rejoindre\"}";
     private static final String REJOINDRE_VOCAL =
@@ -81,6 +84,9 @@ class RencontreWebSocketTest {
     private CookieVisiteur cookies;
 
     @Autowired
+    private EffacerVisiteurUseCase effacer;
+
+    @Autowired
     private SignalerUseCase signaler;
 
     @Autowired
@@ -88,6 +94,12 @@ class RencontreWebSocketTest {
 
     @Autowired
     private AdresseVisiteurPort adresses;
+
+    @Autowired
+    private ConnexionsVisiteurs connexions;
+
+    @Autowired
+    private RencontreProperties properties;
 
     @LocalServerPort
     private int port;
@@ -98,9 +110,11 @@ class RencontreWebSocketTest {
     @BeforeEach
     void nettoyer() {
         redis.delete(redis.keys("jokko:*"));
-        // Tous les clients ont la même adresse IP : un bannissement toucherait les tests suivants.
+        // Tous les clients ont la même adresse IP : un bannissement toucherait les tests suivants, et l'adresse
+        // passerait pour celle d'un réseau partagé.
         jdbc.sql("DELETE FROM sanction").update();
         jdbc.sql("DELETE FROM signalement").update();
+        jdbc.sql("UPDATE visiteur SET ip_empreinte = NULL").update();
     }
 
     @AfterEach
@@ -158,6 +172,20 @@ class RencontreWebSocketTest {
         awa.fermer();
 
         assertThat(moussa.attendre(TERMINEE).path("data").path(RAISON).asString()).isEqualTo("PAIR_DECONNECTE");
+    }
+
+    /** Seulement l'annonce : un vrai arrêt couperait les autres tests. */
+    @Test
+    void should_announce_restart_to_everyone_connected() throws Exception {
+        mettreEnRelation();
+
+        connexions.annoncerRedemarrage(properties.reprisePossible());
+
+        for (Client client : List.of(awa, moussa)) {
+            assertThat(client.attendre("serveur.redemarrage").path("data").path("reprisePossible").asLong())
+                    .isPositive()
+                    .isLessThan(properties.dureeEtat().toSeconds());
+        }
     }
 
     @Test
@@ -277,6 +305,20 @@ class RencontreWebSocketTest {
         autreCookie.ouvrir(FRONT);
         autreCookie.attendre(SUSPENDU);
         assertThat(autreCookie.fermeture.get(5, TimeUnit.SECONDS).getCode()).as("même adresse IP").isEqualTo(4403);
+    }
+
+    @Test
+    void should_close_connection_of_erased_visitor() throws Exception {
+        UUID visiteurId = UUID.randomUUID();
+        visiteurs.enregistrer(new Visiteur(visiteurId, "SN", REGLES, Instant.now()));
+        awa.ouvrir(FRONT, CookieVisiteur.NOM + "=" + cookies.creer(visiteurId).getValue());
+        awa.envoyer(REJOINDRE);
+        awa.attendre("file.en-attente");
+
+        effacer.effacer(visiteurId);
+
+        assertThat(awa.fermeture.get(5, TimeUnit.SECONDS).getCode()).isEqualTo(4401);
+        assertThat(visiteurs.trouver(visiteurId)).isEmpty();
     }
 
     @Test

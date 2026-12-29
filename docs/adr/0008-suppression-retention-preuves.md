@@ -2,7 +2,7 @@
 
 ## Statut
 
-proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy. Avis du juriste requis avant la phase B : ces durées sont des propositions techniques, pas un avis juridique.
+accepté (29/12/2026, une fois en ligne). Les preuves sont en base, pas dans un stockage objet. Avis du juriste requis avant la phase B : ces durées sont des propositions techniques, pas un avis juridique.
 
 ## Contexte
 
@@ -15,9 +15,14 @@ proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy. Avis du juri
 
 Purges chaque nuit à 3 h 30 (`app.retention`) : visiteurs, rencontres (durée fixée par pays), signalements, sanctions, journal. Deux écarts avec le tableau :
 - un signalement qui a mené à une sanction part avec elle, 90 jours après sa fin, et non 6 mois : on garde moins longtemps ;
-- une preuve gelée n'a pas de limite automatique. Le réexamen à 2 ans reste à faire à la main.
+- une preuve gelée n'est jamais effacée toute seule. Depuis le 29/12/2026, les preuves gelées sont listées dans l'administration avec leur date limite, 2 ans après la dernière décision. Un rappel part sur Telegram chaque lundi, dès un mois avant. L'administrateur garde la preuve 2 ans de plus ou lève le gel ; elle suit alors la suppression automatique.
 
-Pas encore : effacement à la demande, journal de connexion, images.
+Effacement à la demande (`DELETE /api/v1/acces/visiteurs/moi`, 29/12/2026) : supprime le visiteur, l'empreinte de son adresse IP et ses participations, ferme sa connexion et retire son cookie. Trois écarts avec le tableau :
+- refusé pendant une suspension (`SUSPENSION_EN_COURS`) : effacer le cookie permettrait d'y échapper en changeant de réseau ;
+- refusé tant que l'autre personne peut encore signaler, soit 10 minutes après la rencontre (`RENCONTRE_RECENTE`) : sinon, le signalement ne trouverait plus personne ;
+- les signalements sans suite restent 30 jours, comme pour tout le monde.
+
+Pas encore : journal de connexion, images.
 
 ## Décision proposée
 

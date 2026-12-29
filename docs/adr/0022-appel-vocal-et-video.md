@@ -1,6 +1,6 @@
 # 0022. Appel vocal ou vidéo
 
-Statut : à valider par Sidy (27/12/2026).
+Statut : accepté (29/12/2026, une fois en ligne).
 
 ## Contexte
 

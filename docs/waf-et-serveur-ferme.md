@@ -14,8 +14,10 @@ flowchart LR
 | Partie | État |
 |---|---|
 | WAF, inspection du corps, contrôle de `X-Forwarded-For` | dans le projet, vérifiés en local |
-| Mise en ligne du WAF | à faire : fusion dans `dev`, puis `preprod` |
-| Adresse IP du serveur cachée | non : la zone DNS la publie |
+| Mise en ligne du WAF | en ligne, en observation (`DetectionOnly`) |
+| Passage en blocage | à faire, après lecture des journaux du serveur (partie 2). Prêt : essayé en local |
+| Installation payante | même WAF, mêmes limites |
+| Adresse IP du serveur cachée | non : la zone DNS la publie. Préparé : [tunnel Cloudflare](tunnel-cloudflare.md) |
 | CloudFront et fermeture du serveur | écarté le 27/12/2026 pour garder une adresse facile à taper ; partie 3 jamais essayée |
 
 ## Réglages
@@ -26,9 +28,10 @@ Dans `.env.serveur`, puis relancer `outils/serveur-gratuit.sh`.
 |---|---|---|
 | `WAF_MODE` | `DetectionOnly` note sans bloquer, `On` bloque | `DetectionOnly` |
 | `LIMITE_PAR_IP` | requêtes acceptées par adresse IP en 10 secondes, site et API ensemble. Au-delà : erreur 429 | `300` |
-| `PROXY_PLAGE` | plages d'où arrive CloudFront, séparées par des espaces. **Jamais `0.0.0.0/0`** | vide : aucun proxy n'est cru |
+| `PROXY_PLAGE` | plages d'où arrive le proxy, séparées par des espaces. **Jamais `0.0.0.0/0`** | vide : aucun proxy n'est cru |
+| `PROXY_ENTETE_IP` | en-tête où ce proxy écrit l'adresse du visiteur | `X-Forwarded-For` |
 | `ADRESSES_REDIRIGEES` | autres adresses renvoyées vers `API_DOMAINE`, séparées par une virgule et une espace | vide : aucune |
-| `ADRESSE_DIRECTE` | adresse servie sans CloudFront ; `http://ferme.invalid` pour la couper | `API_DOMAINE` |
+| `ADRESSE_DIRECTE` | adresse servie sans proxy ; `http://ferme.invalid` pour la couper | `API_DOMAINE` |
 
 ## Contre les abus
 
@@ -48,8 +51,17 @@ Contre un DDoS lancé depuis des milliers d'adresses, cela ne suffit pas : il fa
 2. Laisser le WAF observer quelques jours, puis lire ce qu'il aurait bloqué :
 
 ```bash
-ssh -i ~/.ssh/jokko ubuntu@ADRESSE_IP 'cd jokko && sudo docker compose --env-file .env -f docker-compose.prod.yml -f docker-compose.gratuit.yml logs caddy | grep -E "Anomaly Score Exceeded|sans en-tête JPEG"'
+./outils/lire-waf.sh ubuntu@ADRESSE_IP ~/.ssh/jokko
 ```
+
+Le résumé se fait sur le serveur : ni les adresses IP des visiteurs, ni leurs textes n'en sortent. Les journaux repartent de zéro quand Caddy est recréé.
+
+| Ce que dit le résumé | Que faire |
+|---|---|
+| Seulement « Autres adresses » (`/wp-login.php`, `/.env`…) | des robots : passer en blocage |
+| Une vraie route, avec des règles `941…`, `942…`, `932…` | sans doute une attaque. Comparer avec ce que cette route reçoit d'habitude |
+| `/api/v1/sanctions/{id}/contestations` | un visiteur a pu écrire un texte qui ressemble à du code. Voir plus bas |
+| `/api/v1/rencontres/{id}/images` | une vraie image refusée : ne pas passer en blocage, corriger la règle d'abord |
 
 ## 2. Passer en blocage
 
@@ -96,6 +108,17 @@ curl -k -m 10 https://ADRESSE_IP
 ```
 
 Pour revenir en arrière : rouvrir 80 et 443, et remettre les anciennes valeurs.
+
+## Contrôles faits en local le 29/12/2026, en blocage
+
+| Contrôle | Résultat |
+|---|---|
+| `verifier-waf.sh` sur les deux installations | conforme |
+| 53 textes de contestation et 53 notes d'administrateur, en français, anglais, portugais et arabe | 51 passent sur chaque route |
+| Entrée, appel vidéo, analyse d'images par deux vrais navigateurs | rien n'est bloqué |
+| 400 requêtes avec 400 adresses forgées, installation payante | comptées comme une seule adresse : 100 refusées |
+
+Les deux textes refusés contiennent `sleep(8h)` et « ; echo ». Un visiteur a peu de chances d'écrire cela, donc aucune règle n'est coupée. Si le résumé en montre de vrais, retirer la seule règle en cause (`932235` ou `942160`), pour le seul champ `texte` de cette route.
 
 ## Contrôles faits en local le 27/12/2026
 

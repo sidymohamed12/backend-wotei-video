@@ -2,7 +2,7 @@
 
 ## Statut
 
-proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy. L'avis du juriste sur le transfert hors du Sénégal est requis avant la phase B.
+**remplacé** : un serveur AWS à Stockholm, région donnée au plan gratuit ([déploiement gratuit](../deploiement-gratuit.md)), avec le site et l'API au même endroit, sans OVHcloud ni Netlify. L'avis du juriste sur le transfert hors du Sénégal reste requis avant la phase B.
 
 ## Contexte
 

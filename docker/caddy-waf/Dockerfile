@@ -8,3 +8,4 @@ RUN GOOS=$TARGETOS GOARCH=$TARGETARCH xcaddy build v2.11.9 \
 
 FROM caddy:2.11.9-alpine
 COPY --from=construction /caddy-waf /usr/bin/caddy
+COPY serveur.caddy protection.caddy /usr/share/jokko/

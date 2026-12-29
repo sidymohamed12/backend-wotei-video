@@ -4,7 +4,7 @@ Chat vidéo aléatoire en direct, pensé d'abord pour le Sénégal. Ce dépôt c
 
 ## État
 
-Deux visiteurs anonymes peuvent être mis en relation, se voir en vidéo, discuter et passer au suivant. Le serveur détecte la nudité, mais le vrai site n'envoie pas encore d'images. **Il n'y a pas de contrôle d'âge : ne pas ouvrir au public.** La suite est décrite dans `docs/plans/jokko-mvp.md`.
+Deux visiteurs anonymes peuvent être mis en relation, se voir en vidéo, discuter et passer au suivant. Le site envoie des images de la vidéo reçue, et le serveur y cherche un sexe visible. **Il n'y a pas de contrôle d'âge : ne pas ouvrir au public.** Ce qui est fait, abandonné ou à faire est dans `docs/plans/jokko-mvp.md`.
 
 | Feature | Rôle | État |
 |---|---|---|
@@ -73,8 +73,9 @@ Chaque personne peut signaler celle qu'elle vient de rencontrer. La personne sig
 | `SIGNALEMENTS_AVANT_BANNISSEMENT` | nombre de signalements, venus de machines différentes | 3 |
 | `SIGNALEMENTS_FENETRE_HEURES` | période où ils s'additionnent, en heures | 24 |
 | `BANNISSEMENT_HEURES` | durée du bannissement, en heures | 24 |
+| `ADRESSE_PARTAGEE_VISITEURS` | nombre de visiteurs en 24 h à partir duquel une adresse IP n'est plus bannie | 3 |
 
-Le bannissement suit l'adresse IP. Deux appareils sur le même Wi-Fi ont la même adresse : leurs signalements l'un contre l'autre ne comptent pas. **Pour essayer un bannissement, utiliser des réseaux différents.** Limites et raisons : [ADR 0016](docs/adr/0016-bannissement-par-adresse-ip.md).
+Le bannissement suit le cookie et l'adresse IP. Si plusieurs visiteurs se servent de cette adresse (réseau mobile, école), il ne suit que le cookie. Deux appareils sur le même Wi-Fi ont la même adresse : leurs signalements l'un contre l'autre ne comptent pas. **Pour essayer un bannissement, utiliser des réseaux différents.** Limites et raisons : [ADR 0016](docs/adr/0016-bannissement-par-adresse-ip.md) et [ADR 0025](docs/adr/0025-adresse-ip-partagee.md).
 
 ## Se recroiser et sévérité
 
@@ -147,7 +148,7 @@ Caddy est la seule porte d'entrée. Il obtient le certificat HTTPS de `API_DOMAI
 
 Sur le serveur gratuit, Caddy contient aussi un WAF (Coraza et règles OWASP) qui lit l'adresse, les en-têtes et le corps des requêtes. Réglages et vérification : [docs/waf-et-serveur-ferme.md](docs/waf-et-serveur-ferme.md).
 
-JOKKO est à https://jokko.live. Le changement d'adresse, étape par étape : [docs/domaine-jokko-live.md](docs/domaine-jokko-live.md).
+JOKKO est à https://jokko.live. Le changement d'adresse, étape par étape : [docs/domaine-jokko-live.md](docs/domaine-jokko-live.md). Pour cacher l'adresse du serveur, préparé mais pas en ligne : [docs/tunnel-cloudflare.md](docs/tunnel-cloudflare.md).
 
 Le front et l'API doivent être sur le même domaine, par exemple `jokko.example` et `api.jokko.example`, avec `COOKIE_DOMAINE=jokko.example`. Sinon le navigateur n'envoie pas le cookie du visiteur (ADR 0013).
 

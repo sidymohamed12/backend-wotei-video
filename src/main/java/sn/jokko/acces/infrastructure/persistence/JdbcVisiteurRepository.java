@@ -60,4 +60,9 @@ public class JdbcVisiteurRepository implements VisiteurRepository, PremiereVisit
                 .params(maintenant, visiteurId, maintenant.minusDays(1))
                 .update();
     }
+
+    @Override
+    public void supprimer(UUID visiteurId) {
+        jdbc.sql("DELETE FROM visiteur WHERE id = ?").param(visiteurId).update();
+    }
 }

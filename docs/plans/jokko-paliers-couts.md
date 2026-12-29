@@ -2,6 +2,8 @@
 
 Annexe de `docs/plans/jokko-mvp.md`.
 
+**Estimations du 25/12/2026.** L'hébergement a changé (AWS, sans OVHcloud ni Netlify), et le débit vidéo a été mesuré et plafonné : voir le [test de charge](../test-de-charge.md).
+
 - Le plafond de **900 utilisateurs actifs par jour** vient de Sidy.
 - Les autres usages (minutes par jour, durée d'une rencontre, part de l'heure de pointe) sont des **hypothèses**.
 - « Vérifié » : tarif lu sur une page officielle le 25/12/2026. « Estimé » : ordre de grandeur à confirmer.

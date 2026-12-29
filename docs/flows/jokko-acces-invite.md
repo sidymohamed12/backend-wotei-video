@@ -1,8 +1,6 @@
-# Flux prévu : accès invité, invitation de la phase A et connexion Google facultative
+# Flux : accès invité
 
-Ce flux est **à construire** (ADR 0006). Le parcours invité est une **interprétation à confirmer** par Sidy.
-
-## 1. Arrivée d'un invité
+Construit selon les ADR [0006](../adr/0006-acces-invite-google-facultatif.md) et [0013](../adr/0013-visiteur-par-cookie-signe.md). La connexion Google prévue au départ n'a pas été construite.
 
 ```mermaid
 sequenceDiagram
@@ -13,52 +11,30 @@ sequenceDiagram
     participant AC as acces
     participant PG as PostgreSQL
 
-    U->>U: écran d'accueil : règles, case "j'ai 18 ans ou plus", pays déduit de l'adresse IP, "Je suis" (facultatif)
-    U->>TS: défi invisible
+    U->>API: GET /api/v1/acces
+    API-->>U: version des règles, pays déduit de l'adresse IP, code d'invitation exigé ou non + cookie XSRF-TOKEN
+    U->>U: règles à accepter, case "j'ai 18 ans ou plus"
+    U->>TS: défi, seulement pour un nouveau visiteur
     TS-->>U: jetonTurnstile
-    U->>API: POST /api/v1/acces/visiteurs (Idempotency-Key) {accepteReglesVersion, majeurDeclare, genreDeclare?, jetonTurnstile, codeInvitation?}
-    API->>AC: CreerVisiteurUseCase (30 par heure et par IP, 5 par jour et par appareil)
-    AC->>TS: siteverify(jetonTurnstile)
-    alt mode INVITATION (phase A)
-        AC->>PG: UPDATE invitation SET utilisations = utilisations + 1 WHERE code_hmac = ? AND utilisations < max AND expire_le > now()
-        Note over AC: 0 ligne → 403 "invitation invalide"
+    U->>API: POST /api/v1/acces/visiteurs {reglesVersion, majeurDeclare, jetonTurnstile, codeInvitation?}
+    API->>AC: EntrerUseCase
+    AC->>AC: majorité déclarée, règles à jour, pays ouvert
+    alt nouveau visiteur
+        AC->>AC: code d'invitation accepté
+        AC->>TS: siteverify(jetonTurnstile)
+        AC->>PG: une utilisation de moins pour l'invitation
     end
-    AC->>AC: cookie appareil présent et valide ? sinon nouvel appareil
-    AC->>AC: SanctionActivePort(appareil) → 403 si sanction en cours
-    AC->>PG: INSERT visiteur (+ appareil)
-    API-->>U: 201 {accessToken 10 min} + Set-Cookie appareil (1 an) + refresh (30 j), tous deux HttpOnly, Secure, SameSite=Strict
+    AC->>PG: visiteur enregistré, son identifiant est gardé s'il est déjà connu
+    API-->>U: 204 + Set-Cookie visiteur (signé, 1 an, HttpOnly, Secure, SameSite=Strict)
 ```
 
-## 2. Connexion Google facultative, à tout moment
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant U as Navigateur
-    participant G as Google Identity Services
-    participant API as API REST
-    participant AC as acces
-
-    U->>G: "Continuer avec Google" (nonce généré par le serveur)
-    G-->>U: idToken
-    U->>API: POST /api/v1/acces/google {idToken, nonce} (Bearer visiteur)
-    API->>AC: LierGoogleUseCase
-    AC->>AC: vérifie signature (JWKS), iss, aud = GOOGLE_CLIENT_ID, exp, nonce
-    AC->>AC: HMAC(sub) : déjà lié ailleurs → fusion vers ce visiteur, sanctions conservées
-    AC->>AC: SanctionActivePort(sub) → 403 si sanction en cours
-    API-->>U: 200 {accessToken} (le visiteur est désormais "fiable", ADR 0007)
-```
-
-Rien d'autre n'est conservé que le HMAC du `sub`. Ni e-mail, ni nom, ni photo.
-
-## 3. Cas d'erreur
+L'invitation n'est comptée qu'après l'anti-robot : une vérification ratée ne l'use pas.
 
 | Cas | Réponse |
 |---|---|
-| Turnstile invalide | `403`, l'utilisateur est invité à réessayer |
-| Case 18 ans non cochée, ou règles non acceptées | `422` |
-| Pays fermé (tous sont ouverts depuis l'ADR 0015) | `422` |
-| Invitation invalide, épuisée ou expirée (phase A) | `403` |
-| Appareil ou `sub` sous sanction | `403` avec la date de fin et le lien de contestation |
-| Trop de créations | `429` + `Retry-After` |
-| Jeton Google invalide ou `nonce` rejoué | `401` |
+| Anti-robot refusé | `403 VERIFICATION_REFUSEE` |
+| Invitation invalide, épuisée ou expirée | `403 INVITATION_INVALIDE` |
+| Case 18 ans non cochée | `422 MAJORITE_REQUISE` |
+| Règles changées depuis l'affichage | `422 REGLES_PERIMEES` |
+| Pays fermé (tous sont ouverts depuis l'ADR 0015) | `422 PAYS_FERME` |
+| Trop de requêtes | `429` + `Retry-After` |

@@ -5,14 +5,51 @@ Annexes :
 - `docs/plans/jokko-paliers-couts.md` : dimensionnement pour 900 utilisateurs par jour et coûts ;
 - `docs/diagrams/jokko-system-design.md` : diagrammes d'architecture ;
 - `docs/flows/jokko-*.md` : flux prévus (accès, mise en relation, déconnexion, signalement) ;
-- `docs/adr/0001` à `0012` : toutes au statut `proposé`, sauf l'ADR 0011, `abandonné`.
+- [toutes les décisions et leur statut](../README.md#adr--décisions-darchitecture).
+
+## État au 29/12/2026
+
+Le site est en ligne sur `jokko.live`. Cette partie fait foi ; les suivantes sont la conception du 25/12/2026, gardée pour mémoire.
+
+**Fait**
+- entrée sans compte : règles, 18 ans déclarés, anti-robot, codes d'invitation, tous les pays ouverts ;
+- mise en relation aléatoire, appel vocal ou vidéo relayé, chat, Suivant et Arrêter ;
+- reprise après une coupure, et pendant une mise à jour du serveur ;
+- flou, analyse des images, signalement, suspension, contestation ;
+- administration séparée, utilisable en local : alertes, contestations, bannissements, invitations, statistiques, preuves gelées ;
+- effacement de ses données, nombre de personnes en ligne, pages légales en français et en anglais ;
+- déploiement automatique, WAF, [test de charge](../test-de-charge.md), débit vidéo plafonné ; surveillance codée, [à installer](../surveillance.md).
+
+**Abandonné**
+
+| Idée | À la place |
+|---|---|
+| « Je suis », genre déclaré | rien (Sidy, 29/12/2026) |
+| Offre premium | rien (ADR 0011) |
+| Application Android ou iPhone | le site, installable depuis le navigateur |
+| Wolof | anglais |
+| OVHcloud et Netlify | un seul serveur AWS à Stockholm |
+| Google et TOTP pour l'administrateur | mot de passe et code Telegram (ADR 0014) |
+| Choix du pays | pays déduit de l'adresse IP (ADR 0015) |
+| Suspensions de 24 h, 7 j puis 30 j | durée fixe et réglable, par adresse IP (ADR 0016) |
+| Analyse sur le téléphone | analyse par le serveur (ADR 0012) |
+| JWT et tickets | un cookie signé (ADR 0013) |
+
+**Reste à faire**
+- passer le WAF en blocage, après lecture des journaux ([guide](../waf-et-serveur-ferme.md)) ;
+- installer la surveillance ;
+- installer le [second serveur d'analyse](../second-serveur.md) ;
+- décider du [tunnel Cloudflare](../tunnel-cloudflare.md) ;
+- mesurer la latence du relais depuis Dakar ;
+- avant une ouverture au public : vérification d'âge, personne chargée des alertes graves, juriste et CDP ([conditions B1 à B7](jokko-conformite-moderation.md)).
+
+Pas commencé, sans décision : connexion Google, mode économie de data.
 
 ## 1. Objectif
 
 À la fin du MVP doit exister une **application web mobile (PWA)**, ouverte **24 h sur 24**, au format **OmeTV** :
 - « Démarrer », « Suivant » et « Arrêter » ;
 - choix du pays, avec seul le Sénégal actif ;
-- « Je suis » : genre déclaré, privé, jamais un filtre ;
 - vidéo aléatoire avec un **chat texte** à côté ;
 - signalement avec capture d'écran et messages ;
 - sanctions automatiques.
@@ -33,7 +70,7 @@ L'accès se fait **en invité, sans compte**, avec une **connexion Google facult
 
 | # | Exigence | MVP | Plus tard |
 |---|---|---|---|
-| F1 | Accueil : règles à accepter, case « j'ai 18 ans ou plus » (déclarative), pays, « Je suis » facultatif, Turnstile | ✔ | |
+| F1 | Accueil : règles à accepter, case « j'ai 18 ans ou plus » (déclarative), pays, Turnstile | ✔ | |
 | F2 | Connexion Google facultative, à tout moment | ✔ | |
 | F3 | Codes d'invitation, exigés en phase A | ✔ | |
 | F4 | Démarrer / Arrêter / Suivant, appariement aléatoire par pays (ADR 0005) | ✔ | |
@@ -68,18 +105,18 @@ L'accès se fait **en invité, sans compte**, avec une **connexion Google facult
 
 | # | Décision | ADR | Statut |
 |---|---|---|---|
-| D1 | Monolithe Spring Boot avec 3 features (`acces`, `rencontre`, `moderation`), PWA Angular, service Python interne | 0001 | À VALIDER |
-| D2 | **Relais TURN forcé** pour tous : IP masquée, environ 26 € par mois au maximum | 0002 | À VALIDER |
-| D3 | Cloudflare TURN, coturn en repli | 0003 | À VALIDER (payant au-delà de 1 000 Go) |
-| D4 | WebSocket natif, ticket à usage unique, chat relayé par le serveur | 0004 | À VALIDER |
-| D5 | Appariement Redis Lua + garde PostgreSQL ; « Je suis » comme préférence douce | 0005 | À VALIDER |
-| D6 | Invité + cookie d'appareil signé + Turnstile, Google facultatif, invitations en phase A | 0006 | À VALIDER (interprétation à confirmer) |
-| D7 | Modération automatique R0, R1, R2, graduation 24 h / 7 j / 30 j, protection contre les faux rapporteurs, contestation traitée par Sidy | 0007 | À VALIDER |
-| D8 | Rétention par agrégat, aucune suppression logique, gel des preuves | 0008 | À VALIDER (juriste en phase B) |
-| D9 | Un VPS OVH en France, Docker Compose, front sur Netlify | 0009 | À VALIDER |
-| D10 | Conventions de schéma (séquentielles, expand / contract, index) | 0010 | À VALIDER |
+| D1 | Monolithe Spring Boot avec 3 features (`acces`, `rencontre`, `moderation`), PWA Angular, service Python interne | 0001 | accepté |
+| D2 | **Relais TURN forcé** pour tous : IP masquée, environ 26 € par mois au maximum | 0002 | accepté |
+| D3 | Cloudflare TURN, coturn en repli | 0003 | accepté |
+| D4 | WebSocket natif, ticket à usage unique, chat relayé par le serveur | 0004 | accepté |
+| D5 | Appariement Redis Lua + garde PostgreSQL | 0005 | accepté |
+| D6 | Invité + cookie d'appareil signé + Turnstile, Google facultatif, invitations en phase A | 0006 | accepté |
+| D7 | Modération automatique R0, R1, R2, graduation 24 h / 7 j / 30 j, protection contre les faux rapporteurs, contestation traitée par Sidy | 0007 | accepté |
+| D8 | Rétention par agrégat, aucune suppression logique, gel des preuves | 0008 | accepté |
+| D9 | Un VPS OVH en France, Docker Compose, front sur Netlify | 0009 | remplacé : AWS |
+| D10 | Conventions de schéma (séquentielles, expand / contract, index) | 0010 | accepté |
 | D11 | Monétisation | 0011 | **abandonné** |
-| D12 | Service Python `analyse-media` (NudeNet, AGPL-3.0) avec un contrat prêt pour l'âge et l'OCR | 0012 | À VALIDER |
+| D12 | Service Python `analyse-media` (NudeNet, AGPL-3.0) avec un contrat prêt pour l'âge et l'OCR | 0012 | accepté |
 | D13 | **Porte de phase B** : ouverture au public bloquée tant que B1 à B7 ne sont pas remplis (annexe conformité, §2) | — | **Recommandation de l'architecte, non décidée par Sidy** |
 
 ## 3. Lots et tâches
@@ -88,7 +125,7 @@ Les tâches vont de l'intérieur vers l'extérieur. Branches selon `git-sidy`, P
 
 | n° | Tâche | Agent | Dépend de | Branche | Critère de fin |
 |---|---|---|---|---|---|
-| 1 | Maquette au format OmeTV : accueil (règles, 18 ans, pays, « Je suis »), écran vidéo + chat, Démarrer / Suivant / Arrêter, signalement, écran de sanction et de contestation, page d'administration | designer | — | `docs/maquette-ecran-video-chat` | Maquette et `DESIGN.md` validés par Sidy |
+| 1 | Maquette au format OmeTV : accueil (règles, 18 ans, pays), écran vidéo + chat, Démarrer / Suivant / Arrêter, signalement, écran de sanction et de contestation, page d'administration | designer | — | `docs/maquette-ecran-video-chat` | Maquette et `DESIGN.md` validés par Sidy |
 | 2 | Socle back-end (setup-projet, sécurité, Redis, V1 et V2, 3 compose avec le conteneur `analyse-media`, CI, `.env.example`) | backend-dev | — | `core/socle-backend` | Build et tests Testcontainers verts |
 | 3 | Socle front Angular 22 PWA (service worker, i18n fr et wo, états, thème) | frontend-dev | 1 | `core/socle-frontend` | `ng build` propre, bundle < 200 Ko |
 | 4 | Feature `acces` : invités, cookie d'appareil, Turnstile, invitations, Google, JWT invité, `/moi` (V3) | backend-dev | 2 | `feat/acces-invite-google` | Flux `jokko-acces-invite.md` testé, Swagger complet |
@@ -118,14 +155,14 @@ Tous les endpoints sont sous le préfixe `/api/v1`, les erreurs suivent le forma
 
 | Verbe et chemin | Requête | Réponse | Statuts |
 |---|---|---|---|
-| `POST /acces/visiteurs` | `{accepteReglesVersion, majeurDeclare, genreDeclare?, pays, jetonTurnstile, codeInvitation?}` | `{accessToken, expiresIn, visiteur:{id, pays}}` + cookies `appareil` et refresh | 201, 403, 422, 429 |
+| `POST /acces/visiteurs` | `{accepteReglesVersion, majeurDeclare, pays, jetonTurnstile, codeInvitation?}` | `{accessToken, expiresIn, visiteur:{id, pays}}` + cookies `appareil` et refresh | 201, 403, 422, 429 |
 | `POST /acces/google` | `{idToken, nonce}` (Bearer) | `{accessToken, expiresIn}` | 200, 401, 403 |
 | `GET /acces/google/nonce` | — | `{nonce}` | 200 |
 | `POST /auth/refresh` | cookie + `X-XSRF-TOKEN` | `{accessToken, expiresIn}` | 200, 401, 403 |
 | `POST /auth/logout` | cookie + `X-XSRF-TOKEN` | — | 204 |
-| `GET /moi` | — | `{id, pays, genreDeclare, googleLie, preferences}` | 200 |
-| `PATCH /moi` | `{genreDeclare?, preferences:{modeData, autoSuivant}}` | idem | 200, 422 |
-| `DELETE /moi` | — | — | 204 |
+| `GET /moi` | — | `{id, pays, googleLie, preferences}` | 200 |
+| `PATCH /moi` | `{preferences:{modeData, autoSuivant}}` | idem | 200, 422 |
+| `DELETE /acces/visiteurs/moi` | — | — | 204, 409 |
 | `POST /rtc/tickets` | — | `{ticket, expireDansSecondes: 30}` | 201, 403 (sanction) |
 | `GET /rtc/ice-servers` | — | `{iceServers, ttlSecondes, iceTransportPolicy: "relay"}` | 200, 429 |
 | `GET /statistiques/en-ligne` | — | `{enLigne}` (public, nombre exact, personnes en recherche ou en appel) | 200 |
@@ -170,7 +207,7 @@ Codes de fermeture : 4401 (ticket invalide), 4403 (sanction en cours), 4409 (une
 
 | Port ou événement | Fourni par | Consommé par |
 |---|---|---|
-| `VisiteurLookupPort` (pays, genre déclaré, appareil, ancienneté, Google lié, fiabilité) | acces | rencontre, moderation |
+| `VisiteurLookupPort` (pays, appareil, ancienneté, Google lié, fiabilité) | acces | rencontre, moderation |
 | `SanctionActivePort` (par ancre, cache Redis de 60 s invalidé après commit) | moderation | acces, rencontre |
 | `RencontreLookupPort` (participants, appareils, état, dates, chat) | rencontre | moderation |
 | `NotificationTempsReelPort` | shared/infrastructure/websocket | rencontre, moderation |
@@ -197,7 +234,7 @@ Le service interne Python est joint par `ClassifieurImagePort`, propre à `moder
 ### 5.2 Tables (colonnes clés, index de l'ADR 0010)
 
 - **`invitation`** : `id`, `code_hmac UNIQUE`, `utilisations_max`, `utilisations`, `expire_le`, `note`, `cree_le`. Une utilisation se consomme par un `UPDATE … WHERE utilisations < utilisations_max` atomique.
-- **`visiteur`** : `id uuid`, `google_sub_hmac` (nullable, `UNIQUE … WHERE NOT NULL`), `genre_declare` (HOMME / FEMME / NON_PRECISE), `pays FK`, `regles_version`, `majeur_declare_le`, `invitation_id FK` (index), `cree_le`, `dernier_vu` (index pour la purge), `version`.
+- **`visiteur`** : `id uuid`, `google_sub_hmac` (nullable, `UNIQUE … WHERE NOT NULL`), `pays FK`, `regles_version`, `majeur_declare_le`, `invitation_id FK` (index), `cree_le`, `dernier_vu` (index pour la purge), `version`.
 - **`appareil`** : `id uuid`, `cookie_hmac UNIQUE`, `visiteur_id FK` (index), `cree_le`, `dernier_vu`, `rencontres_valides` (rencontres de plus de 30 s), `penalites_fiabilite`, `abusif_jusqu_au`.
 - **`refresh_token`** : `id`, `visiteur_id FK` (index), `appareil_id FK`, `famille`, `hash UNIQUE`, `expire_le`, `revoque_le`.
 - **`journal_connexion`** : `id`, `visiteur_id`, `ip_chiffree`, `port_source`, `horodatage`, `evenement`. Index `(visiteur_id, horodatage)` et `(horodatage)`.
@@ -230,7 +267,7 @@ Entre features, les références se font par UUID sans `@ManyToOne`. Il n'y a au
   - purges : rejouables.
 - **Sécurité** :
   - rôles `VISITEUR` et `ADMIN`. L'administrateur se connecte par Google, avec son `sub` en liste blanche (`ADMIN_GOOGLE_SUBS`), plus TOTP ;
-  - l'identifiant et le genre du pair ne sont jamais exposés au client ;
+  - l'identifiant du pair n'est jamais exposé au client ;
   - le service Python n'est jamais exposé à Internet ;
   - les preuves sont chiffrées et ne s'ouvrent que par des URL présignées de 5 minutes, journalisées ;
   - les journaux ne contiennent ni IP en clair, ni chat, ni image.
@@ -275,7 +312,7 @@ Entre features, les références se font par UUID sans `@ManyToOne`. Il n'y a au
 1. Confirmes-tu « accès invité sans compte, Google facultatif » ?
 2. Acceptes-tu la porte de phase B (D13), ou assumes-tu une ouverture au public sans vérification d'âge ?
 3. Les règles de sanction R0, R1 et R2 (seuils, durées, définition du rapporteur fiable) te conviennent-elles ?
-4. « Je suis » : préférence douce d'appariement, ou simple information stockée ?
+4. ~~« Je suis »~~ : abandonné le 29/12/2026.
 5. Relais forcé pour tous (IP masquée, environ 26 € par mois au maximum) : d'accord ?
 6. Le service Python est-il codé par `backend-dev` ?
 7. Alerte grave : par e-mail ou par Telegram ?
@@ -283,8 +320,10 @@ Entre features, les références se font par UUID sans `@ManyToOne`. Il n'y a au
 
 ## 8. Prompts prêts à donner
 
+**Déjà utilisés, ne pas les relancer.** Ils décrivent la conception d'origine.
+
 - **1** — « Utilise l'agent designer pour concevoir la maquette mobile-first de `jokko` au format OmeTV. Écrans attendus :
-  - accueil : règles, case 18 ans, choix du pays (SN), « Je suis » facultatif, « Continuer avec Google » facultatif, code d'invitation en phase A ;
+  - accueil : règles, case 18 ans, choix du pays (SN), « Continuer avec Google » facultatif, code d'invitation en phase A ;
   - écran vidéo, avec un chat texte à côté sur ordinateur et dessous sur mobile, les boutons Démarrer, Suivant et Arrêter, Signaler, le mode data et un compteur ;
   - vidéo floutée tant qu'elle n'est pas jugée sûre, avec « Afficher quand même » ;
   - écrans de sanction et de contestation ;
@@ -312,7 +351,7 @@ Entre features, les références se font par UUID sans `@ManyToOne`. Il n'y a au
 - **5** — « Utilise l'agent reviewer, puis l'agent security-reviewer, pour relire `core/socle-backend` et `feat/acces-invite-google` : cookie d'appareil, Turnstile, Google, rate-limit derrière le CGNAT. »
 - **6** — « Utilise l'agent backend-dev pour la passerelle WebSocket de l'ADR 0004 dans `shared/infrastructure/websocket` (ticket à usage unique, `Origin`, heartbeat, une socket par visiteur, codes 4401, 4403, 4409 et 4429, `NotificationTempsReelPort`). Branche `core/websocket-passerelle`. »
 - **7** — « Utilise l'agent backend-dev pour la feature `rencontre`, selon les ADR 0002, 0004 et 0005 et les flux de mise en relation et de déconnexion :
-  - V4, `apparier.lua` avec la préférence « Je suis », garde PostgreSQL ;
+  - V4, `apparier.lua`, garde PostgreSQL ;
   - relais `rtc.*` et `chat.*` réservé aux participants, filtre du chat, `chat:{rencontreId}` pendant 15 minutes ;
   - Suivant et Arrêter, reprise, blocages R0 ;
   - `/rtc/ice-servers` (Cloudflare, `relay`) ;
@@ -364,3 +403,4 @@ Entre features, les références se font par UUID sans `@ManyToOne`. Il n'y a au
 | 25/12/2026 | Modération, première partie : signalement, blocage, sanctions R2 et contestation (`V5__moderation.sql`). Blocage par visiteur seulement, copie du chat en base plutôt qu'en S3 | Suite du bloc 2 ; un cookie = un visiteur (ADR 0013). Durées 24 h, 7 j et 30 j reprises de l'ADR 0007, à confirmer par Sidy |
 | 25/12/2026 | Administration côté serveur : alertes, contestations, purges (`V6__administration.sql`). Connexion par mot de passe et code Telegram au lieu de Google et TOTP. Pas de routes `/admin/invitations` ni `/admin/preuves` : codes dans la configuration, gel décidé au traitement | Telegram choisi par Sidy ; ADR 0014 |
 | 26/12/2026 | Application renommée de wotei-video en **JOKKO**, package `sn.jokko` | Demande de Sidy |
+| 29/12/2026 | État séparé en fait, abandonné et reste à faire. « Je suis » abandonné. Décisions appliquées passées au statut accepté | Demandes de Sidy, issues 53 et 57 |

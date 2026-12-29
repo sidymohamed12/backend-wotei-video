@@ -14,4 +14,7 @@ public interface VisiteurRepository {
 
     /** Retient que ce visiteur est encore actif, une fois par jour au plus. */
     void marquerVisite(UUID visiteurId, Instant date);
+
+    /** Sans effet s'il n'existe plus. */
+    void supprimer(UUID visiteurId);
 }

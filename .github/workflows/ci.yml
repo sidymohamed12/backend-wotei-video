@@ -64,17 +64,42 @@ jobs:
           docker run --rm -v "$PWD/docker/caddy-gratuit:/etc/caddy:ro"
           -e ADRESSE_DIRECTE=jokko.localhost -e PROXY_PLAGE=192.0.2.1/32 -e WAF_MODE=On -e LIMITE_PAR_IP=300
           jokko-caddy:serveur caddy validate --config /etc/caddy/Caddyfile
+      # Installation payante (docs/deploiement.md).
+      - run: >
+          docker run --rm -v "$PWD/docker/caddy:/etc/caddy:ro"
+          -e API_DOMAINE=api.jokko.localhost -e PROXY_PLAGE=192.0.2.1/32 -e WAF_MODE=On -e LIMITE_PAR_IP=300
+          jokko-caddy:serveur caddy validate --config /etc/caddy/Caddyfile
       # Avec des adresses redirigées, comme sur le serveur.
       - run: >
           docker run --rm -v "$PWD/docker/caddy-gratuit:/etc/caddy:ro"
           -e ADRESSE_DIRECTE=jokko.localhost -e PROXY_PLAGE=192.0.2.1/32 -e WAF_MODE=On -e LIMITE_PAR_IP=300
           -e API_DOMAINE=jokko.localhost -e "ADRESSES_REDIRIGEES=www.jokko.localhost, ancien.localhost"
           jokko-caddy:serveur caddy validate --config /etc/caddy/Caddyfile
+      # Pendant le passage derrière le tunnel Cloudflare (docs/tunnel-cloudflare.md).
+      - run: >
+          docker run --rm -v "$PWD/docker/caddy-gratuit:/etc/caddy:ro"
+          -e ADRESSE_DIRECTE=jokko.localhost -e PROXY_PLAGE=10.203.0.4/32 -e PROXY_ENTETE_IP=Cf-Connecting-Ip
+          -e WAF_MODE=On -e LIMITE_PAR_IP=300 -e API_DOMAINE=jokko.localhost
+          -e "ADRESSES_REDIRIGEES=www.jokko.localhost, http://www.jokko.localhost:8081"
+          jokko-caddy:serveur caddy validate --config /etc/caddy/Caddyfile
+
+  # Surveillance extérieure et contrôle du serveur (ADR 0026).
+  surveillance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - run: node --test
+        working-directory: surveillance
+      - run: sh outils/deploiement/sante.test.sh
 
   # Chaque fusion dans preprod publie les images privées. Le serveur vient les chercher lui-même (ADR 0019).
   publier:
     if: github.event_name == 'push' && github.ref == 'refs/heads/preprod'
-    needs: [test, analyse-media, waf]
+    needs: [test, analyse-media, waf, surveillance]
     # Même processeur que le serveur.
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30

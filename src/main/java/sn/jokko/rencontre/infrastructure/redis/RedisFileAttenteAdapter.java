@@ -69,6 +69,11 @@ public class RedisFileAttenteAdapter implements FileAttentePort {
     }
 
     @Override
+    public Duration dureeEtat() {
+        return properties.dureeEtat();
+    }
+
+    @Override
     public void quitter(UUID visiteurId) {
         redis.execute(QUITTER, List.of(ETAT + visiteurId, FILES.get(TypeAppel.VIDEO), FILES.get(TypeAppel.VOCAL)), visiteurId.toString());
     }

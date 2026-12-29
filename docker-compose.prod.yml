@@ -3,9 +3,19 @@ name: jokko
 
 services:
   caddy:
-    image: caddy:2-alpine
+    # Caddy avec le WAF Coraza et la limite par adresse IP (ADR 0021).
+    image: jokko-caddy:local
+    build: ./docker/caddy-waf
     environment:
       API_DOMAINE: ${API_DOMAINE:?domaine de l'API}
+      # Plages d'où arrive le proxy, séparées par des espaces. Vide : une plage réservée aux exemples, donc aucun proxy n'est cru.
+      PROXY_PLAGE: ${PROXY_PLAGE:-192.0.2.1/32}
+      # En-tête où le proxy écrit l'adresse du visiteur. Lu seulement s'il vient de PROXY_PLAGE.
+      PROXY_ENTETE_IP: ${PROXY_ENTETE_IP:-X-Forwarded-For}
+      # DetectionOnly note sans bloquer ; On bloque.
+      WAF_MODE: ${WAF_MODE:-DetectionOnly}
+      # Requêtes acceptées par adresse IP en 10 secondes, pour le site et l'API ensemble.
+      LIMITE_PAR_IP: ${LIMITE_PAR_IP:-300}
     ports:
       - "80:80"
       - "443:443"
@@ -49,7 +59,9 @@ services:
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?}
       TURNSTILE_SECRET: ${TURNSTILE_SECRET:?}
       ADMIN_MOT_DE_PASSE_HASH: ${ADMIN_MOT_DE_PASSE_HASH:?}
-      ANALYSE_MEDIA_URL: http://analyse-media:8000
+      ANALYSE_MEDIA_URL: ${ANALYSE_MEDIA_URL:-http://analyse-media:8000}
+      # Avec un second serveur (docs/second-serveur.md), celui-ci reprend les images si l'autre tombe.
+      ANALYSE_MEDIA_URL_SECOURS: http://analyse-media:8000
       ANALYSE_MEDIA_TOKEN: ${ANALYSE_MEDIA_TOKEN:?}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:?}
@@ -64,6 +76,7 @@ services:
       SIGNALEMENTS_AVANT_BANNISSEMENT: ${SIGNALEMENTS_AVANT_BANNISSEMENT:-3}
       SIGNALEMENTS_FENETRE_HEURES: ${SIGNALEMENTS_FENETRE_HEURES:-24}
       BANNISSEMENT_HEURES: ${BANNISSEMENT_HEURES:-24}
+      ADRESSE_PARTAGEE_VISITEURS: ${ADRESSE_PARTAGEE_VISITEURS:-3}
       # Seul Caddy est cru quand il annonce l'adresse d'un visiteur.
       PROXY_INTERNE: 10.203.0.2/32
     # Aucun port publié : seul Caddy y accède.

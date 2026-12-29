@@ -44,14 +44,27 @@ Le code de fermeture de la socket décide.
 | 4000 | le navigateur abandonne une connexion muette pour en ouvrir une autre | reprise possible |
 | 1000, 1001, 1005 | arrêt demandé, onglet fermé, page rechargée | fin immédiate |
 | 4409 | même visiteur ouvert ailleurs | la nouvelle connexion décide |
+| 4401 | la personne a effacé ses données depuis la page de confidentialité | fin immédiate, le site revient aux conditions |
 | 4429 | trop de messages | fin immédiate |
 
 Le navigateur ne voit pas toujours qu'une connexion est morte. Le client envoie donc un ping toutes les 10 s, et abandonne la connexion sans réponse sous 3 s.
 
 ## 3. Redémarrage du serveur
 
-En s'arrêtant, le serveur ferme les sockets sans toucher aux rencontres, dont l'état reste 2 min dans Redis. Chaque client réessaie pendant 30 s, puis envoie `session.reprendre`. Le premier revenu lance le délai de 10 s de l'autre.
+En s'arrêtant, le serveur envoie `serveur.redemarrage {reprisePossible}` à tout le monde, puis ferme les sockets sans toucher aux rencontres, dont l'état reste 2 min dans Redis. Chaque client réessaie toutes les 1 à 2 s pendant `reprisePossible` secondes (105 s), au lieu des 30 s d'une simple coupure, puis envoie `session.reprendre`. Le premier revenu lance le délai de 10 s de l'autre. La page affiche « JOKKO se met à jour. Votre appel continue. »
+
+Une panne brutale n'envoie pas l'annonce : le client s'arrête alors après 30 s, comme pour une coupure du réseau.
+
+Mesuré le 29/12/2026, avec deux navigateurs et la pile de production sur un ordinateur, relais vidéo coupé (vidéo en direct) :
+
+| Arrêt de l'API | Avant | Après |
+|---|---|---|
+| 6 s | reprise en 6 s, image jamais coupée | pareil |
+| environ 35 s | **appel perdu à 30 s** pour les deux personnes | non mesuré, couvert par la ligne suivante |
+| 52 s | perdu | reprise en 52 s, image jamais coupée |
+
+Pendant l'arrêt, l'analyse d'image ne répond pas : une image déjà visible le reste, une image cachée reste cachée. Les messages écrits et la recherche attendent le retour.
 
 Les délais sont en mémoire, comme les connexions, car il n'y a qu'une instance (ADR 0004). Avec plusieurs instances, ils devraient passer dans Redis.
 
-Limite connue : si aucun des deux ne revient, la rencontre reste ouverte en base jusqu'à la prochaine rencontre de l'un d'eux.
+Si aucun des deux ne revient, plus aucune minuterie ne termine la rencontre. Une tâche la cherche donc chaque minute (`app.rencontre.delai-fermeture`) : ouverte en base, mais plus connue de Redis pour aucun des deux. Elle est fermée avec la raison `ERREUR_SERVEUR`, à l'heure du dernier signe de vie possible, soit 2 min plus tôt. Un appel en cours n'est jamais touché.

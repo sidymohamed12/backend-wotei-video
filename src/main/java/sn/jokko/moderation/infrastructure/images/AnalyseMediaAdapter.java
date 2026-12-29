@@ -4,11 +4,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import sn.jokko.moderation.domain.exception.ImageInvalideException;
 import sn.jokko.moderation.domain.port.out.ClassifieurImagePort;
-import sn.jokko.moderation.infrastructure.config.ImagesProperties;
 import sn.jokko.shared.domain.exception.IndisponibleException;
 
 /** Appelle le service Python interne (ADR 0012). S'il ne répond pas, aucune sanction n'est prise. */
@@ -19,8 +19,8 @@ public class AnalyseMediaAdapter implements ClassifieurImagePort {
 
     private final RestClient client;
 
-    public AnalyseMediaAdapter(RestClient.Builder builder, ImagesProperties properties) {
-        this.client = builder.baseUrl(properties.url()).defaultHeader(ENTETE_JETON, properties.jeton()).build();
+    public AnalyseMediaAdapter(RestClient.Builder builder, String url, String jeton) {
+        this.client = builder.baseUrl(url).defaultHeader(ENTETE_JETON, jeton).build();
     }
 
     @Override
@@ -40,6 +40,9 @@ public class AnalyseMediaAdapter implements ClassifieurImagePort {
                 throw new ImageInvalideException();
             }
             throw indisponible("refus " + exception.getStatusCode().value());
+        } catch (HttpServerErrorException.ServiceUnavailable exception) {
+            log.warn("Analyse d'image surchargée");
+            throw new AnalyseSurchargeeException();
         } catch (RestClientException exception) {
             throw indisponible(exception.getClass().getSimpleName());
         }

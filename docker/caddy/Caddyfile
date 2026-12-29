@@ -1,9 +1,17 @@
-# Seule porte d'entrée du serveur. Le certificat HTTPS est obtenu et renouvelé tout seul.
+# Seule porte d'entrée du serveur payant : l'API seule, derrière le même WAF que le serveur gratuit (ADR 0021).
+# Le certificat HTTPS est obtenu et renouvelé tout seul.
+{
+	import /usr/share/jokko/serveur.caddy
+}
+
 {$API_DOMAINE} {
-	# Caddy remplace X-Forwarded-For reçu d'un client : personne ne peut choisir son adresse IP.
+	import /usr/share/jokko/protection.caddy
+
 	@api path /api/* /ws/*
 	handle @api {
 		reverse_proxy app:8080 {
+			# Une seule adresse, déjà vérifiée : un visiteur ne peut pas choisir la sienne.
+			header_up X-Forwarded-For {client_ip}
 			# Une nouvelle configuration ne coupe pas les appels en cours.
 			stream_close_delay 5m
 		}

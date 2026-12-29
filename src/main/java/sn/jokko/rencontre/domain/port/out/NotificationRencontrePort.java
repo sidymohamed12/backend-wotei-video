@@ -29,4 +29,7 @@ public interface NotificationRencontrePort {
     void suspendre(UUID visiteurId, Instant fin);
 
     void rencontreTerminee(UUID visiteurId, UUID rencontreId, RaisonAnnoncee raison);
+
+    /** Ferme sa connexion : ce visiteur n'existe plus. */
+    void oublier(UUID visiteurId);
 }

@@ -53,7 +53,7 @@ public class JdbcSignalementRepository implements SignalementRepository {
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON CONFLICT (rencontre_id, auteur_id) DO NOTHING""")
                 .params(signalement.id(), signalement.rencontreId(), signalement.auteurId(), signalement.cibleId(),
-                        ip(signalement.auteurId()), ip(signalement.cibleId()),
+                        adresses.empreinteDe(signalement.auteurId()).orElse(null), ipPropre(signalement.cibleId()),
                         signalement.motif().name(), signalement.auteurFiable(), signalement.noteImage(),
                         signalement.motif().grave(), date(signalement.creeLe()))
                 .update();
@@ -88,14 +88,15 @@ public class JdbcSignalementRepository implements SignalementRepository {
                         WHERE (cible_id = :cible OR cible_ip = :ip) AND cree_le > :apres
                           AND (auteur_ip = cible_ip) IS NOT TRUE""")
                 .param("cible", cibleId)
-                .param("ip", ip(cibleId), Types.VARCHAR)
+                .param("ip", ipPropre(cibleId), Types.VARCHAR)
                 .param("apres", date(apres))
                 .query((ligne, numero) -> new Temoins(ligne.getLong(1), ligne.getLong(2)))
                 .single();
     }
 
-    private String ip(UUID visiteurId) {
-        return adresses.empreinteDe(visiteurId).orElse(null);
+    /** Une adresse partagée n'est pas enregistrée pour la cible : les signalements de ses voisins s'ajouteraient. */
+    private String ipPropre(UUID visiteurId) {
+        return adresses.empreintePropre(visiteurId).orElse(null);
     }
 
     private void ajouterMessage(UUID signalementId, int rang, MessageChat message) {

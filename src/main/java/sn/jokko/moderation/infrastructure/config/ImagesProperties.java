@@ -12,12 +12,18 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties("app.images")
 public record ImagesProperties(
         @NotBlank String url,
+        String urlSecours,
         @NotBlank String jeton,
         @NotNull Duration delaiAppel,
         double seuilFlou,
         double seuilNudite,
         int temoinsMinimum,
         @Positive int parMinute) {
+
+    /** Un second serveur fait l'analyse, et celui-ci la reprend s'il tombe (docs/second-serveur.md). */
+    public boolean avecSecours() {
+        return urlSecours != null && !urlSecours.isBlank() && !urlSecours.equals(url);
+    }
 
     @Override
     public String toString() {
