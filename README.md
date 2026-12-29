@@ -147,7 +147,7 @@ Caddy est la seule porte d'entrée. Il obtient le certificat HTTPS de `API_DOMAI
 
 Sur le serveur gratuit, Caddy contient aussi un WAF (Coraza et règles OWASP) qui lit l'adresse, les en-têtes et le corps des requêtes. Réglages et vérification : [docs/waf-et-serveur-ferme.md](docs/waf-et-serveur-ferme.md).
 
-JOKKO est à https://jokko.live. Le changement d'adresse, étape par étape : [docs/domaine-jokko-live.md](docs/domaine-jokko-live.md).
+JOKKO est à https://jokko.live. Le changement d'adresse, étape par étape : [docs/domaine-jokko-live.md](docs/domaine-jokko-live.md). Pour cacher l'adresse du serveur, préparé mais pas en ligne : [docs/tunnel-cloudflare.md](docs/tunnel-cloudflare.md).
 
 Le front et l'API doivent être sur le même domaine, par exemple `jokko.example` et `api.jokko.example`, avec `COOKIE_DOMAINE=jokko.example`. Sinon le navigateur n'envoie pas le cookie du visiteur (ADR 0013).
 

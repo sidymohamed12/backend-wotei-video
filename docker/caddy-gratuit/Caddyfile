@@ -4,11 +4,11 @@
 	# Avant le WAF : un abus est refusé sans le faire travailler.
 	order rate_limit before coraza_waf
 	servers {
-		# X-Forwarded-For n'est cru que s'il vient de ces plages, lu de droite à gauche : ce qu'un visiteur y a écrit
+		# L'en-tête d'adresse n'est cru que s'il vient de ces plages, lu de droite à gauche : ce qu'un visiteur y a écrit
 		# lui-même est ignoré. Sans proxy réglé, elles ne correspondent à personne.
 		trusted_proxies static {$PROXY_PLAGE}
 		trusted_proxies_strict
-		client_ip_headers X-Forwarded-For
+		client_ip_headers {$PROXY_ENTETE_IP:X-Forwarded-For}
 
 		# Contre les connexions lentes, qui occupent le serveur sans rien envoyer. Un WebSocket ouvert n'est pas concerné.
 		timeouts {
@@ -27,9 +27,10 @@
 	redir https://{$API_DOMAINE}{uri} permanent
 }
 
-# Deux entrées : l'adresse directe en HTTPS, et le port 80 pour CloudFront, par le réseau privé d'AWS.
-{$ADRESSE_DIRECTE}, http:// {
-	# Le port 80 ne répond qu'au proxy : personne ne peut le contourner.
+# Trois entrées : l'adresse directe en HTTPS, le port 80 pour un proxy arrivant par un réseau privé, et le 8081 pour le
+# tunnel Cloudflare. Le 8081 n'est pas publié. Sur le port 80, Caddy renverrait le tunnel vers HTTPS, sans fin.
+{$ADRESSE_DIRECTE}, http://, http://:8081 {
+	# En HTTP, seul le proxy a une réponse : personne ne peut le contourner.
 	@contournement {
 		protocol http
 		not remote_ip {$PROXY_PLAGE}
