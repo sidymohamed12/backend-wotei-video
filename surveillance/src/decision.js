@@ -14,6 +14,10 @@ const TEXTES = {
     'la détection de nudité est arrêtée : les images restent floues',
     'la détection de nudité remarche',
   ],
+  'second-serveur': [
+    'le second serveur ne répond plus : le premier analyse les images à sa place, le site supporte moins de monde',
+    'le second serveur analyse de nouveau les images',
+  ],
   services: ['un service du serveur est arrêté', 'tous les services du serveur tournent'],
   deploiement: [
     'la mise en ligne automatique est arrêtée, ou son jeton GitHub a expiré',

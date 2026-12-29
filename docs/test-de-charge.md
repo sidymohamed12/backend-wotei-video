@@ -14,6 +14,25 @@ Fait le 29/12/2026 sur une copie locale, jamais sur le vrai site. Script : [`out
 - **Le processeur s'épuise en premier**, pas la mémoire. L'analyse des images et le WAF en prennent l'essentiel.
 - **La limite est d'environ 70 visiteurs.** Au-delà, des images ne sont plus analysées. Au début d'un appel, l'image reste alors floue, et la personne peut choisir de l'afficher après 3 s : la protection baisse, l'appel continue.
 
+## Avec un second serveur
+
+L'analyse d'image tourne sur un [second serveur](second-serveur.md), bridé comme le premier. Images analysées :
+
+| Visiteurs en même temps | Un serveur | Deux serveurs |
+|---|---|---|
+| 40 | 99 % | |
+| 70 | 65 % | 100 % |
+| 100 | 50 % | 100 % |
+| **130** | | **95 %** |
+| 160 | | 85 % |
+| 100, second serveur arrêté en route | | 79 % sur tout l'essai |
+
+- **La limite passe d'environ 70 à environ 130 visiteurs.** Le second serveur s'épuise alors en premier (100 %), le premier est à 86 %.
+- Aucune connexion perdue pendant la panne.
+- Avec 30 visiteurs, trois pannes de 15 s (second arrêté, liaison coupée, second figé) : **954 images envoyées, 954 analysées**. La plus lente a pris 2,1 s.
+
+Ce banc est plus sévère que celui du premier tableau, où un seul serveur tenait 88 % à 70 visiteurs : les deux tableaux ne se comparent pas entre eux.
+
 ## Même adresse IP
 
 70 visiteurs arrivés en 20 s derrière une seule adresse (opérateur mobile, école, café) : **aucun refus 429**. Les limites restent donc comme elles sont : 300 requêtes en 10 s au WAF, puis 600 par minute, et 60 par minute pour entrer ou ouvrir une connexion.

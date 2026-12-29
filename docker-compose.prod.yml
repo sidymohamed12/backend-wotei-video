@@ -59,7 +59,9 @@ services:
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?}
       TURNSTILE_SECRET: ${TURNSTILE_SECRET:?}
       ADMIN_MOT_DE_PASSE_HASH: ${ADMIN_MOT_DE_PASSE_HASH:?}
-      ANALYSE_MEDIA_URL: http://analyse-media:8000
+      ANALYSE_MEDIA_URL: ${ANALYSE_MEDIA_URL:-http://analyse-media:8000}
+      # Avec un second serveur (docs/second-serveur.md), celui-ci reprend les images si l'autre tombe.
+      ANALYSE_MEDIA_URL_SECOURS: http://analyse-media:8000
       ANALYSE_MEDIA_TOKEN: ${ANALYSE_MEDIA_TOKEN:?}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:?}

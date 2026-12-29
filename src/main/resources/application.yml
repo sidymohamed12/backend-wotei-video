@@ -65,6 +65,8 @@ app:
   # Détection de nudité par le service Python interne (ADR 0012)
   images:
     url: ${ANALYSE_MEDIA_URL:http://localhost:8000}
+    # Reprend les images quand la première adresse ne répond plus (docs/second-serveur.md). Vide : pas de secours
+    url-secours: ${ANALYSE_MEDIA_URL_SECOURS:}
     jeton: ${ANALYSE_MEDIA_TOKEN:}
     delai-appel: 2s
     # Note de NudeNet pour un pénis ou un vagin visible. Le reste du corps vaut 0.

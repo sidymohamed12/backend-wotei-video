@@ -32,6 +32,12 @@ en_panne() {
 }
 # Absent, il est arrêté lui aussi.
 if ! echo "$conteneurs" | grep -q '^analyse-media ' || en_panne '^analyse-media '; then ajouter analyse-media; fi
+# Second serveur (docs/second-serveur.md) : l'analyse continue ici, mais le site supporte moins de monde.
+analyse=$(sed -n 's/^ANALYSE_MEDIA_URL=//p' .env 2> /dev/null | tail -1)
+case $analyse in
+  '' | http://analyse-media:*) ;;
+  *) curl -fsS -m 5 -o /dev/null "$analyse/health/readiness" 2> /dev/null || ajouter second-serveur ;;
+esac
 if ! echo "$conteneurs" | grep -q '^app ' || en_panne '^(app|caddy|postgres|redis) '; then ajouter services; fi
 
 if [ -z "$(find maj/registre -mmin "-$DEPLOIEMENT_MAX_MIN" 2> /dev/null)" ]; then ajouter deploiement; fi
