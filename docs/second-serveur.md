@@ -26,7 +26,7 @@ Pendant la panne, le site supporte de nouveau environ 70 visiteurs. La [surveill
 
 Avant tout, le premier serveur doit avoir reçu cette version par `preprod`.
 
-1. **Créer le second serveur** comme le premier ([guide](deploiement-gratuit.md#2-créer-le-serveur)), dans **la même région**, avec la même clé. Une seule différence : ne laisser ouvert que SSH depuis « My IP ». Ni HTTP, ni HTTPS.
+1. **Créer le second serveur** comme le premier ([guide](deploiement-gratuit.md#2-créer-le-serveur)), dans **la même région** si possible, avec la même clé. AWS impose une région au plan gratuit : si elle est différente, corriger aussi le lieu du serveur dans les mentions légales et la page de confidentialité du site. Une seule différence : ne laisser ouvert que SSH, depuis l'adresse de la personne qui installe. Ni HTTP, ni HTTPS. Si le serveur est créé par quelqu'un d'autre, « My IP » serait la sienne : choisir « Custom ».
 2. **Sur le premier serveur**, Security Group > Inbound rules > Add rule : type « Custom UDP », port `51820`, source : l'adresse du second serveur suivie de `/32`.
 3. Dans ce dossier, sur `preprod` à jour :
 
