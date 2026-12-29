@@ -2,7 +2,7 @@
 
 ## Statut
 
-proposé (25/12/2026). À VALIDER par Sidy. L'idée du service Python à part vient de Sidy. Le choix du modèle, le contrat et les conventions sont des propositions.
+accepté (29/12/2026, une fois en ligne). Le modèle est NudeNet depuis le 27/12/2026 ; l'âge et l'OCR ne sont pas construits.
 
 ## Contexte
 

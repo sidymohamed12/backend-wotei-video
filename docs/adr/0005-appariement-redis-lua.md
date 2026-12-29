@@ -6,11 +6,11 @@
 
 ## Statut
 
-proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy.
+accepté (29/12/2026, une fois en ligne), sauf la préférence « Je suis » : **abandonnée** par Sidy le 29/12/2026, jamais construite.
 
 ## Contexte
 
-Le format est celui d'OmeTV : « Démarrer », puis une mise en relation aléatoire. On peut choisir son **pays** (seul le Sénégal est actif au départ) et indiquer **« Je suis »**, un genre déclaré, invisible des autres et jamais vendu ni garanti comme filtre.
+Le format est celui d'OmeTV : « Démarrer », puis une mise en relation aléatoire. On peut choisir son **pays** (seul le Sénégal est actif au départ).
 
 Exigences :
 - ne **jamais** apparier un visiteur deux fois en même temps, même en cas de double clic ou de rejeu ;
@@ -39,7 +39,7 @@ Volume au maximum : environ 36 personnes en appel au pic, soit moins d'une renco
    - les rencontres récentes (`recents:{id}`, 10 minutes, réduites à 2 minutes si moins de 10 personnes attendent) ;
    - tout visiteur dont une ancre est sanctionnée (`sanction:{ancre}`).
 
-   **Préférence « Je suis »** (à valider) : parmi les candidats retenus, il prend d'abord un genre opposé s'il y en a un parmi les 50, sinon n'importe qui. Il n'y a jamais d'attente supplémentaire pour cette préférence. Il passe ensuite les deux visiteurs à `APPARIE`, avec le même `rencontreId`.
+   Parmi les candidats retenus, il prend le premier. Il passe ensuite les deux visiteurs à `APPARIE`, avec le même `rencontreId`.
 2. **Insertion PostgreSQL** : `DemarrerRencontreUseCase` insère `rencontre` et les deux `participant_rencontre`. L'index unique partiel `UNIQUE (visiteur_id) WHERE quitte_le IS NULL` interdit toute double participation. En cas de violation, `annuler_appariement.lua` remet les deux visiteurs en attente et une métrique est incrémentée.
 3. **Retentative** : une tâche `@Scheduled` toutes les secondes, sous ShedLock, relance l'appariement pour les visiteurs en attente.
 4. **Peu de monde en ligne** :
@@ -57,4 +57,4 @@ Volume au maximum : environ 36 personnes en appel au pic, soit moins d'une renco
 
 ## Sources
 
-Atomicité des scripts : https://redis.io/docs/latest/develop/programmability/eval-intro/ (officiel, page non rouverte le 25/12/2026, principe stable). Format « Je suis » privé et sans filtre garanti : https://ome.tv/faq/ (consulté le 25/12/2026).
+Atomicité des scripts : https://redis.io/docs/latest/develop/programmability/eval-intro/ (officiel, page non rouverte le 25/12/2026, principe stable).

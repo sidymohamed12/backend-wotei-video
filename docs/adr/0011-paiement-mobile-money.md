@@ -10,7 +10,7 @@ Cet ADR envisageait une offre premium payée par Wave ou Orange Money.
 
 ## Décision
 
-Rien n'est construit : pas de feature `paiement`, pas de montant dans le modèle, pas de filtre payant. Le choix « Je suis » ne donne lieu à aucun filtre vendu ni garanti (ADR 0005).
+Rien n'est construit : pas de feature `paiement`, pas de montant dans le modèle, pas de filtre payant.
 
 ## Conséquences
 

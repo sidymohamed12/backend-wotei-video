@@ -4,7 +4,7 @@ Chat vidéo aléatoire en direct, pensé d'abord pour le Sénégal. Ce dépôt c
 
 ## État
 
-Deux visiteurs anonymes peuvent être mis en relation, se voir en vidéo, discuter et passer au suivant. Le serveur détecte la nudité, mais le vrai site n'envoie pas encore d'images. **Il n'y a pas de contrôle d'âge : ne pas ouvrir au public.** La suite est décrite dans `docs/plans/jokko-mvp.md`.
+Deux visiteurs anonymes peuvent être mis en relation, se voir en vidéo, discuter et passer au suivant. Le site envoie des images de la vidéo reçue, et le serveur y cherche un sexe visible. **Il n'y a pas de contrôle d'âge : ne pas ouvrir au public.** Ce qui est fait, abandonné ou à faire est dans `docs/plans/jokko-mvp.md`.
 
 | Feature | Rôle | État |
 |---|---|---|

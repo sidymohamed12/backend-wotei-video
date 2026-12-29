@@ -4,7 +4,7 @@ Statut : accepté, demandé par Sidy (26/12/2026).
 
 ## Contexte
 
-Chaque fusion dans `preprod` doit être mise en ligne, pour l'API et pour le site. Les deux dépôts sont privés. Le serveur n'accepte SSH que depuis l'adresse de Sidy, et ses 2 Go ne suffisent pas pour construire.
+Chaque fusion dans `preprod` doit être mise en ligne, pour l'API et pour le site. Les images publiées sont privées, et le dépôt du site aussi. Celui de l'API est public (vérifié le 29/12/2026). Le serveur n'accepte SSH que depuis l'adresse de Sidy, et ses 2 Go ne suffisent pas pour construire.
 
 ## Décision
 

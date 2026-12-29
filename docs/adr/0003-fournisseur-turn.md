@@ -2,7 +2,7 @@
 
 ## Statut
 
-proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy. Service **payant à l'usage** au-delà de 1 000 Go par mois.
+accepté (29/12/2026, une fois en ligne). Service **payant à l'usage** au-delà de 1 000 Go par mois, atteints vers 125 visiteurs par jour au débit actuel ([test de charge](../test-de-charge.md)).
 
 ## Contexte
 

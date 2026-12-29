@@ -2,7 +2,7 @@
 
 ## Statut
 
-proposé (25/12/2026, révisé le 25/12/2026). À VALIDER par Sidy.
+accepté (29/12/2026, une fois en ligne). Débit réel : 1,78 Mbit/s par sens, et non 0,35 ([test de charge](../test-de-charge.md)).
 
 ## Contexte
 

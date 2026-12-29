@@ -18,7 +18,7 @@ Sans vérification d'âge, **rien n'empêche un mineur d'entrer** : il suffit de
 ### Phase A : développement et bêta fermée sur invitation
 
 - **Participants** : seulement des adultes que Sidy connaît, qui entrent avec un **code d'invitation** (`app.acces.mode=INVITATION`, ADR 0006). Un code peut être à usage unique ou limité à N usages, et il a une date d'expiration.
-- **Ce qui peut démarrer avec les choix actuels** : accès invité, Google facultatif, case 18 ans, sanctions automatiques, détection de nudité par le service Python, aucun modérateur, aucune vérification d'âge.
+- **Ce qui peut démarrer avec les choix actuels** : accès invité, case 18 ans, sanctions automatiques, détection de nudité par le service Python, aucun modérateur, aucune vérification d'âge.
 - **But** : mesurer la latence, le taux de relais et les performances sur des téléphones réels, puis calibrer le flou et les seuils.
 
 ### Phase B : ouverture au public, **bloquée tant que ces points ne sont pas en place**
@@ -68,7 +68,7 @@ Les règles complètes sont dans l'ADR 0007 et le flux `jokko-signalement-sancti
 
 ## 5. Langues
 
-L'interface est en français et en wolof, avec une traduction relue par un locuteur natif. Les règles d'usage sont écrites simplement, sur le modèle des règles d'OmeTV : pas de nudité, visage visible, pas de spam ni de liens, pas de logiciels tiers.
+L'interface est en français et en anglais. Les règles d'usage sont écrites simplement, sur le modèle des règles d'OmeTV : pas de nudité, visage visible, pas de spam ni de liens, pas de logiciels tiers.
 
 ## Sources
 

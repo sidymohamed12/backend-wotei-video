@@ -2,7 +2,7 @@
 
 ## Statut
 
-proposé (25/12/2026). Précise l'ADR 0006 et remplace le ticket de l'ADR 0004. À VALIDER par Sidy.
+accepté (29/12/2026, une fois en ligne). Précise l'ADR 0006 et remplace le ticket de l'ADR 0004.
 
 ## Contexte
 
