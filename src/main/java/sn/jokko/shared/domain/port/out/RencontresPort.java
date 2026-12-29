@@ -14,4 +14,7 @@ public interface RencontresPort {
     Optional<RencontrePassee> trouver(UUID rencontreId, UUID participantId);
 
     ActiviteVisiteur activite(UUID visiteurId, Duration dureeLongue, Instant recenteDepuis);
+
+    /** Vrai s'il est en rencontre, ou si l'une d'elles s'est terminée après cette date. */
+    boolean enRencontreDepuis(UUID visiteurId, Instant date);
 }

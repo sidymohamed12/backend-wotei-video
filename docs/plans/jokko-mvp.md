@@ -125,7 +125,7 @@ Tous les endpoints sont sous le préfixe `/api/v1`, les erreurs suivent le forma
 | `POST /auth/logout` | cookie + `X-XSRF-TOKEN` | — | 204 |
 | `GET /moi` | — | `{id, pays, genreDeclare, googleLie, preferences}` | 200 |
 | `PATCH /moi` | `{genreDeclare?, preferences:{modeData, autoSuivant}}` | idem | 200, 422 |
-| `DELETE /moi` | — | — | 204 |
+| `DELETE /acces/visiteurs/moi` | — | — | 204, 409 |
 | `POST /rtc/tickets` | — | `{ticket, expireDansSecondes: 30}` | 201, 403 (sanction) |
 | `GET /rtc/ice-servers` | — | `{iceServers, ttlSecondes, iceTransportPolicy: "relay"}` | 200, 429 |
 | `GET /statistiques/en-ligne` | — | `{enLigne}` (public, nombre exact, personnes en recherche ou en appel) | 200 |

@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import sn.jokko.rencontre.domain.port.out.ConversationPort;
+import sn.jokko.rencontre.domain.port.out.FileAttentePort;
 import sn.jokko.shared.domain.model.ActiviteVisiteur;
 import sn.jokko.shared.domain.model.RencontrePassee;
 import sn.jokko.shared.domain.port.out.RencontresPort;
@@ -21,6 +22,7 @@ public class RencontresAdapter implements RencontresPort {
 
     private final JdbcClient jdbc;
     private final ConversationPort conversations;
+    private final FileAttentePort file;
 
     @Override
     public Optional<RencontrePassee> trouver(UUID rencontreId, UUID participantId) {
@@ -51,6 +53,19 @@ public class RencontresAdapter implements RencontresPort {
                 .param("depuis", recenteDepuis.atOffset(ZoneOffset.UTC))
                 .param("visiteur", visiteurId)
                 .query((ligne, numero) -> new ActiviteVisiteur(ligne.getLong(1), ligne.getLong(2)))
+                .single();
+    }
+
+    /** L'état en direct d'abord : une rencontre restée ouverte en base peut venir d'un arrêt brutal. */
+    @Override
+    public boolean enRencontreDepuis(UUID visiteurId, Instant date) {
+        return file.participationEnCours(visiteurId).isPresent() || jdbc.sql("""
+                        SELECT EXISTS (
+                            SELECT 1 FROM participant_rencontre p JOIN rencontre r ON r.id = p.rencontre_id
+                            WHERE p.visiteur_id = :visiteur AND r.terminee_le >= :date)""")
+                .param("visiteur", visiteurId)
+                .param("date", date.atOffset(ZoneOffset.UTC))
+                .query(Boolean.class)
                 .single();
     }
 

@@ -44,6 +44,7 @@ Le code de fermeture de la socket décide.
 | 4000 | le navigateur abandonne une connexion muette pour en ouvrir une autre | reprise possible |
 | 1000, 1001, 1005 | arrêt demandé, onglet fermé, page rechargée | fin immédiate |
 | 4409 | même visiteur ouvert ailleurs | la nouvelle connexion décide |
+| 4401 | la personne a effacé ses données depuis la page de confidentialité | fin immédiate, le site revient aux conditions |
 | 4429 | trop de messages | fin immédiate |
 
 Le navigateur ne voit pas toujours qu'une connexion est morte. Le client envoie donc un ping toutes les 10 s, et abandonne la connexion sans réponse sous 3 s.

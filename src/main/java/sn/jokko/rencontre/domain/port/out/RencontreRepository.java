@@ -11,4 +11,7 @@ public interface RencontreRepository {
 
     /** Rend vrai pour le seul appel qui termine réellement la rencontre. */
     boolean terminer(UUID rencontreId, RaisonFin raison, Instant termineeLe);
+
+    /** Efface ses participations. La rencontre reste, sans lien avec lui. */
+    void oublier(UUID visiteurId);
 }

@@ -77,4 +77,9 @@ public class JdbcRencontreRepository implements RencontreRepository {
                 .params(participation.rencontreId(), participation.visiteurId(), participation.role().name(), debut)
                 .update();
     }
+
+    @Override
+    public void oublier(UUID visiteurId) {
+        jdbc.sql("DELETE FROM participant_rencontre WHERE visiteur_id = ?").param(visiteurId).update();
+    }
 }

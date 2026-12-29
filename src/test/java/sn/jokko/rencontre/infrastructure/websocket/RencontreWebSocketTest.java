@@ -36,6 +36,7 @@ import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 import sn.jokko.acces.domain.model.Visiteur;
+import sn.jokko.acces.domain.port.in.EffacerVisiteurUseCase;
 import sn.jokko.acces.domain.port.out.VisiteurRepository;
 import sn.jokko.acces.infrastructure.security.CookieVisiteur;
 import sn.jokko.moderation.domain.command.SignalerCommand;
@@ -79,6 +80,9 @@ class RencontreWebSocketTest {
 
     @Autowired
     private CookieVisiteur cookies;
+
+    @Autowired
+    private EffacerVisiteurUseCase effacer;
 
     @Autowired
     private SignalerUseCase signaler;
@@ -277,6 +281,20 @@ class RencontreWebSocketTest {
         autreCookie.ouvrir(FRONT);
         autreCookie.attendre(SUSPENDU);
         assertThat(autreCookie.fermeture.get(5, TimeUnit.SECONDS).getCode()).as("même adresse IP").isEqualTo(4403);
+    }
+
+    @Test
+    void should_close_connection_of_erased_visitor() throws Exception {
+        UUID visiteurId = UUID.randomUUID();
+        visiteurs.enregistrer(new Visiteur(visiteurId, "SN", REGLES, Instant.now()));
+        awa.ouvrir(FRONT, CookieVisiteur.NOM + "=" + cookies.creer(visiteurId).getValue());
+        awa.envoyer(REJOINDRE);
+        awa.attendre("file.en-attente");
+
+        effacer.effacer(visiteurId);
+
+        assertThat(awa.fermeture.get(5, TimeUnit.SECONDS).getCode()).isEqualTo(4401);
+        assertThat(visiteurs.trouver(visiteurId)).isEmpty();
     }
 
     @Test
