@@ -12,4 +12,10 @@ public interface AdresseVisiteurPort {
 
     /** Empreinte de sa dernière adresse, vide s'il ne s'est jamais connecté. */
     Optional<String> empreinteDe(UUID visiteurId);
+
+    /**
+     * Empreinte de son adresse si elle désigne bien une personne. Vide quand plusieurs visiteurs s'en servent
+     * (opérateur mobile, école, cybercafé) : bannir l'adresse bannirait alors des innocents (ADR 0025).
+     */
+    Optional<String> empreintePropre(UUID visiteurId);
 }

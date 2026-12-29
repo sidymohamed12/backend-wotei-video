@@ -46,6 +46,7 @@ class BannissementIpTest {
     void setUp() throws UnknownHostException {
         jdbc.sql("DELETE FROM sanction").update();
         jdbc.sql("DELETE FROM signalement").update();
+        jdbc.sql("UPDATE visiteur SET ip_empreinte = NULL").update();
         visiteurs = new Visiteurs(jdbc);
         cible = depuis(IP_CIBLE);
     }
@@ -107,6 +108,59 @@ class BannissementIpTest {
     }
 
     @Test
+    void should_not_ban_neighbours_on_shared_address() throws Exception {
+        depuisAvecRencontre(IP_CIBLE);
+        depuisAvecRencontre(IP_CIBLE);
+
+        bannirCible();
+
+        assertThat(suspensions.suspenduJusqua(cible)).as("la personne signalée").isPresent();
+        assertThat(suspensions.suspenduJusqua(depuis(IP_CIBLE))).as("son voisin").isEmpty();
+    }
+
+    @Test
+    void should_not_add_up_reports_against_neighbours_on_shared_address() throws Exception {
+        UUID voisin = depuisAvecRencontre(IP_CIBLE);
+        depuisAvecRencontre(IP_CIBLE);
+
+        signaler(depuis("198.51.100.1"), cible);
+        signaler(depuis("198.51.100.2"), voisin);
+
+        assertThat(suspensions.suspenduJusqua(cible)).isEmpty();
+        assertThat(suspensions.suspenduJusqua(voisin)).isEmpty();
+    }
+
+    @Test
+    void should_free_neighbours_when_banned_address_turns_out_to_be_shared() throws Exception {
+        bannirCible();
+        depuisAvecRencontre(IP_CIBLE);
+        depuisAvecRencontre(IP_CIBLE);
+
+        assertThat(suspensions.suspenduJusqua(depuis(IP_CIBLE))).isEmpty();
+        assertThat(suspensions.suspenduJusqua(cible)).isPresent();
+    }
+
+    @Test
+    void should_keep_address_ban_when_cookies_are_cleared_many_times() throws Exception {
+        bannirCible();
+
+        for (int i = 0; i < 5; i++) {
+            assertThat(suspensions.suspenduJusqua(depuis(IP_CIBLE))).isPresent();
+        }
+    }
+
+    @Test
+    void should_forget_neighbours_after_a_day() throws Exception {
+        UUID ancien = depuis(IP_CIBLE);
+        UUID autreAncien = depuis(IP_CIBLE);
+        visiteurs.rencontre(ancien, autreAncien, Instant.now().minus(Duration.ofHours(25)));
+
+        bannirCible();
+
+        assertThat(suspensions.suspenduJusqua(depuis(IP_CIBLE))).isPresent();
+    }
+
+    @Test
     void should_recognise_ipv6_connection_whatever_its_last_half() throws Exception {
         String premiere = empreinte("2001:db8:1:2::1");
 
@@ -123,6 +177,12 @@ class BannissementIpTest {
     private void signaler(UUID auteur, UUID vise) {
         signaler.signaler(SignalerCommand.parPersonne(
                 auteur, visiteurs.rencontre(auteur, vise, Instant.now()), Motif.AUTRE));
+    }
+
+    private UUID depuisAvecRencontre(String ip) throws UnknownHostException {
+        UUID visiteur = depuis(ip);
+        visiteurs.rencontre(visiteur, visiteurs.nouveau(), Instant.now());
+        return visiteur;
     }
 
     private UUID depuis(String ip) throws UnknownHostException {
