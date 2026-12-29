@@ -51,7 +51,19 @@ Le navigateur ne voit pas toujours qu'une connexion est morte. Le client envoie 
 
 ## 3. Redémarrage du serveur
 
-En s'arrêtant, le serveur ferme les sockets sans toucher aux rencontres, dont l'état reste 2 min dans Redis. Chaque client réessaie pendant 30 s, puis envoie `session.reprendre`. Le premier revenu lance le délai de 10 s de l'autre.
+En s'arrêtant, le serveur envoie `serveur.redemarrage {reprisePossible}` à tout le monde, puis ferme les sockets sans toucher aux rencontres, dont l'état reste 2 min dans Redis. Chaque client réessaie toutes les 1 à 2 s pendant `reprisePossible` secondes (105 s), au lieu des 30 s d'une simple coupure, puis envoie `session.reprendre`. Le premier revenu lance le délai de 10 s de l'autre. La page affiche « JOKKO se met à jour. Votre appel continue. »
+
+Une panne brutale n'envoie pas l'annonce : le client s'arrête alors après 30 s, comme pour une coupure du réseau.
+
+Mesuré le 29/12/2026, avec deux navigateurs et la pile de production sur un ordinateur, relais vidéo coupé (vidéo en direct) :
+
+| Arrêt de l'API | Avant | Après |
+|---|---|---|
+| 6 s | reprise en 6 s, image jamais coupée | pareil |
+| environ 35 s | **appel perdu à 30 s** pour les deux personnes | non mesuré, couvert par la ligne suivante |
+| 52 s | perdu | reprise en 52 s, image jamais coupée |
+
+Pendant l'arrêt, l'analyse d'image ne répond pas : une image déjà visible le reste, une image cachée reste cachée. Les messages écrits et la recherche attendent le retour.
 
 Les délais sont en mémoire, comme les connexions, car il n'y a qu'une instance (ADR 0004). Avec plusieurs instances, ils devraient passer dans Redis.
 

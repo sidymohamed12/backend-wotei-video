@@ -99,6 +99,12 @@ public class ConnexionsVisiteurs implements NotificationRencontrePort, Connexion
         envoyer(visiteurId, MessageServeur.de("moderation.signale", null, Map.of()));
     }
 
+    public void annoncerRedemarrage(Duration reprisePossible) {
+        MessageServeur annonce = MessageServeur.de(
+                "serveur.redemarrage", null, Map.of("reprisePossible", reprisePossible.toSeconds()));
+        sessions.keySet().forEach(visiteurId -> envoyer(visiteurId, annonce));
+    }
+
     @Override
     public void suspendre(UUID visiteurId, Instant fin) {
         envoyer(visiteurId, MessageServeur.de("moderation.suspendu", null, Map.of("jusqua", fin)));

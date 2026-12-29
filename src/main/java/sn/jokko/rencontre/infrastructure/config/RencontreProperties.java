@@ -25,6 +25,14 @@ public record RencontreProperties(
         @NotNull Duration delaiRetrouver,
         @PositiveOrZero Integer recroiserMinutes) {
 
+    /** Une marge, car le dernier signe de vie du visiteur date de quelques secondes. */
+    private static final Duration MARGE_REPRISE = Duration.ofSeconds(15);
+
+    /** Temps pendant lequel une rencontre survit à un arrêt du serveur. */
+    public Duration reprisePossible() {
+        return dureeEtat.minus(MARGE_REPRISE);
+    }
+
     public Duration attenteAvantDeSeRecroiser() {
         return recroiserMinutes == null ? Duration.ZERO : Duration.ofMinutes(recroiserMinutes);
     }
