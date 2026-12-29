@@ -33,7 +33,7 @@ trap 'rm -rf "$TRAVAIL"' EXIT
 echo "Trafic normal"
 verifier "Page d'accueil" passe "$@" "$SITE/"
 verifier "Lecture de l'API" passe "$@" "$SITE/api/v1/acces"
-verifier "Entrée d'un visiteur (JSON)" passe "$@" -H "$JSON" -d '{"reglesVersion":"2026-12-26","majeurDeclare":true}' "$ENTREE"
+verifier "Entrée d'un visiteur (JSON)" passe "$@" -H "$JSON" -d '{"reglesVersion":"2026-12-29","majeurDeclare":true}' "$ENTREE"
 verifier "Texte avec apostrophes et accents" passe "$@" -H "$JSON" -d '{"texte":"J'"'"'ai été banni à tort, c'"'"'est une erreur !"}' "$ENTREE"
 verifier "Image à analyser" passe "$@" -H 'Content-Type: image/jpeg' --data-binary "@$TRAVAIL/image.jpg" "$IMAGE"
 

@@ -30,7 +30,7 @@ class AccesControllerTest {
     private static final String CODE = "$.code";
     private static final String CSRF = "XSRF-TOKEN";
     private static final String VALIDE = """
-            {"reglesVersion": "2026-12-26", "majeurDeclare": true}""";
+            {"reglesVersion": "2026-12-29", "majeurDeclare": true}""";
 
     /** Connue de la base d'essai, src/test/resources/pays-ip. */
     private static final String ADRESSE_FRANCE = "203.0.113.42";
@@ -46,7 +46,7 @@ class AccesControllerTest {
         mockMvc.perform(get(ACCES))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(PRET).value(false))
-                .andExpect(jsonPath("$.reglesVersion").value("2026-12-26"))
+                .andExpect(jsonPath("$.reglesVersion").value("2026-12-29"))
                 .andExpect(jsonPath("$.surInvitation").value(false))
                 .andExpect(cookie().exists(CSRF))
                 .andExpect(cookie().doesNotExist(CookieVisiteur.NOM));
@@ -88,9 +88,9 @@ class AccesControllerTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-        "{\"reglesVersion\":\"2026-12-26\",\"majeurDeclare\":false} | 422 | MAJORITE_REQUISE",
+        "{\"reglesVersion\":\"2026-12-29\",\"majeurDeclare\":false} | 422 | MAJORITE_REQUISE",
         "{\"reglesVersion\":\"2020-01\",\"majeurDeclare\":true}  | 422 | REGLES_PERIMEES",
-        "{\"reglesVersion\":\"2026-12-26\"}                         | 400 | REQUETE_INVALIDE"
+        "{\"reglesVersion\":\"2026-12-29\"}                         | 400 | REQUETE_INVALIDE"
     })
     void should_refuse_entry_without_cookie(String corps, int statut, String code) throws Exception {
         mockMvc.perform(demande(corps))

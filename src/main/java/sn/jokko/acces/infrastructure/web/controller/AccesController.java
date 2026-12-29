@@ -30,7 +30,7 @@ public interface AccesController {
     String MOI = VISITEURS + "/moi";
 
     String EXEMPLE_ENTREE = """
-            {"reglesVersion": "2026-12-26", "majeurDeclare": true, "jetonTurnstile": "0.abc"}""";
+            {"reglesVersion": "2026-12-29", "majeurDeclare": true, "jetonTurnstile": "0.abc"}""";
 
     @Operation(summary = "Connaître les conditions d'entrée",
             description = "À appeler au chargement de la page d'accueil. Donne aussi le pays déduit de l'adresse IP. Pose aussi le cookie XSRF-TOKEN, et "

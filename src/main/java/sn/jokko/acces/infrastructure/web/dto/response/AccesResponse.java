@@ -7,7 +7,7 @@ public record AccesResponse(
         @Schema(description = "Vrai si la personne peut démarrer sans rien remplir", example = "false")
         boolean pret,
 
-        @Schema(description = "Version des règles en vigueur", example = "2026-12-26")
+        @Schema(description = "Version des règles en vigueur", example = "2026-12-29")
         String reglesVersion,
 
         @Schema(description = "Vrai si un code d'invitation est exigé des nouveaux", example = "false")
