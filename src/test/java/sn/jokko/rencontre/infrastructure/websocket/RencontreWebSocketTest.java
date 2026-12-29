@@ -53,7 +53,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Import(TestContainers.class)
 class RencontreWebSocketTest {
 
-    private static final String REGLES = "2026-12-26";
+    private static final String REGLES = "2026-12-29";
     private static final String FRONT = "https://front.test";
     private static final String REJOINDRE = "{\"v\":1,\"type\":\"file.rejoindre\"}";
     private static final String REJOINDRE_VOCAL =

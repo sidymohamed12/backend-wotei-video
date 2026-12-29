@@ -109,7 +109,7 @@ class ProdProfileTest {
                 .andExpect(cookie().domain("XSRF-TOKEN", "jokko.example"));
 
         mockMvc.perform(post("/api/v1/acces/visiteurs").contentType(MediaType.APPLICATION_JSON).content("""
-                        {"reglesVersion": "2026-12-26", "majeurDeclare": true, "codeInvitation": "FAUX"}"""))
+                        {"reglesVersion": "2026-12-29", "majeurDeclare": true, "codeInvitation": "FAUX"}"""))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("INVITATION_INVALIDE"));
     }
