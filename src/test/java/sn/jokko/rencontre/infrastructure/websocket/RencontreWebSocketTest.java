@@ -8,6 +8,7 @@ import java.net.InetAddress;
 import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
@@ -42,6 +43,7 @@ import sn.jokko.acces.infrastructure.security.CookieVisiteur;
 import sn.jokko.moderation.domain.command.SignalerCommand;
 import sn.jokko.moderation.domain.model.Motif;
 import sn.jokko.moderation.domain.port.in.SignalerUseCase;
+import sn.jokko.rencontre.infrastructure.config.RencontreProperties;
 import sn.jokko.shared.domain.port.out.AdresseVisiteurPort;
 import sn.jokko.support.TestContainers;
 import sn.jokko.support.Visiteurs;
@@ -92,6 +94,12 @@ class RencontreWebSocketTest {
 
     @Autowired
     private AdresseVisiteurPort adresses;
+
+    @Autowired
+    private ConnexionsVisiteurs connexions;
+
+    @Autowired
+    private RencontreProperties properties;
 
     @LocalServerPort
     private int port;
@@ -164,6 +172,20 @@ class RencontreWebSocketTest {
         awa.fermer();
 
         assertThat(moussa.attendre(TERMINEE).path("data").path(RAISON).asString()).isEqualTo("PAIR_DECONNECTE");
+    }
+
+    /** Seulement l'annonce : un vrai arrêt couperait les autres tests. */
+    @Test
+    void should_announce_restart_to_everyone_connected() throws Exception {
+        mettreEnRelation();
+
+        connexions.annoncerRedemarrage(properties.reprisePossible());
+
+        for (Client client : List.of(awa, moussa)) {
+            assertThat(client.attendre("serveur.redemarrage").path("data").path("reprisePossible").asLong())
+                    .isPositive()
+                    .isLessThan(properties.dureeEtat().toSeconds());
+        }
     }
 
     @Test

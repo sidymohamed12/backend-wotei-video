@@ -20,7 +20,7 @@ Chaque fusion dans `preprod` doit être mise en ligne, pour l'API et pour le sit
 - `/mise-en-ligne/` est public, mais ne montre qu'un numéro et « ok » ou « echec ».
 - Qui peut fusionner dans `preprod` peut changer ce qui tourne sur le serveur.
 - L'ancienne version revient, pas l'ancien schéma de la base : une migration doit rester compatible avec la version précédente.
-- Une mise en ligne de l'API la redémarre : les appels en cours sont coupés un court moment. Celle du site ne coupe rien.
+- Une mise en ligne de l'API la redémarre. Les appels en cours continuent si elle revient en moins de 105 s : seuls le chat et la recherche s'arrêtent un moment ([mesure](../flows/jokko-deconnexion.md#3-redémarrage-du-serveur)). Celle du site ne coupe rien.
 
 ## Autres choix écartés
 
