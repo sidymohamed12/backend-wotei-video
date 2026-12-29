@@ -36,7 +36,6 @@ Vidéo-chat aléatoire au format [OmeTV](https://ome.tv/), pour le Sénégal d'a
 
 ## Encore à décider
 
-- **Débit vidéo** : sans plafond, le relais gratuit suffit à environ 125 visiteurs par jour ([test de charge](test-de-charge.md)).
 - **Tunnel Cloudflare**, pour cacher l'adresse du serveur ([ADR 0024](adr/0024-tunnel-cloudflare.md)).
 - **Conditions d'ouverture au public**, B1 à B7, dont une vérification d'âge réelle et une personne qui traite les alertes graves ([détail](plans/jokko-conformite-moderation.md)).
 
@@ -79,7 +78,7 @@ flowchart LR
 | Hébergement | 1 serveur AWS à Paris pour l'API et le site, Docker Compose, Caddy avec WAF | [0021](adr/0021-waf-et-serveur-ferme.md) |
 | Mise en ligne | GitHub Actions, le serveur vient chercher les images | [0019](adr/0019-deploiement-automatique.md) |
 
-**Coût** : environ 20 $ par mois pour le serveur, payés par le crédit AWS au début. Le relais vidéo s'y ajoute au-delà de 1 000 Go par mois ([mesure](test-de-charge.md)).
+**Coût** : environ 20 $ par mois pour le serveur, payés par le crédit AWS au début. Le relais vidéo s'y ajoute au-delà de 1 000 Go par mois, vers 600 visiteurs par jour ([mesure](test-de-charge.md)).
 
 ## ADR : décisions d'architecture
 

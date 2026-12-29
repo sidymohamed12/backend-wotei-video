@@ -18,7 +18,7 @@ Le site est en ligne sur `jokko.live`. Cette partie fait foi ; les suivantes son
 - flou, analyse des images, signalement, suspension, contestation ;
 - administration séparée, utilisable en local : alertes, contestations, bannissements, invitations, statistiques, preuves gelées ;
 - effacement de ses données, nombre de personnes en ligne, pages légales en français et en anglais ;
-- déploiement automatique, WAF, [test de charge](../test-de-charge.md) ; surveillance codée, [à installer](../surveillance.md).
+- déploiement automatique, WAF, [test de charge](../test-de-charge.md), débit vidéo plafonné ; surveillance codée, [à installer](../surveillance.md).
 
 **Abandonné**
 
@@ -38,7 +38,6 @@ Le site est en ligne sur `jokko.live`. Cette partie fait foi ; les suivantes son
 **Reste à faire**
 - passer le WAF en blocage, après lecture des journaux ([guide](../waf-et-serveur-ferme.md)) ;
 - installer la surveillance ;
-- décider d'un plafond de débit vidéo : le relais gratuit suffit à environ 125 visiteurs par jour ([mesure](../test-de-charge.md)) ;
 - décider du [tunnel Cloudflare](../tunnel-cloudflare.md) ;
 - mesurer la latence du relais depuis Dakar ;
 - avant une ouverture au public : vérification d'âge, personne chargée des alertes graves, juriste et CDP ([conditions B1 à B7](jokko-conformite-moderation.md)).

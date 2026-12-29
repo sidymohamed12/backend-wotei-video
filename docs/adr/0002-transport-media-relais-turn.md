@@ -2,7 +2,7 @@
 
 ## Statut
 
-accepté (29/12/2026, une fois en ligne). Débit réel : 1,78 Mbit/s par sens, et non 0,35 ([test de charge](../test-de-charge.md)).
+accepté (29/12/2026, une fois en ligne). Débit plafonné par le site à 0,37 Mbit/s par sens ([test de charge](../test-de-charge.md)).
 
 ## Contexte
 

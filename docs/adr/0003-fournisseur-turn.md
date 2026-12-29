@@ -2,7 +2,7 @@
 
 ## Statut
 
-accepté (29/12/2026, une fois en ligne). Service **payant à l'usage** au-delà de 1 000 Go par mois, atteints vers 125 visiteurs par jour au débit actuel ([test de charge](../test-de-charge.md)).
+accepté (29/12/2026, une fois en ligne). Service **payant à l'usage** au-delà de 1 000 Go par mois, atteints vers 600 visiteurs par jour ([test de charge](../test-de-charge.md)).
 
 ## Contexte
 
