@@ -1,25 +1,6 @@
 # Serveur gratuit : le site et l'API à la même adresse, derrière le WAF Coraza (ADR 0021).
 {
-	order coraza_waf first
-	# Avant le WAF : un abus est refusé sans le faire travailler.
-	order rate_limit before coraza_waf
-	servers {
-		# L'en-tête d'adresse n'est cru que s'il vient de ces plages, lu de droite à gauche : ce qu'un visiteur y a écrit
-		# lui-même est ignoré. Sans proxy réglé, elles ne correspondent à personne.
-		trusted_proxies static {$PROXY_PLAGE}
-		trusted_proxies_strict
-		client_ip_headers {$PROXY_ENTETE_IP:X-Forwarded-For}
-
-		# Contre les connexions lentes, qui occupent le serveur sans rien envoyer. Un WebSocket ouvert n'est pas concerné.
-		timeouts {
-			read_header 10s
-			read_body 30s
-			# Large : un téléphone sur un réseau faible doit pouvoir charger le site.
-			write 2m
-			idle 2m
-		}
-		max_header_size 32KB
-	}
+	import /usr/share/jokko/serveur.caddy
 }
 
 # Le site n'a qu'une adresse : www et les anciennes y mènent, avec la même page. Chacune a son propre certificat.
@@ -39,42 +20,8 @@
 		abort
 	}
 
-	# Site et API. Large, car des abonnés mobiles partagent la même adresse IP. L'API a en plus ses propres limites.
-	rate_limit {
-		zone par_ip {
-			key {client_ip}
-			window 10s
-			events {$LIMITE_PAR_IP}
-			ipv6_prefix 64
-		}
-		sweep_interval 10s
-	}
-
-	coraza_waf {
-		load_owasp_crs
-		directives `
-			Include @coraza.conf-recommended
-			SecRuleEngine {$WAF_MODE}
-
-			# Le corps est toujours inspecté. Trop gros, il est refusé, jamais laissé passer à moitié lu.
-			SecRequestBodyAccess On
-			SecRequestBodyLimit 2097152
-			SecRequestBodyLimitAction Reject
-
-			# Ce journal garderait le corps et les cookies. Les règles touchées restent dans les journaux de Caddy.
-			SecAuditEngine Off
-
-			Include @crs-setup.conf.example
-			SecAction "id:900200,phase:1,pass,nolog,setvar:'tx.allowed_methods=|GET| |HEAD| |POST| |PUT| |PATCH| |DELETE| |OPTIONS|'"
-			# Seul envoi qui n'est pas du JSON : l'image à analyser. Lue comme du texte, elle déclencherait de fausses
-			# alertes. Son corps reste inspecté tel quel (RAW), et doit commencer comme un JPEG.
-			SecRule REQUEST_URI "@rx ^/api/v1/rencontres/[0-9a-f-]{36}/images$" "id:10001,phase:1,pass,nolog,chain"
-				SecRule REQUEST_HEADERS:Content-Type "@streq image/jpeg" "setvar:'tx.allowed_request_content_type=|image/jpeg|',setvar:'tx.image=1',ctl:requestBodyProcessor=RAW"
-			SecRule TX:image "@eq 1" "id:10002,phase:2,deny,status:403,log,msg:'Image sans en-tête JPEG',chain"
-				SecRule REQUEST_BODY "!@rx ^\xff\xd8\xff" "t:none"
-			Include @owasp_crs/*.conf
-		`
-	}
+	# Limite par adresse IP et WAF, communs aux deux installations.
+	import /usr/share/jokko/protection.caddy
 
 	@api path /api/* /ws/*
 	handle @api {

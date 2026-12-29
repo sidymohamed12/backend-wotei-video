@@ -41,4 +41,4 @@ Sidy veut un WAF et une protection contre les attaques par saturation, sans rien
 - La vidéo passe par le relais Cloudflare, jamais par le serveur ni par le WAF.
 - Une fausse alerte peut gêner un vrai visiteur : lire les journaux avant de passer en blocage.
 - Caddy occupe environ 80 Mo de mémoire, mesurés en local.
-- La version payante (`docker/caddy`) n'a pas encore le WAF.
+- Les deux installations partagent les mêmes règles, rangées dans l'image `docker/caddy-waf` (`serveur.caddy` et `protection.caddy`) : une correction vaut pour les deux.

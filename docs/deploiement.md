@@ -125,6 +125,8 @@ La réponse attendue est `200`, avec `"pret":false`. En cas d'échec :
 docker compose --env-file .env -f docker-compose.prod.yml logs --tail 100 app analyse-media caddy
 ```
 
+Caddy a le même WAF et les mêmes limites que le serveur gratuit. Il commence par observer : lire les journaux quelques jours, puis mettre `WAF_MODE=On` dans `.env` ([guide](waf-et-serveur-ferme.md#2-passer-en-blocage)).
+
 ## 6. Brancher le site
 
 1. Netlify : ajouter le domaine au site, puis la variable `NG_APP_API_URL=https://api.mondomaine.sn`, et relancer un déploiement.
@@ -148,7 +150,7 @@ docker compose --env-file .env -f docker-compose.prod.yml exec -T postgres sh -c
 ## 8. Reste à faire avant l'ouverture au public
 
 - Sauvegarde chiffrée chaque nuit hors du serveur, avec un essai de restauration (ADR 0009). La sauvegarde hebdomadaire d'OVHcloud reste dans le même centre de données.
-- Surveillance de l'API et alerte en cas de panne.
+- [Surveillance](surveillance.md) : elle contrôle la page d'accueil et l'API à la même adresse, donc à adapter pour une API sur son propre domaine.
 - Conditions de `docs/plans/jokko-conformite-moderation.md`.
 
 ## Sources
