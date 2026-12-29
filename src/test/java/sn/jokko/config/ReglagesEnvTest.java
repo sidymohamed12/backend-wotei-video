@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
@@ -48,6 +49,16 @@ class ReglagesEnvTest {
     @ValueSource(strings = {"RENCONTRE_RECROISER_MINUTES=-1", "RENCONTRE_RECROISER_MINUTES=5m", "SEUIL_SEVERITE=0,6"})
     void should_refuse_to_start_when_value_is_invalid(String reglage) {
         contexte.withPropertyValues(reglage).run(context -> assertThat(context).hasFailed());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "http://10.204.0.2:8000, http://analyse-media:8000, true",
+        "http://analyse-media:8000, http://analyse-media:8000, false",
+        "http://analyse-media:8000, '', false"})
+    void should_plan_a_fallback_only_when_analysis_runs_elsewhere(String url, String secours, boolean attendu) {
+        contexte.withPropertyValues("ANALYSE_MEDIA_URL=" + url, "ANALYSE_MEDIA_URL_SECOURS=" + secours)
+                .run(context -> assertThat(context.getBean(ImagesProperties.class).avecSecours()).isEqualTo(attendu));
     }
 
     @Configuration

@@ -3,7 +3,7 @@ const DELAI_MS = 10_000;
 const AGE_MAX_MS = 5 * 60_000;
 
 /** Ce que le serveur peut signaler dans `etat/sante.txt` (outils/deploiement/sante.sh). */
-const INTERNES = ['disque', 'memoire', 'analyse-media', 'services', 'deploiement'];
+const INTERNES = ['disque', 'memoire', 'analyse-media', 'second-serveur', 'services', 'deploiement'];
 
 async function lire(adresse, fetch) {
   // Sans redirection suivie : une adresse qui mène ailleurs est une panne.

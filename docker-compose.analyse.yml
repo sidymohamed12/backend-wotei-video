@@ -1,0 +1,27 @@
+# Second serveur : l'analyse d'image seule. Installé par outils/serveur-analyse.sh (docs/second-serveur.md).
+name: jokko-analyse
+
+services:
+  analyse-media:
+    image: jokko-analyse-media:serveur
+    environment:
+      ANALYSE_MEDIA_TOKEN: ${ANALYSE_MEDIA_TOKEN:?}
+      # Ce serveur ne fait que ça : ses deux processeurs servent à la même image.
+      ANALYSE_MEDIA_FILS: ${ANALYSE_MEDIA_FILS:-2}
+    ports:
+      # Adresse du tunnel : injoignable depuis Internet, même si AWS laissait passer le port.
+      - "10.204.0.2:8000:8000"
+    networks:
+      - tunnel
+    read_only: true
+    cap_drop: [ALL]
+    mem_limit: 1g
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+networks:
+  tunnel:
+    driver_opts:
+      # Répond dans le tunnel, mais ne peut rien envoyer sur Internet : les images ne peuvent pas sortir.
+      com.docker.network.bridge.enable_ip_masquerade: "false"

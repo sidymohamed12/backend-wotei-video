@@ -26,11 +26,11 @@ class AnalyseMediaTest {
     private static final String JETON = "jeton-secret";
     private static final byte[] IMAGE = {1, 2, 3};
     private static final ImagesProperties PROPERTIES =
-            new ImagesProperties(URL, JETON, Duration.ofSeconds(2), 0.5, 0.9, 2, 30);
+            new ImagesProperties(URL, "", JETON, Duration.ofSeconds(2), 0.5, 0.9, 2, 30);
 
     private final RestClient.Builder builder = RestClient.builder();
     private final MockRestServiceServer python = MockRestServiceServer.bindTo(builder).build();
-    private final AnalyseMediaAdapter adapter = new AnalyseMediaAdapter(builder, PROPERTIES);
+    private final AnalyseMediaAdapter adapter = new AnalyseMediaAdapter(builder, URL, JETON);
 
     @Test
     void should_send_image_with_token_and_read_score() {
@@ -61,6 +61,13 @@ class AnalyseMediaTest {
             assertThatThrownBy(() -> adapter.noterNudite(IMAGE))
                     .isInstanceOf(IndisponibleException.class);
         }
+    }
+
+    @Test
+    void should_tell_overload_from_failure() {
+        repondre(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+
+        assertThatThrownBy(() -> adapter.noterNudite(IMAGE)).isInstanceOf(AnalyseSurchargeeException.class);
     }
 
     @Test

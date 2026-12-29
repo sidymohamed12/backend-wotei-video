@@ -20,7 +20,7 @@ Compter environ une heure la première fois.
 | Carte bancaire | AWS annonce qu'elle n'est pas demandée à la plupart des nouveaux clients | demandée en général |
 | Risque | à la fin, le compte se ferme et le serveur s'arrête | place souvent manquante ; Oracle peut reprendre un serveur jugé inactif |
 
-Un `t4g.small` à Paris, avec son disque et son adresse IP, coûte environ 20 $ par mois (estimation) : 100 $ de crédit durent donc environ 5 mois.
+Un `t4g.small` à Stockholm, avec son disque et son adresse IP, coûte environ 20 $ par mois (estimation) : 100 $ de crédit durent donc environ 5 mois.
 
 À savoir aussi :
 
@@ -52,7 +52,7 @@ ssh-keygen -t ed25519 -f ~/.ssh/jokko -C jokko
 ### Chez AWS
 
 1. À l'inscription, garder le plan gratuit (« Free »). Ne pas activer AWS Organizations : le compte passerait en payant.
-2. En haut à droite, choisir la région **Europe (Paris) eu-west-3**.
+2. En haut à droite, garder la région donnée au compte. Pour JOKKO : **Europe (Stockholm) eu-north-1**. Paris demandait le plan payant.
 3. EC2 > Key Pairs > Actions > Import key pair : coller le contenu de `~/.ssh/jokko.pub`.
 4. EC2 > Launch instance :
    - image **Ubuntu Server 24.04 LTS**, architecture **64-bit (Arm)** ;

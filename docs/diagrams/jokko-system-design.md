@@ -31,7 +31,7 @@ flowchart LR
     API -- "alerte grave (Telegram)" --> S
 ```
 
-Hors du Sénégal : AWS (Paris), Cloudflare et Telegram. Ces transferts doivent être déclarés à la CDP avant la phase B.
+Hors du Sénégal : AWS (Stockholm), Cloudflare et Telegram. Ces transferts doivent être déclarés à la CDP avant la phase B.
 
 ## 2. Conteneurs : de quoi le système est-il fait, et où passe chaque flux ?
 
@@ -46,7 +46,7 @@ flowchart TB
         WSC["Client WebSocket"]
     end
 
-    subgraph VPS["Serveur AWS à Paris, Docker Compose"]
+    subgraph VPS["Serveur AWS à Stockholm, Docker Compose"]
         CADDY["Caddy (TLS, WAF, site)"]
         APP["Spring Boot<br/>acces, rencontre, moderation, administration"]
         PY["analyse-media (FastAPI + ONNX)<br/>réseau interne seulement"]
@@ -100,7 +100,7 @@ flowchart LR
         T["TURN anycast"]
         TSV["Turnstile"]
     end
-    subgraph AWS["AWS Paris : 1 serveur, 2 processeurs, 2 Go"]
+    subgraph AWS["AWS Stockholm : 1 serveur, 2 processeurs, 2 Go"]
         C["Caddy :443, WAF et site"]
         A["app Spring Boot"]
         P["analyse-media"]
@@ -115,4 +115,4 @@ flowchart LR
     PH --> TSV
 ```
 
-Pas de deuxième machine, pas de Kubernetes. La suite (Afrique) est décrite dans le §9 de l'annexe des coûts, sans être construite.
+Pas de Kubernetes. L'analyse d'image peut passer sur un [second serveur](../second-serveur.md), codé mais pas encore installé : le premier la reprend alors en cas de panne. La suite (Afrique) est décrite dans le §9 de l'annexe des coûts, sans être construite.

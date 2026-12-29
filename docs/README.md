@@ -12,6 +12,7 @@ Vidéo-chat aléatoire au format [OmeTV](https://ome.tv/), pour le Sénégal d'a
 | Suivre un parcours étape par étape | [Flux](#flux) |
 | Mettre en ligne sur le serveur actuel | [Déploiement gratuit](deploiement-gratuit.md), puis [automatique](deploiement-automatique.md) |
 | Passer à une installation payante | [Déploiement](deploiement.md) |
+| Analyser les images sur un second serveur | [Second serveur](second-serveur.md) |
 | Régler le WAF et l'accès au serveur | [WAF et serveur fermé](waf-et-serveur-ferme.md) |
 | Être prévenu d'une panne | [Surveillance](surveillance.md) |
 | Savoir combien de monde le serveur supporte | [Test de charge](test-de-charge.md) |
@@ -75,7 +76,7 @@ flowchart LR
 | Base de données | PostgreSQL 19, migrations Flyway | [0010](adr/0010-conventions-schema-donnees.md) |
 | Service Python | Python 3.12, FastAPI, ONNX Runtime, modèle NudeNet | [0012](adr/0012-service-python-analyse-media.md) |
 | Anti-robots | Cloudflare Turnstile | [0006](adr/0006-acces-invite-google-facultatif.md) |
-| Hébergement | 1 serveur AWS à Paris pour l'API et le site, Docker Compose, Caddy avec WAF | [0021](adr/0021-waf-et-serveur-ferme.md) |
+| Hébergement | 1 serveur AWS à Stockholm pour l'API et le site, Docker Compose, Caddy avec WAF | [0021](adr/0021-waf-et-serveur-ferme.md) |
 | Mise en ligne | GitHub Actions, le serveur vient chercher les images | [0019](adr/0019-deploiement-automatique.md) |
 
 **Coût** : environ 20 $ par mois pour le serveur, payés par le crédit AWS au début. Le relais vidéo s'y ajoute au-delà de 1 000 Go par mois, vers 600 visiteurs par jour ([mesure](test-de-charge.md)).
@@ -112,6 +113,7 @@ Une ADR explique un choix : le contexte, les options comparées, la décision et
 | [0024](adr/0024-tunnel-cloudflare.md) | Cacher l'adresse IP derrière un tunnel Cloudflare | proposé |
 | [0025](adr/0025-adresse-ip-partagee.md) | Une adresse IP partagée n'est pas bannie | accepté |
 | [0026](adr/0026-surveillance-exterieure.md) | Surveillance depuis l'extérieur | accepté |
+| [0027](adr/0027-analyse-second-serveur.md) | Analyse d'image sur un second serveur, avec reprise sur le premier | accepté |
 
 Une ADR validée passe au statut `accepté`. Si un choix change ensuite, on écrit une nouvelle ADR qui remplace l'ancienne.
 

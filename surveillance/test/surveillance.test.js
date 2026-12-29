@@ -33,13 +33,14 @@ function rejouer(suite) {
 test('tout va bien', async () => {
   const resultats = await controler(SITE, site(tout(`${SECONDES} ok`)), MAINTENANT);
   assert.ok(Object.values(resultats).every(Boolean));
-  assert.equal(Object.keys(resultats).length, 8);
+  assert.equal(Object.keys(resultats).length, 9);
 });
 
 test('lit les problèmes annoncés par le serveur', async () => {
-  const resultats = await controler(SITE, site(tout(`${SECONDES} disque analyse-media`)), MAINTENANT);
+  const resultats = await controler(SITE, site(tout(`${SECONDES} disque analyse-media second-serveur`)), MAINTENANT);
   assert.equal(resultats.disque, false);
   assert.equal(resultats['analyse-media'], false);
+  assert.equal(resultats['second-serveur'], false);
   assert.equal(resultats.memoire, true);
 });
 

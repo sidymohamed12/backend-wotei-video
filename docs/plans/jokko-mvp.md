@@ -28,7 +28,7 @@ Le site est en ligne sur `jokko.live`. Cette partie fait foi ; les suivantes son
 | Offre premium | rien (ADR 0011) |
 | Application Android ou iPhone | le site, installable depuis le navigateur |
 | Wolof | anglais |
-| OVHcloud et Netlify | un seul serveur AWS à Paris |
+| OVHcloud et Netlify | un seul serveur AWS à Stockholm |
 | Google et TOTP pour l'administrateur | mot de passe et code Telegram (ADR 0014) |
 | Choix du pays | pays déduit de l'adresse IP (ADR 0015) |
 | Suspensions de 24 h, 7 j puis 30 j | durée fixe et réglable, par adresse IP (ADR 0016) |
@@ -38,6 +38,7 @@ Le site est en ligne sur `jokko.live`. Cette partie fait foi ; les suivantes son
 **Reste à faire**
 - passer le WAF en blocage, après lecture des journaux ([guide](../waf-et-serveur-ferme.md)) ;
 - installer la surveillance ;
+- installer le [second serveur d'analyse](../second-serveur.md) ;
 - décider du [tunnel Cloudflare](../tunnel-cloudflare.md) ;
 - mesurer la latence du relais depuis Dakar ;
 - avant une ouverture au public : vérification d'âge, personne chargée des alertes graves, juriste et CDP ([conditions B1 à B7](jokko-conformite-moderation.md)).
