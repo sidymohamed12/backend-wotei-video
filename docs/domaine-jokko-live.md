@@ -13,7 +13,7 @@ flowchart LR
 
 ## État
 
-Étapes 1 à 4 faites le 28/12/2026 : `https://jokko.live` répond, en même temps que l'ancienne adresse. `www.jokko.live` ne marchera qu'après l'étape 6.
+Terminé le 29/12/2026. `https://jokko.live` répond ; `www.jokko.live` et `jokko-app.duckdns.org` y renvoient, avec la même page. Les étapes ci-dessous servent à refaire le changement pour un autre nom.
 
 ## Dans quel ordre
 
