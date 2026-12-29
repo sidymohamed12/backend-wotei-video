@@ -2,6 +2,7 @@ import ast
 import io
 import os
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from types import SimpleNamespace
 
@@ -11,7 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from analyse_media.application import ATTENTE_MAX, TAILLE_MAX, creer
+from analyse_media.application import DUREE_INITIALE_S, REPONSE_MAX_S, TAILLE_MAX, creer
 from analyse_media.modele import Modele
 
 JETON = "jeton-de-test"
@@ -119,16 +120,52 @@ def test_refuse_de_demarrer_sans_jeton():
 
 def test_refuse_vite_quand_il_est_surcharge():
     suite = threading.Event()
+    places = int(REPONSE_MAX_S / DUREE_INITIALE_S)
 
-    class Lent:
+    class Bloque:
         def noter(self, _):
             suite.wait(10)
             return 0.0
 
-    with TestClient(creer(Lent(), JETON)) as client, ThreadPoolExecutor(ATTENTE_MAX + 1) as envois:
+    with TestClient(creer(Bloque(), JETON)) as client, ThreadPoolExecutor(places + 1) as envois:
         reponses = [envois.submit(client.post, CHEMIN, content=b"x", headers=ENTETES)
-                    for _ in range(ATTENTE_MAX + 1)]
+                    for _ in range(places + 1)]
         premier = next(as_completed(reponses, timeout=10))
         assert premier.result().status_code == 503
         suite.set()
-        assert sorted(r.result().status_code for r in reponses) == [200] * ATTENTE_MAX + [503]
+        assert sorted(r.result().status_code for r in reponses) == [200] * places + [503]
+
+
+def test_ne_calcule_pas_une_image_que_personne_n_attend_plus(monkeypatch):
+    monkeypatch.setattr("analyse_media.application.REPONSE_MAX_S", 0.5)
+    calculs = []
+
+    class Lent:
+        def noter(self, _):
+            calculs.append(1)
+            time.sleep(0.3)
+            return 0.0
+
+    with TestClient(creer(Lent(), JETON)) as client, ThreadPoolExecutor(4) as envois:
+        codes = [r.status_code for r in envois.map(
+            lambda _: client.post(CHEMIN, content=b"x", headers=ENTETES), range(4))]
+
+    assert codes.count(200) == len(calculs)
+    assert 503 in codes
+
+
+def test_recommence_a_repondre_apres_un_calcul_tres_lent(monkeypatch):
+    monkeypatch.setattr("analyse_media.application.REPONSE_MAX_S", 0.2)
+    durees = [1.5]
+
+    class LentUneFois:
+        def noter(self, _):
+            time.sleep(durees.pop() if durees else 0)
+            return 0.0
+
+    with TestClient(creer(LentUneFois(), JETON)) as client:
+        codes = [client.post(CHEMIN, content=b"x", headers=ENTETES).status_code for _ in range(20)]
+
+    assert codes[0] == 200
+    assert codes[1] == 503
+    assert codes[-1] == 200
