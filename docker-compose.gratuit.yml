@@ -5,12 +5,14 @@ services:
     image: jokko-caddy:serveur
     build: ./docker/caddy-waf
     environment:
-      # Adresse servie en direct. Une fois le serveur fermé derrière CloudFront : http://ferme.invalid
+      # Adresse servie en direct. Une fois le serveur fermé derrière un proxy : http://ferme.invalid
       ADRESSE_DIRECTE: ${ADRESSE_DIRECTE:-${API_DOMAINE}}
       # Autres adresses à renvoyer vers API_DOMAINE, séparées par une virgule et une espace. Vide : une adresse qui n'existe pas.
       ADRESSES_REDIRIGEES: ${ADRESSES_REDIRIGEES:-http://redirection.invalid}
-      # Plages d'où arrive CloudFront, séparées par des espaces. Vide : une plage réservée aux exemples, donc aucun proxy n'est cru.
+      # Plages d'où arrive le proxy, séparées par des espaces. Vide : une plage réservée aux exemples, donc aucun proxy n'est cru.
       PROXY_PLAGE: ${PROXY_PLAGE:-192.0.2.1/32}
+      # En-tête où le proxy écrit l'adresse du visiteur. Lu seulement s'il vient de PROXY_PLAGE.
+      PROXY_ENTETE_IP: ${PROXY_ENTETE_IP:-X-Forwarded-For}
       # DetectionOnly note sans bloquer ; On bloque.
       WAF_MODE: ${WAF_MODE:-DetectionOnly}
       # Requêtes acceptées par adresse IP en 10 secondes, pour le site et l'API ensemble.
@@ -22,6 +24,25 @@ services:
       - ./etat:/etat:ro
       - caddy-data:/data
       - caddy-config:/config
+
+  # Tunnel Cloudflare : le serveur appelle Cloudflare, aucun port n'est ouvert aux visiteurs (ADR 0024).
+  # Éteint, sauf avec COMPOSE_PROFILES=tunnel dans .env.
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: [tunnel]
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    networks:
+      facade:
+        # Adresse fixe : Caddy ne croit l'adresse du visiteur que si elle vient d'ici (PROXY_PLAGE).
+        ipv4_address: 10.203.0.4
+    read_only: true
+    cap_drop: [ALL]
+    mem_limit: 128m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
 
   app:
     # Pour un serveur de 2 Go : Java s'arrête à 75 % de cette limite et laisse la place aux autres services.

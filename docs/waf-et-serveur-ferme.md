@@ -15,7 +15,7 @@ flowchart LR
 |---|---|
 | WAF, inspection du corps, contrôle de `X-Forwarded-For` | dans le projet, vérifiés en local |
 | Mise en ligne du WAF | à faire : fusion dans `dev`, puis `preprod` |
-| Adresse IP du serveur cachée | non : la zone DNS la publie |
+| Adresse IP du serveur cachée | non : la zone DNS la publie. Préparé : [tunnel Cloudflare](tunnel-cloudflare.md) |
 | CloudFront et fermeture du serveur | écarté le 27/12/2026 pour garder une adresse facile à taper ; partie 3 jamais essayée |
 
 ## Réglages
@@ -26,9 +26,10 @@ Dans `.env.serveur`, puis relancer `outils/serveur-gratuit.sh`.
 |---|---|---|
 | `WAF_MODE` | `DetectionOnly` note sans bloquer, `On` bloque | `DetectionOnly` |
 | `LIMITE_PAR_IP` | requêtes acceptées par adresse IP en 10 secondes, site et API ensemble. Au-delà : erreur 429 | `300` |
-| `PROXY_PLAGE` | plages d'où arrive CloudFront, séparées par des espaces. **Jamais `0.0.0.0/0`** | vide : aucun proxy n'est cru |
+| `PROXY_PLAGE` | plages d'où arrive le proxy, séparées par des espaces. **Jamais `0.0.0.0/0`** | vide : aucun proxy n'est cru |
+| `PROXY_ENTETE_IP` | en-tête où ce proxy écrit l'adresse du visiteur | `X-Forwarded-For` |
 | `ADRESSES_REDIRIGEES` | autres adresses renvoyées vers `API_DOMAINE`, séparées par une virgule et une espace | vide : aucune |
-| `ADRESSE_DIRECTE` | adresse servie sans CloudFront ; `http://ferme.invalid` pour la couper | `API_DOMAINE` |
+| `ADRESSE_DIRECTE` | adresse servie sans proxy ; `http://ferme.invalid` pour la couper | `API_DOMAINE` |
 
 ## Contre les abus
 

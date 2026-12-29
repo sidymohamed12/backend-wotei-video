@@ -50,8 +50,11 @@ SEUIL_SEVERITE=0.25
 
 # WAF : DetectionOnly note sans bloquer, On bloque (docs/waf-et-serveur-ferme.md)
 WAF_MODE=DetectionOnly
-# Serveur fermé derrière CloudFront : plages d'où il arrive, puis adresse directe à couper
+# Serveur fermé derrière un tunnel Cloudflare (docs/tunnel-cloudflare.md)
+COMPOSE_PROFILES=
+TUNNEL_TOKEN=
 PROXY_PLAGE=
+PROXY_ENTETE_IP=
 ADRESSE_DIRECTE=
 # Autres adresses renvoyées vers le site, séparées par une virgule et une espace, par exemple www.jokko.live
 ADRESSES_REDIRIGEES=
