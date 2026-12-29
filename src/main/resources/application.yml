@@ -56,6 +56,10 @@ app:
     duree-bannissement: ${BANNISSEMENT_HEURES:24}h
     duree-grave: 30d
     delai-alertes: PT1M
+    # Preuves gelées : nouvelle décision au bout de 2 ans au plus, rappelée chaque lundi un mois avant (ADR 0008)
+    conservation-preuves: 730d
+    preavis-preuves: 30d
+    cron-rappel-preuves: "0 0 9 * * MON"
   # Détection de nudité par le service Python interne (ADR 0012)
   images:
     url: ${ANALYSE_MEDIA_URL:http://localhost:8000}

@@ -5,9 +5,15 @@ import org.springframework.context.annotation.Configuration;
 import sn.jokko.moderation.domain.service.PolitiqueSanction;
 import sn.jokko.moderation.domain.service.ReglesImages;
 import sn.jokko.moderation.domain.service.ReglesModeration;
+import sn.jokko.moderation.domain.service.ReglesPreuves;
 
 @Configuration
 public class ModerationConfig {
+
+    @Bean
+    public ReglesPreuves reglesPreuves(ModerationProperties properties) {
+        return new ReglesPreuves(properties.conservationPreuves(), properties.preavisPreuves());
+    }
 
     @Bean
     public PolitiqueSanction politiqueSanction(ModerationProperties properties, ImagesProperties images) {
