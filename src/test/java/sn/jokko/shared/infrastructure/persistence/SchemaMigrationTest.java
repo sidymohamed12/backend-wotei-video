@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.configuration.FluentConfiguration;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DuplicateKeyException;
@@ -58,6 +59,45 @@ class SchemaMigrationTest {
         List<String> ouverts = jdbc.queryForList("SELECT code FROM politique_pays WHERE actif", String.class);
 
         assertThat(ouverts).contains(Locale.getISOCountries()).contains("XK", LocalisationPort.INCONNU);
+    }
+
+    @Test
+    void should_have_dropped_unused_blocking_table() {
+        assertThat(jdbc.queryForObject("SELECT to_regclass('blocage')::text", String.class)).isNull();
+    }
+
+    /** Appliquée sur une base où le serveur s'est arrêté pendant des appels. */
+    @Test
+    void should_close_forgotten_encounters_but_not_recent_ones() {
+        String schema = "reprise_v12";
+        FluentConfiguration configuration = Flyway.configure()
+                .dataSource(jdbc.getDataSource())
+                .schemas(schema)
+                .placeholders(Map.of("app_role", POSTGRES.getUsername()));
+        configuration.target("11").load().migrate();
+        String ancienne = rencontreOuverte(schema, "3 days");
+        String recente = rencontreOuverte(schema, "1 hour");
+
+        configuration.target("12").load().migrate();
+
+        assertThat(dureeSecondes(schema, ancienne)).isZero();
+        assertThat(dureeSecondes(schema, recente)).isNull();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM " + schema
+                + ".participant_rencontre WHERE quitte_le IS NULL", Integer.class)).isEqualTo(1);
+    }
+
+    private static String rencontreOuverte(String schema, String age) {
+        String id = UUID.randomUUID().toString();
+        jdbc.update("INSERT INTO " + schema + ".rencontre (id, pays, demarree_le) VALUES (?::uuid, 'SN', now() - ?::interval)",
+                id, age);
+        jdbc.update("INSERT INTO " + schema + ".participant_rencontre (rencontre_id, visiteur_id, role, rejoint_le)"
+                + " VALUES (?::uuid, gen_random_uuid(), 'INITIATEUR', now() - ?::interval)", id, age);
+        return id;
+    }
+
+    private static Integer dureeSecondes(String schema, String id) {
+        return jdbc.queryForObject("SELECT extract(epoch FROM terminee_le - demarree_le)::int FROM " + schema
+                + ".rencontre WHERE id = ?::uuid", Integer.class, id);
     }
 
     @Test

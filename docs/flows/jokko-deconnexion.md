@@ -55,4 +55,4 @@ En s'arrêtant, le serveur ferme les sockets sans toucher aux rencontres, dont l
 
 Les délais sont en mémoire, comme les connexions, car il n'y a qu'une instance (ADR 0004). Avec plusieurs instances, ils devraient passer dans Redis.
 
-Limite connue : si aucun des deux ne revient, la rencontre reste ouverte en base jusqu'à la prochaine rencontre de l'un d'eux.
+Si aucun des deux ne revient, plus aucune minuterie ne termine la rencontre. Une tâche la cherche donc chaque minute (`app.rencontre.delai-fermeture`) : ouverte en base, mais plus connue de Redis pour aucun des deux. Elle est fermée avec la raison `ERREUR_SERVEUR`, à l'heure du dernier signe de vie possible, soit 2 min plus tôt. Un appel en cours n'est jamais touché.
