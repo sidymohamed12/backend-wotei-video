@@ -41,6 +41,15 @@ TELEGRAM_BOT_TOKEN=
 TELEGRAM_CHAT_ID=
 # Facultatif : groupe de l'équipe pour les alertes, sans les codes de connexion
 TELEGRAM_ALERTES_CHAT_ID=
+# Surveillance (docs/surveillance.md) : adresses à prévenir en cas de panne, séparées par des virgules
+ALERTES_EMAILS=
+# Boîte qui envoie ces messages, en TLS sur le port 465. Pour Gmail : un « mot de passe d'application »
+SMTP_HOTE=
+SMTP_PORT=465
+SMTP_UTILISATEUR=
+SMTP_MOT_DE_PASSE=
+# Vide : la même adresse que SMTP_UTILISATEUR
+SMTP_EXPEDITEUR=
 
 # ---- Réglages ----
 # Minutes avant que deux mêmes personnes puissent se recroiser, même seules en ligne. Vide = tout de suite

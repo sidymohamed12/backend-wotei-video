@@ -1,0 +1,12 @@
+{
+  // Surveillance de JOKKO depuis l'extérieur (ADR 0026). Mise en ligne par outils/installer-surveillance.sh.
+  "name": "jokko-surveillance",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": ["* * * * *"] },
+  "durable_objects": { "bindings": [{ "name": "MEMOIRE", "class_name": "Memoire" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Memoire"] }],
+  "observability": { "enabled": true }
+}
