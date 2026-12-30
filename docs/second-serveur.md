@@ -1,6 +1,6 @@
 # Analyse d'image sur un second serveur
 
-L'analyse d'image est ce qui prend le plus de processeur. Sur un second serveur, le site supporte environ **130 visiteurs en même temps au lieu de 70** ([mesures](test-de-charge.md#avec-un-second-serveur)). Raisons de ces choix : [ADR 0027](adr/0027-analyse-second-serveur.md).
+L'analyse d'image est ce qui prend le plus de processeur. Sur un second serveur, le site supporte environ **deux fois plus de visiteurs en même temps** : 130 au lieu de 55 avec des appels de 30 s, au moins 250 au lieu de 100 à 130 avec des appels de 5 min ([mesures](test-de-charge.md#vérifier-seulement-le-début-de-lappel-adr-0028)). Raisons de ces choix : [ADR 0027](adr/0027-analyse-second-serveur.md).
 
 ```mermaid
 flowchart LR
@@ -20,7 +20,7 @@ Rien à faire, le site continue :
 | Il revient | elle y retourne seule, en 30 s environ |
 | Second serveur débordé, mais en marche | l'image est refusée, comme avec un seul serveur : la reprendre ralentirait tout le site |
 
-Pendant la panne, le site supporte de nouveau environ 70 visiteurs. La [surveillance](surveillance.md), une fois installée, prévient.
+Pendant la panne, le site ne supporte plus que ce que tient un seul serveur. La [surveillance](surveillance.md), une fois installée, prévient.
 
 ## Installer
 
