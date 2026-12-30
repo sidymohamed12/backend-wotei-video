@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import sn.jokko.moderation.domain.command.SignalerCommand;
 import sn.jokko.moderation.domain.exception.RencontreInconnueException;
 import sn.jokko.moderation.domain.exception.SignalementTardifException;
+import sn.jokko.moderation.domain.model.Motif;
 import sn.jokko.moderation.domain.model.Sanction;
 import sn.jokko.moderation.domain.model.Signalement;
 import sn.jokko.moderation.domain.port.out.SignalementRepository;
@@ -39,7 +40,18 @@ public class EnregistrementSignalement {
 
     private Optional<Resultat> dejaFait(SignalerCommand command) {
         return signalements.trouver(command.rencontreId(), command.auteurId())
-                .map(signalement -> new Resultat(signalement, false, Optional.empty()));
+                .map(signalement -> new Resultat(signalement, false, completer(signalement, command)));
+    }
+
+    /**
+     * Une image vue après coup confirme un signalement pour nudité (ADR 0028). Il ne compte toujours qu'une fois, et la
+     * fiabilité de son auteur reste celle du moment où il l'a fait.
+     */
+    private Optional<Sanction> completer(Signalement signalement, SignalerCommand command) {
+        boolean confirme = command.noteImage() != null
+                && signalement.motif() == Motif.NUDITE
+                && signalements.releverNote(signalement.id(), command.noteImage());
+        return confirme ? sanctionAutomatique.evaluer(signalement.cibleId(), clock.instant()) : Optional.empty();
     }
 
     private Resultat creer(SignalerCommand command) {
@@ -61,7 +73,7 @@ public class EnregistrementSignalement {
 
     /**
      * @param nouveau  faux si ce signalement existait déjà
-     * @param sanction prononcée par ce signalement contre la personne signalée
+     * @param sanction prononcée contre la personne signalée, par ce signalement ou par l'image qui le confirme
      */
     public record Resultat(Signalement signalement, boolean nouveau, Optional<Sanction> sanction) {
     }

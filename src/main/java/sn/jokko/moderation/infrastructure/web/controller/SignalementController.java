@@ -23,7 +23,8 @@ public interface SignalementController {
 
     @Operation(summary = "Signaler une personne",
             description = "Termine la rencontre. Les deux personnes peuvent se recroiser. Le serveur joint sa copie "
-                    + "du chat. Rejouable : signaler deux fois la même rencontre rend le même identifiant.")
+                    + "du chat. Rejouable : signaler deux fois la même rencontre rend le même identifiant. "
+                    + "Pour le motif NUDITE, le site envoie ensuite ses captures à la route des images.")
     @ApiResponse(responseCode = "201", description = "Signalement enregistré",
             content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = SignalementResponse.class)))

@@ -61,7 +61,7 @@ flowchart LR
 1. Le visiteur appuie sur « Démarrer » et entre dans une file d'attente Redis.
 2. Le back-end réunit deux visiteurs et leur transmet les messages de connexion WebRTC.
 3. La vidéo passe par le relais Cloudflare. Le back-end ne la voit jamais.
-4. La vidéo reçue reste floutée jusqu'à ce qu'une image soit jugée sûre. Le site en envoie une toutes les 3 à 10 secondes ; le service Python la note, puis elle est effacée.
+4. La vidéo reçue reste floutée jusqu'à ce qu'une image soit jugée sûre. Le site en envoie une toutes les 3 secondes, jusqu'à 3 sûres de suite, puis plus aucune. Le service Python la note, puis elle est effacée. Un signalement pour nudité envoie les 6 dernières captures ([ADR 0028](adr/0028-verification-debut-appel-et-signalement.md)).
 
 ## Technologies
 
@@ -114,6 +114,7 @@ Une ADR explique un choix : le contexte, les options comparées, la décision et
 | [0025](adr/0025-adresse-ip-partagee.md) | Une adresse IP partagée n'est pas bannie | accepté |
 | [0026](adr/0026-surveillance-exterieure.md) | Surveillance depuis l'extérieur | accepté |
 | [0027](adr/0027-analyse-second-serveur.md) | Analyse d'image sur un second serveur, avec reprise sur le premier | accepté |
+| [0028](adr/0028-verification-debut-appel-et-signalement.md) | Images vérifiées au début de l'appel, puis après un signalement pour nudité | proposé |
 
 Une ADR validée passe au statut `accepté`. Si un choix change ensuite, on écrit une nouvelle ADR qui remplace l'ancienne.
 

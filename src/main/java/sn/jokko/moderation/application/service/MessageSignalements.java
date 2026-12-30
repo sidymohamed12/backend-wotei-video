@@ -46,7 +46,7 @@ public class MessageSignalements {
     private String decrire(SignalementRecu signalement) {
         StringBuilder ligne = new StringBuilder("- ").append(libelle(signalement.motif()));
         if (signalement.automatique()) {
-            ligne.append(" (détection automatique)");
+            ligne.append(" (vue par l'analyse d'image)");
         }
         ligne.append(", le ").append(date(signalement.creeLe()))
                 .append(". Personne signalée ").append(signalement.recus()).append(" fois");

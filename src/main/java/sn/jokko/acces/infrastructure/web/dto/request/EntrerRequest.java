@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 @Schema(name = "Entrer", description = "Conditions acceptées à l'entrée du site")
 public record EntrerRequest(
-        @Schema(description = "Version des règles affichée à la personne", example = "2026-12-29")
+        @Schema(description = "Version des règles affichée à la personne", example = "2026-12-30")
         @NotBlank @Size(max = 20) String reglesVersion,
 
         @Schema(description = "La personne déclare avoir 18 ans ou plus", example = "true")

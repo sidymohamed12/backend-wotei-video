@@ -23,6 +23,7 @@ X-XSRF-TOKEN: {{xsrf}}
 }
 
 ### Faire vérifier une image de l'autre personne (JPEG de 100 Ko au plus)
+# Au début de l'appel, puis pour les captures d'un signalement NUDITE, jusqu'à 10 minutes après la fin.
 POST http://localhost:8080/api/v1/rencontres/{{rencontreId}}/images
 Content-Type: image/jpeg
 X-XSRF-TOKEN: {{xsrf}}

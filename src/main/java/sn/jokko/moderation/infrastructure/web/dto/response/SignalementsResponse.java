@@ -24,7 +24,7 @@ public record SignalementsResponse(
     public record ElementResponse(
             @Schema(description = "Identifiant", example = "0b0f7c1e-52a5-4c11-9a53-6f1f0f6f7a01") UUID id,
             @Schema(description = "Motif", example = "HARCELEMENT") Motif motif,
-            @Schema(description = "Vrai si la détection a signalé toute seule", example = "false") boolean automatique,
+            @Schema(description = "Vrai si une image a déclenché ou confirmé le signalement", example = "false") boolean automatique,
             @Schema(description = "Date", example = "2026-12-25T20:00:00Z") Instant creeLe,
             @Schema(description = "Signalements contre cette personne ou son adresse IP", example = "2") long recus,
             @Schema(description = "Vrai si elle est bannie en ce moment", example = "false") boolean cibleBannie) {

@@ -333,7 +333,7 @@ class AdministrationCompleteTest {
     private ResultActions entrer(String code) throws Exception {
         String invitation = code == null ? "null" : "\"" + code + "\"";
         return mockMvc.perform(post("/api/v1/acces/visiteurs").contentType(MediaType.APPLICATION_JSON).content("""
-                {"reglesVersion": "2026-12-29", "majeurDeclare": true, "codeInvitation": %s}""".formatted(invitation)));
+                {"reglesVersion": "2026-12-30", "majeurDeclare": true, "codeInvitation": %s}""".formatted(invitation)));
     }
 
     private List<String> actions() {

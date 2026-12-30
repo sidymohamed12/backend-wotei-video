@@ -5,6 +5,6 @@ import sn.jokko.moderation.domain.model.Signalement;
 
 public interface SignalerUseCase {
 
-    /** Rejouable : un second signalement de la même rencontre rend le premier. */
+    /** Rejouable : un second signalement de la même rencontre rend le premier. Une image peut le confirmer. */
     Signalement signaler(SignalerCommand command);
 }
