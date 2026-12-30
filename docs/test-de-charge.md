@@ -46,13 +46,14 @@ Mesuré les 29 et 30/12/2026, avant et après l'[ADR 0028](adr/0028-verification
 | 5 min | **130** | | **64 %, 98 %, 100 %*** | 74 % | |
 | 5 min | 160 | | 57 % | | 100 % |
 | 5 min | 200 | | | | 100 % |
-| 5 min | **250** | | | | **96 %** |
+| 5 min | **250** | | 63 % | | **96 %, 100 %** |
 | 30 s | 40 | 99 % | | | |
 | 30 s | **55** | | **100 %** | | |
 | 30 s | 70 | 49 % | 84 % | | |
 | 30 s | 100 | | 47 % | 73 % | 100 % |
 | 30 s | **130** | | | | **97 %** |
 | 30 s | 160 | | | | 79 % |
+| 30 s | 250 | | 53 % | | 73 % |
 
 Arrivées en 60 s, essais de 3 min. * : arrivées en 160 s, essai de 8 min.
 
@@ -61,6 +62,22 @@ Arrivées en 60 s, essais de 3 min. * : arrivées en 160 s, essai de 8 min.
 - **Appels de 30 s** : le gain est plus faible, car le contrôle du début occupe déjà une bonne part de l'appel. Un serveur tient 55 visiteurs, deux en tiennent 130.
 - 100 visiteurs, un serveur, avec 8 signalements pour nudité et leurs captures : 100 % des images analysées.
 - L'« avant » est l'ancienne cadence du site, envoyée à la même API.
+
+### 250 visiteurs en même temps
+
+| Essai de 3 min | Images analysées | Image nette en moins de 3 s | Attente d'une personne (95 % sous) | Connexions perdues |
+|---|---|---|---|---|
+| **Deux serveurs, appels de 5 min** | **100 %** | **100 % des appels** | **0,5 s** | **0** |
+| Deux serveurs, appels de 5 min, arrivées en 20 s | 89 % | 57 % | 1,8 s | 2 |
+| Deux serveurs, appels de 30 s | 73 % | 27 % | 2,4 s | 115 |
+| Un serveur, appels de 5 min | 63 % | 47 % | 3,4 s | 17 |
+| Un serveur, appels de 30 s | 53 % | 7 % | 4,5 s | 101 |
+
+- **250 visiteurs demandent deux serveurs et des appels assez longs.** Le processeur est alors à la moitié de sa limite sur chacun.
+- Avec des appels de 30 s, les deux serveurs saturent (107 et 110 %) et presque la moitié des visiteurs perdent leur connexion.
+- La mémoire ne manque dans aucun essai.
+
+### Un défaut trouvé
 
 Une première série, avec tout le monde arrivé en 20 s, a montré un défaut : une image refusée remettait le compte des images sûres à zéro, donc le site en envoyait encore plus à un serveur déjà débordé. À 130 visiteurs, 44 % seulement étaient analysées. Une absence de réponse n'efface plus le compte.
 
