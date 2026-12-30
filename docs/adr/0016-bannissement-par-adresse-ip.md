@@ -15,7 +15,7 @@ Vider ses cookies suffisait pour échapper à une suspension. Et seuls les visit
 - Un signalement entre deux personnes de même adresse est enregistré et annoncé, mais ne compte pas : bannir l'adresse bannirait aussi la personne qui signale.
 - La personne signalée est prévenue (`moderation.signale`), sans savoir par qui ni pourquoi.
 - Chaque signalement est envoyé sur Telegram en une minute environ : motif, date, nombre de signalements reçus, bannissement. Jamais le chat, l'adresse ni un identifiant.
-- Restent en place : deux images de nudité vues par des personnes fiables suffisent à bannir, et l'administrateur peut suspendre 30 jours sur une alerte grave.
+- Restent en place : deux images de nudité vues par des personnes fiables suffisent à bannir (au début de l'appel, ou parmi les captures d'un signalement, [ADR 0028](0028-verification-debut-appel-et-signalement.md)), et l'administrateur peut suspendre 30 jours sur une alerte grave.
 
 ## Adresse IP
 

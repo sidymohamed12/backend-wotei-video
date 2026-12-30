@@ -4,7 +4,7 @@ Chat vidéo aléatoire en direct, pensé d'abord pour le Sénégal. Ce dépôt c
 
 ## État
 
-Deux visiteurs anonymes peuvent être mis en relation, se voir en vidéo, discuter et passer au suivant. Le site envoie des images de la vidéo reçue, et le serveur y cherche un sexe visible. **Il n'y a pas de contrôle d'âge : ne pas ouvrir au public.** Ce qui est fait, abandonné ou à faire est dans `docs/plans/jokko-mvp.md`.
+Deux visiteurs anonymes peuvent être mis en relation, se voir en vidéo, discuter et passer au suivant. Au début de l'appel, le site envoie des images de la vidéo reçue, et le serveur y cherche un sexe visible. **Il n'y a pas de contrôle d'âge : ne pas ouvrir au public.** Ce qui est fait, abandonné ou à faire est dans `docs/plans/jokko-mvp.md`.
 
 | Feature | Rôle | État |
 |---|---|---|
@@ -48,7 +48,7 @@ docker build --target test analyse-media
 
 Le modèle est NudeNet 320n : seul un pénis ou un vagin visible compte, tout le reste du corps passe. Il est sous licence AGPL-3.0, à lire avant l'ouverture au public (ADR 0012). Son dataset est interdit.
 
-Les images ne sont jamais enregistrées. S'il est arrêté, la vidéo reste floue et personne n'est sanctionné. Seuils et règles : `docs/adr/0007-moderation-automatique.md`.
+Il reçoit les images du début de chaque appel, puis les captures d'un signalement pour nudité ([ADR 0028](docs/adr/0028-verification-debut-appel-et-signalement.md)). Les images ne sont jamais enregistrées. S'il est arrêté, la vidéo reste floue et personne n'est sanctionné. Seuils et règles : `docs/adr/0007-moderation-automatique.md`.
 
 ## Essayer la vidéo
 

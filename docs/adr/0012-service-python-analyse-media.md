@@ -2,7 +2,7 @@
 
 ## Statut
 
-accepté (29/12/2026, une fois en ligne). Le modèle est NudeNet depuis le 27/12/2026 ; l'âge et l'OCR ne sont pas construits.
+accepté (29/12/2026, une fois en ligne). Le modèle est NudeNet depuis le 27/12/2026 ; l'âge et l'OCR ne sont pas construits. Le service reçoit les images du début de l'appel et les captures d'un signalement pour nudité, par le même contrat ([ADR 0028](0028-verification-debut-appel-et-signalement.md)).
 
 ## Contexte
 

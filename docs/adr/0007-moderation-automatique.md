@@ -4,6 +4,8 @@
 
 **Remplacé en partie par l'[ADR 0016](0016-bannissement-par-adresse-ip.md) (26/12/2026)** : tout signalement compte, le bannissement suit l'adresse IP et sa durée est fixe.
 
+**Remplacé en partie par l'[ADR 0028](0028-verification-debut-appel-et-signalement.md) (29/12/2026)** : les images ne sont vérifiées qu'au début de l'appel, puis après un signalement pour nudité.
+
 accepté (29/12/2026, une fois en ligne) pour le reste.
 
 **Construit au 25/12/2026** : R0, R2, graduation, rapporteur fiable et abusif, copie du chat, contestation et décision, alertes graves sur Telegram, purges. L'administrateur qui traite une alerte grave peut suspendre pour la durée la plus longue. L'analyse des images et R1 ont suivi. **Pas construit** : règle des « 2 signalements annulés », ancrage Google. Être invité ne suffit pas à être fiable, car les codes d'invitation sont partagés. Les réglages sont dans `app.moderation`.
@@ -31,7 +33,7 @@ Volume au maximum (calculs dans l'annexe des coûts) :
 
 Ces points remplacent ceux du texte d'origine, ici et dans les ADR 0008 et 0012 :
 
-- Le client envoie une image à `POST /api/v1/rencontres/{id}/images`. Il n'y a pas de modèle sur le téléphone : le serveur juge toutes les images (une toutes les 3 s jusqu'à 3 images sûres, puis une toutes les 10 s).
+- Le client envoie une image à `POST /api/v1/rencontres/{id}/images`. Il n'y a pas de modèle sur le téléphone : le serveur juge toutes les images (une toutes les 3 s jusqu'à 3 images sûres de suite). **Ensuite, plus aucune ne part**, sauf après un signalement pour nudité ([ADR 0028](0028-verification-debut-appel-et-signalement.md)). Avant, il y en avait encore une toutes les 10 s.
 - **Depuis le 27/12/2026, la note ne concerne qu'un pénis ou un vagin visible**, trouvé par NudeNet ([ADR 0012](0012-service-python-analyse-media.md)).
 - Note inférieure à 0,25 : image sûre. De 0,25 à 0,6 : image douteuse ; le site la cache après deux images douteuses de suite, sans autre effet. À partir de 0,6 : signalement automatique `NUDITE` et fin de la rencontre, sans blocage ([ADR 0020](0020-se-recroiser.md)).
 - Avec l'ancien modèle, Marqo, **le seuil de 0,2 avait été relevé à 0,6 le 26/12/2026**, car trop d'images normales étaient cachées. Mesure sur 4 images de webcam habillées et leurs variantes : environ 0,06 en temps normal, mais jusqu'à 0,42 sur un gros plan du cou, 0,32 dans le noir et 0,49 sur une image unie (caméra bouchée). En contrepartie, une nudité peu nette, notée entre 0,2 et 0,6, n'est plus cachée. L'effet sur la détection n'a pas été remesuré.

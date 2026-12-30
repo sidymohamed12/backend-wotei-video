@@ -12,8 +12,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import jakarta.servlet.http.Cookie;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +30,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import sn.jokko.acces.infrastructure.security.CookieVisiteur;
 import sn.jokko.moderation.domain.command.AnalyserImageCommand;
+import sn.jokko.moderation.domain.command.SignalerCommand;
+import sn.jokko.moderation.domain.model.Motif;
+import sn.jokko.moderation.domain.port.in.SignalerUseCase;
 import sn.jokko.moderation.domain.port.out.ClassifieurImagePort;
 import sn.jokko.shared.domain.exception.IndisponibleException;
 import sn.jokko.shared.domain.port.out.SuspensionPort;
@@ -48,6 +57,9 @@ class ImageTest {
 
     @Autowired
     private SuspensionPort suspensions;
+
+    @Autowired
+    private SignalerUseCase signaler;
 
     @MockitoBean
     private ClassifieurImagePort classifieur;
@@ -157,6 +169,109 @@ class ImageTest {
 
         dernier.andExpect(status().isTooManyRequests()).andExpect(jsonPath(CODE).value("TROP_D_IMAGES"));
         envoyer(cible, rencontre, JPEG).andExpect(status().isOk());
+    }
+
+    @Test
+    void should_confirm_report_made_by_hand_with_highest_score_only() throws Exception {
+        UUID fiable = visiteurs.fiable();
+        UUID vue = visiteurs.rencontre(fiable, cible, Instant.now());
+        signalerNudite(fiable, vue);
+
+        for (double note : new double[] {0.1, 0.7, 0.9, 0.65}) {
+            noter(note);
+            envoyer(fiable, vue, JPEG).andExpect(status().isOk());
+        }
+
+        assertThat(signalements()).isEqualTo(1);
+        assertThat(jdbc.sql("SELECT note_image FROM signalement WHERE rencontre_id = ?")
+                .param(vue).query(Double.class).single()).isEqualTo(0.9);
+        assertThat(suspensions.suspenduJusqua(cible)).as("une seule personne").isEmpty();
+    }
+
+    @Test
+    void should_suspend_when_captures_confirm_reports_of_two_reliable_people() throws Exception {
+        noter(0.97);
+        UUID premier = visiteurs.fiable();
+        UUID second = visiteurs.fiable();
+        UUID vueParPremier = visiteurs.rencontre(premier, cible, Instant.now());
+        UUID vueParSecond = visiteurs.rencontre(second, cible, Instant.now());
+        signalerNudite(premier, vueParPremier);
+        signalerNudite(second, vueParSecond);
+
+        envoyer(premier, vueParPremier, JPEG).andExpect(status().isOk());
+        assertThat(suspensions.suspenduJusqua(cible)).isEmpty();
+        envoyer(second, vueParSecond, JPEG).andExpect(status().isOk());
+
+        assertThat(suspensions.suspenduJusqua(cible)).isPresent();
+        assertThat(signalements()).isEqualTo(2);
+    }
+
+    @Test
+    void should_suspend_once_when_captures_arrive_together() throws Exception {
+        noter(0.97);
+        List<Callable<Integer>> envois = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            UUID fiable = visiteurs.fiable();
+            UUID vue = visiteurs.rencontre(fiable, cible, Instant.now());
+            signalerNudite(fiable, vue);
+            for (int capture = 0; capture < 3; capture++) {
+                envois.add(() -> envoyer(fiable, vue, JPEG).andReturn().getResponse().getStatus());
+            }
+        }
+
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (Future<Integer> envoi : executor.invokeAll(envois)) {
+                assertThat(envoi.get()).isEqualTo(200);
+            }
+        }
+
+        assertThat(jdbc.sql("SELECT count(*) FROM sanction WHERE visiteur_id = ?")
+                .param(cible).query(Integer.class).single()).isEqualTo(1);
+    }
+
+    @Test
+    void should_not_trust_captures_of_unknown_people_more_than_before() throws Exception {
+        noter(0.99);
+        for (int i = 0; i < 2; i++) {
+            UUID inconnu = visiteurs.nouveau();
+            UUID vue = visiteurs.rencontre(inconnu, cible, Instant.now());
+            signalerNudite(inconnu, vue);
+            envoyer(inconnu, vue, JPEG).andExpect(status().isOk());
+        }
+
+        assertThat(suspensions.suspenduJusqua(cible)).isEmpty();
+    }
+
+    @Test
+    void should_keep_normal_report_when_captures_are_safe_or_analysis_is_down() throws Exception {
+        signalerNudite(auteur, rencontre);
+        noter(0.59);
+        envoyer(auteur, rencontre, JPEG).andExpect(jsonPath(VERDICT).value("DOUTEUSE"));
+        when(classifieur.noterNudite(any())).thenThrow(new IndisponibleException("surcharge"));
+        envoyer(auteur, rencontre, JPEG).andExpect(status().isServiceUnavailable());
+
+        assertThat(signalements()).isEqualTo(1);
+        assertThat(notes()).isZero();
+    }
+
+    @Test
+    void should_not_add_score_to_report_made_for_another_reason() throws Exception {
+        signaler.signaler(SignalerCommand.parPersonne(auteur, rencontre, Motif.SPAM));
+        noter(0.97);
+
+        envoyer(auteur, rencontre, JPEG).andExpect(status().isOk());
+
+        assertThat(signalements()).isEqualTo(1);
+        assertThat(notes()).isZero();
+    }
+
+    private void signalerNudite(UUID visiteur, UUID vue) {
+        signaler.signaler(SignalerCommand.parPersonne(visiteur, vue, Motif.NUDITE));
+    }
+
+    private int signalements() {
+        return jdbc.sql("SELECT count(*) FROM signalement WHERE cible_id = ?")
+                .param(cible).query(Integer.class).single();
     }
 
     private void noter(double note) {

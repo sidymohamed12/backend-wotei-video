@@ -18,14 +18,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import sn.jokko.moderation.infrastructure.web.dto.response.VerdictResponse;
 import sn.jokko.shared.infrastructure.web.doc.ProblemDetailDoc;
 
-@Tag(name = "Images", description = "Détection de nudité pendant un appel")
+@Tag(name = "Images", description = "Détection de nudité au début d'un appel, et après un signalement")
 @RequestMapping("/api/v1/rencontres/{rencontreId}/images")
 public interface ImageController {
 
     @Operation(summary = "Faire vérifier une image de l'autre personne",
             description = "Le corps est l'image JPEG elle-même. Elle est notée puis oubliée, jamais enregistrée. "
                     + "Tant qu'aucune réponse SURE n'est arrivée, le site garde la vidéo floue. "
-                    + "NUDITE vaut un signalement automatique : la rencontre se termine pour les deux.")
+                    + "NUDITE vaut un signalement automatique : la rencontre se termine pour les deux. "
+                    + "Après un signalement pour nudité, le site envoie aussi ses dernières captures, une par une, "
+                    + "jusqu'à 10 minutes après la fin : la note la plus haute au-dessus du seuil confirme ce "
+                    + "signalement, sans en créer un second.")
     @RequestBody(required = true, description = "JPEG de 100 Ko au plus, 1920 pixels de côté au plus",
             content = @Content(mediaType = MediaType.IMAGE_JPEG_VALUE,
                     schema = @Schema(type = "string", format = "binary")))
@@ -56,7 +59,7 @@ public interface ImageController {
     @PostMapping(consumes = MediaType.IMAGE_JPEG_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     VerdictResponse analyser(
             @Parameter(hidden = true) Principal visiteur,
-            @Parameter(description = "Rencontre en cours", example = "0b0f7c1e-52a5-4c11-9a53-6f1f0f6f7a01")
+            @Parameter(description = "Rencontre en cours, ou terminée depuis moins de 10 minutes", example = "0b0f7c1e-52a5-4c11-9a53-6f1f0f6f7a01")
             @PathVariable UUID rencontreId,
             @Parameter(hidden = true) InputStream image) throws IOException;
 }

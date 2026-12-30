@@ -34,6 +34,7 @@ Pas encore : journal de connexion, images.
 | Rencontres et participations (métadonnées seulement) | Suppression physique | 6 mois |
 | Chat texte | Redis seulement | 15 minutes, sauf joint à un signalement |
 | Images d'échantillonnage | Jamais stockées | supprimées dès l'analyse, **sans échantillon d'audit** |
+| Captures d'un signalement pour nudité ([ADR 0028](0028-verification-debut-appel-et-signalement.md)) | Jamais stockées. En mémoire du navigateur jusqu'au signalement | supprimées dès l'analyse. Seule une note d'au moins 0,6 est gardée, avec le signalement |
 | Journal de connexion (IP chiffrée, **port source**, horodatage, visiteur) | Suppression physique | 12 mois (24 si le juriste le confirme). Le port source est indispensable derrière le CGNAT |
 | Signalement sans suite | Suppression physique (avec ses preuves) | 30 jours |
 | Signalement ayant mené à une sanction | Suppression physique | fin de la sanction + 6 mois |

@@ -79,18 +79,18 @@ async function ouvrirCamera() {
   return toile.captureStream(10);
 }
 
-// La vidéo reçue reste floue tant que le serveur n'a pas jugé une image sûre : toutes les 3 s, puis toutes les 10 s.
+// La vidéo reçue reste floue tant que le serveur n'a pas jugé une image sûre : toutes les 3 s, jusqu'à 3 sûres de suite.
 let surveillee;
 async function surveiller(id) {
   if (surveillee === id) return;
   surveillee = id;
-  for (let sures = 0; surveillee === id;) {
+  for (let sures = 0; surveillee === id && sures < 3;) {
     const verdict = await verifierImage(id);
     if (surveillee !== id) return;
     if (verdict === 'SURE') { sures++; $('pair').classList.remove('flou'); $('afficher').hidden = true; }
     else if (verdict) { sures = 0; $('pair').classList.add('flou'); ecrire('Serveur', `Image floutée (${verdict}).`); }
     else if ($('pair').classList.contains('flou')) $('afficher').hidden = false;
-    await new Promise(suivant => setTimeout(suivant, sures < 3 ? 3000 : 10000));
+    await new Promise(suivant => setTimeout(suivant, 3000));
   }
 }
 async function verifierImage(id) {

@@ -22,7 +22,7 @@ app:
   cache:
     ttl-defaut: ${CACHE_TTL_DEFAUT:10m}
   acces:
-    regles-version: "2026-12-29"
+    regles-version: "2026-12-30"
     codes-invitation: ${ACCES_CODES_INVITATION:}
     cookie-secret: ${VISITEUR_COOKIE_SECRET:}
     cookie-securise: true

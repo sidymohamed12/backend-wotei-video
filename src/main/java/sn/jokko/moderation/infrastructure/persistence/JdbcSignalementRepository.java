@@ -67,6 +67,16 @@ public class JdbcSignalementRepository implements SignalementRepository {
     }
 
     @Override
+    public boolean releverNote(UUID signalementId, double note) {
+        return jdbc.sql("""
+                        UPDATE signalement SET note_image = :note
+                        WHERE id = :id AND (note_image IS NULL OR note_image < :note)""")
+                .param("note", note)
+                .param("id", signalementId)
+                .update() == 1;
+    }
+
+    @Override
     public long compterDe(UUID auteurId, Instant depuis) {
         return jdbc.sql("SELECT count(*) FROM signalement WHERE auteur_id = ? AND cree_le >= ?")
                 .params(auteurId, date(depuis))
