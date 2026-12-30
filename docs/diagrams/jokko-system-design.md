@@ -63,7 +63,7 @@ flowchart TB
     ML -- "images à juger" --> CADDY
 ```
 
-Ce que le serveur **ne voit jamais** : le flux audio et vidéo. Il ne voit que des images échantillonnées, supprimées dès l'analyse, et les preuves jointes à un signalement. Les messages de chat passent par le serveur et ne sont gardés que 15 minutes, sauf s'ils sont joints à un signalement.
+Ce que le serveur **ne voit jamais** : le flux audio et vidéo. Il ne voit que des images du début de l'appel, et les captures d'un signalement pour nudité, supprimées dès l'analyse ([ADR 0028](../adr/0028-verification-debut-appel-et-signalement.md)), et les preuves jointes à un signalement. Les messages de chat passent par le serveur et ne sont gardés que 15 minutes, sauf s'ils sont joints à un signalement.
 
 ## 3. Carte des contextes : quelles features, et par quels ports et événements dialoguent-elles ?
 

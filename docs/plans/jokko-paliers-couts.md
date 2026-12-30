@@ -63,6 +63,8 @@ Le relais ne change pas ce que paie l'utilisateur : il reçoit le même flux, qu
 
 ## 5. Images pour la modération (correction 4 : chiffres alignés)
 
+Tableau du plan d'origine. Tel que construit, tout est jugé par le serveur : environ 3 images par personne et par appel, soit 135 000 × 2 × 3 = **810 000 par mois** au volume maximal, plus 6 au plus par signalement pour nudité ([ADR 0028](../adr/0028-verification-debut-appel-et-signalement.md)).
+
 | Grandeur | Formule | Par mois |
 |---|---|---|
 | Images analysées **sur les téléphones** | 540 000 min × 7 images/min (3 au début, puis 1 toutes les 10 s) | **3,78 M** (gratuit) |

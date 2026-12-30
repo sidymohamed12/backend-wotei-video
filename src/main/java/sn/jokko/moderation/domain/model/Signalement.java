@@ -5,7 +5,7 @@ import java.util.UUID;
 
 /**
  * @param auteurFiable décidé au moment du signalement, et jamais recalculé
- * @param noteImage    note de nudité, ou null quand c'est la personne qui a signalé
+ * @param noteImage    note de nudité, ou null si aucune image n'a dépassé le seuil
  */
 public record Signalement(
         UUID id,

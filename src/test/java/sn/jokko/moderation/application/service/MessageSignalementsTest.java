@@ -28,7 +28,7 @@ class MessageSignalementsTest {
 
         assertThat(redaction.rediger(nouveautes)).isEqualTo("""
                 Nouveaux signalements : 2
-                - Nudité (détection automatique), le 26/12 à 16:35. Personne signalée 2 fois.
+                - Nudité (vue par l'analyse d'image), le 26/12 à 16:35. Personne signalée 2 fois.
                 - Chantage, le 26/12 à 16:35. Personne signalée 2 fois, bannie jusqu'au 27/12 à 16:35. \
                 À traiter sur la page d'administration.
                 Contestations à traiter sur la page d'administration : 1""");

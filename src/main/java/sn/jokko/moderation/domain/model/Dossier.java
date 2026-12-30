@@ -7,7 +7,7 @@ import java.util.UUID;
 /**
  * Un signalement et sa preuve, pour l'administrateur seulement.
  *
- * @param noteImage note de nudité si la détection a signalé toute seule, sinon null
+ * @param noteImage note de nudité si une image a déclenché ou confirmé le signalement, sinon null
  */
 public record Dossier(
         UUID signalementId,

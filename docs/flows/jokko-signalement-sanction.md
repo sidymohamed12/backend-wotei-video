@@ -42,6 +42,8 @@ Si `analyse-media` est indisponible, aucune sanction n'est prise et le flou rest
 
 ### Tel que construit le 26/12/2026
 
+Depuis le 29/12/2026, ce contrôle s'arrête après 3 images `SURE` de suite et recommence si A rallume sa caméra ([ADR 0028](../adr/0028-verification-debut-appel-et-signalement.md)).
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -52,6 +54,7 @@ sequenceDiagram
     participant A as Visiteur A (filmé)
 
     B->>B: vidéo reçue floue
+    Note over B,MO: toutes les 3 s, jusqu'à 3 SURE de suite, puis plus rien
     B->>MO: POST /api/v1/rencontres/{id}/images (JPEG)
     MO->>MO: 30 images par minute au plus, B participe à la rencontre ?
     MO->>PY: POST /v1/images/analyses (2 s au plus)
@@ -107,7 +110,7 @@ sequenceDiagram
 ### Tel que construit le 25/12/2026
 
 - Pas d'en-tête `Idempotency-Key` : la contrainte unique (rencontre, auteur) suffit. Un second envoi rend le même identifiant.
-- Pas encore d'images. La preuve est la copie du chat par le serveur : 100 derniers messages, oubliés 15 min après le dernier. Les numéros, liens et e-mails y sont déjà masqués.
+- Les images ont suivi le 29/12/2026, voir plus bas. La preuve est la copie du chat par le serveur : 100 derniers messages, oubliés 15 min après le dernier. Les numéros, liens et e-mails y sont déjà masqués.
 - La personne signalée voit que l'autre est parti (`PAIR_PARTI`), puis reçoit `moderation.signale`.
 - Une personne suspendue reçoit `moderation.suspendu {jusqua}`, puis la connexion se ferme avec le code 4403. Elle garde l'accès à `GET /sanctions/moi` et à la contestation.
 - Un signalement qui a déjà mené à une sanction ne compte pas pour la suivante.
@@ -138,6 +141,48 @@ sequenceDiagram
     end
     MO-->>T: chaque minute, les nouveaux signalements
 ```
+
+### Captures d'un signalement pour nudité, depuis le 29/12/2026 (ADR 0028)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Visiteur B
+    participant MO as moderation
+    participant PY as analyse-media
+    participant R as rencontre
+    participant A as Visiteur A (signalé)
+
+    Note over B: 3 images SURE : plus aucun envoi
+    loop toutes les 10 s
+        B->>B: une capture en mémoire, 5 au plus
+    end
+    B->>B: clic sur « Signaler » : dernière capture, image floue
+    alt annulé
+        B->>B: image comme avant, les captures reprennent
+    else autre motif, « Suivant » ou fin d'appel
+        B->>B: captures effacées, aucune envoyée
+    else motif NUDITE
+        B->>MO: POST /api/v1/signalements
+        MO-->>R: SignalementEnregistre : fin de l'appel tout de suite
+        MO-->>B: 201
+        loop chaque capture, la plus récente d'abord
+            B->>MO: POST /api/v1/rencontres/{id}/images
+            MO->>MO: B a participé ? fini depuis moins de 10 min ? 30 par minute au plus
+            MO->>PY: analyse (2 s au plus)
+            PY-->>MO: note, puis image oubliée
+            opt note d'au moins 0,6
+                MO->>MO: note la plus haute ajoutée au signalement déjà fait
+                opt 2 personnes fiables différentes en 24 h
+                    MO-->>R: SanctionPrononcee
+                    R-->>A: moderation.suspendu, fermeture 4403
+                end
+            end
+        end
+    end
+```
+
+Analyse en panne ou débordée : le signalement reste normal, compté une seule fois.
 
 ## 3. Contestation et traitement par Sidy
 
