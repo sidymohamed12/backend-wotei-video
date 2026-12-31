@@ -23,6 +23,18 @@ Chaque fusion dans `preprod` doit être mise en ligne, pour l'API et pour le sit
 - L'ancienne version revient, pas l'ancien schéma de la base : une migration doit rester compatible avec la version précédente.
 - Une mise en ligne de l'API la redémarre. Les appels en cours continuent si elle revient en moins de 105 s : seuls le chat et la recherche s'arrêtent un moment ([mesure](../flows/jokko-deconnexion.md#3-redémarrage-du-serveur)). Celle du site ne coupe rien.
 
+## Une PR rouge peut-elle être fusionnée ? (31/12/2026)
+
+| Dépôt | Règle GitHub | Fusion d'une PR rouge |
+|---|---|---|
+| API, public | PR obligatoire et 5 contrôles verts : `test`, `image`, `analyse-media`, `waf`, `surveillance` | refusée, essayé avec une PR volontairement rouge |
+| Site et administration, privés | GitHub ne l'applique pas avec l'offre actuelle | possible : **risque accepté par Sidy** |
+
+- Pour le site, le risque est limité : la publication n'a lieu qu'après des tests verts. Une fusion rouge abîme `preprod`, mais ne part pas en ligne.
+- L'administration ne tourne qu'en local ([ADR 0018](0018-administration-en-local-seulement.md)) et n'a pas de CI.
+- Un nouveau contrôle ajouté à la CI de l'API doit aussi être ajouté à la règle, sinon il n'empêche rien.
+- À revoir si une autre personne peut fusionner dans ces dépôts, ou si l'offre GitHub change.
+
 ## Autres choix écartés
 
 - **GitHub se connecte en SSH** : il faudrait ouvrir SSH à tout Internet, car les adresses de GitHub changent.
