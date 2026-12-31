@@ -95,6 +95,7 @@ jobs:
       - run: node --test
         working-directory: surveillance
       - run: sh outils/deploiement/sante.test.sh
+      - run: sh outils/deploiement/mise-a-jour.test.sh
 
   # Chaque fusion dans preprod publie les images privées. Le serveur vient les chercher lui-même (ADR 0019).
   publier:
@@ -162,7 +163,9 @@ jobs:
           NUMERO: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           mkdir -p livraison/contenu
-          cp --parents docker-compose.prod.yml docker-compose.gratuit.yml docker/caddy-gratuit/Caddyfile livraison/contenu
+          cp --parents docker-compose.prod.yml docker-compose.gratuit.yml docker-compose.analyse.yml \
+            docker/caddy-gratuit/Caddyfile outils/deploiement/mise-a-jour.sh outils/deploiement/sante.sh \
+            outils/deploiement/mise-a-jour-analyse.sh livraison/contenu
           sed -i "s|jokko-caddy:serveur|$CADDY|" livraison/contenu/docker-compose.gratuit.yml
           grep -qF "$CADDY" livraison/contenu/docker-compose.gratuit.yml
           printf 'APP_IMAGE=%s\nANALYSE_MEDIA_IMAGE=%s\n' "$API" "$ANALYSE" > livraison/contenu/images.env

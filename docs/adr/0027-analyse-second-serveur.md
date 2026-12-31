@@ -29,5 +29,6 @@ Le premier serveur s'essouffle vers 70 visiteurs en même temps, et l'analyse de
 - `ANALYSE_MEDIA_URL` choisit le service principal, `ANALYSE_MEDIA_URL_SECOURS` celui qui le remplace. À la même adresse, il n'y a pas de secours.
 - Pendant une panne, la capacité redescend à celle d'un seul serveur.
 - Le port UDP 51820 du premier serveur est ouvert, pour la seule adresse du second.
-- Le second n'est pas mis à jour par le déploiement automatique : relancer `outils/serveur-analyse.sh`.
+- Le second se met à jour seul depuis le 31/12/2026 : il va chercher la même livraison que le premier, sans port ouvert. Il garde pour cela le même jeton, qui sait seulement lire les images du compte. Écarté : l'envoi par le premier serveur, qui demanderait d'ouvrir SSH dans le tunnel.
+- **Celui qui possède le second serveur peut donc lire ce jeton**, et avec lui toutes les images privées. À revoir avant de passer au compte d'une autre personne.
 - Qui possède le compte du second serveur peut techniquement voir passer les images.

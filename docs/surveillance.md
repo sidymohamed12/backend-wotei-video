@@ -19,6 +19,7 @@ flowchart LR
 | Presque plus de mémoire | moins de 10 % libres, réserve sur disque comprise |
 | Détection de nudité arrêtée | `analyse-media` absent ou en mauvaise santé |
 | Second serveur d'analyse injoignable | l'analyse continue sur le premier, qui supporte moins de monde ([détail](second-serveur.md)) |
+| Les deux serveurs n'ont pas la même version | depuis plus de 20 min. Lire les journaux du second ([détail](second-serveur.md#mises-à-jour)) |
 | Un service est arrêté | API, Caddy, base ou Redis |
 | Mise en ligne automatique arrêtée | le serveur n'a pas pu lire les images de GitHub depuis 1 h : minuterie arrêtée ou jeton expiré |
 

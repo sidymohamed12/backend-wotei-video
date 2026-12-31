@@ -13,6 +13,7 @@ Vidéo-chat aléatoire au format [OmeTV](https://ome.tv/), pour le Sénégal d'a
 | Mettre en ligne sur le serveur actuel | [Déploiement gratuit](deploiement-gratuit.md), puis [automatique](deploiement-automatique.md) |
 | Passer à une installation payante | [Déploiement](deploiement.md) |
 | Analyser les images sur un second serveur | [Second serveur](second-serveur.md) |
+| Mesurer la détection de nudité | [Mesure](mesure-nudite.md) |
 | Régler le WAF et l'accès au serveur | [WAF et serveur fermé](waf-et-serveur-ferme.md) |
 | Être prévenu d'une panne | [Surveillance](surveillance.md) |
 | Savoir combien de monde le serveur supporte | [Test de charge](test-de-charge.md) |
@@ -108,7 +109,7 @@ Une ADR explique un choix : le contexte, les options comparées, la décision et
 | [0019](adr/0019-deploiement-automatique.md) | Déploiement automatique : le serveur vient chercher les versions | accepté |
 | [0020](adr/0020-se-recroiser.md) | Se recroiser après « Suivant » ou un signalement | accepté |
 | [0021](adr/0021-waf-et-serveur-ferme.md) | WAF Coraza sur le serveur, adresse DuckDNS gardée | accepté |
-| [0022](adr/0022-appel-vocal-et-video.md) | Appel vocal ou vidéo, passage en vidéo d'un commun accord | accepté |
+| [0022](adr/0022-appel-vocal-et-video.md) | Appel vocal ou vidéo, passage en vidéo d'un commun accord | accepté, vocal en pause |
 | [0023](adr/0023-domaine-jokko-live.md) | Adresse publique jokko.live | accepté |
 | [0024](adr/0024-tunnel-cloudflare.md) | Cacher l'adresse IP derrière un tunnel Cloudflare | proposé |
 | [0025](adr/0025-adresse-ip-partagee.md) | Une adresse IP partagée n'est pas bannie | accepté |

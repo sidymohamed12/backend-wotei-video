@@ -22,7 +22,7 @@ class Noteur(Protocol):
     def noter(self, jpeg: bytes) -> float: ...
 
 
-def creer(noteur: Noteur, jeton: str) -> FastAPI:
+def creer(noteur: Noteur, jeton: str, image: str = "") -> FastAPI:
     if not jeton:
         raise ValueError("ANALYSE_MEDIA_TOKEN est obligatoire")
     api = FastAPI(title="analyse-media", docs_url=None, redoc_url=None, openapi_url=None)
@@ -33,7 +33,7 @@ def creer(noteur: Noteur, jeton: str) -> FastAPI:
     @api.get("/health/liveness")
     @api.get("/health/readiness")
     async def sante() -> dict[str, str]:
-        return {"status": "UP"}
+        return {"status": "UP", "image": image}
 
     @api.post("/v1/images/analyses")
     async def analyser(requete: Request, x_service_token: str = Header(default="")) -> dict:
@@ -84,4 +84,5 @@ async def _lire(requete: Request) -> bytes:
 def demarrer() -> FastAPI:
     # Deux fils coûteraient plus de processeur par image, repris à l'application (docs/test-de-charge.md).
     modele = Modele(os.environ["ANALYSE_MEDIA_MODELE"], int(os.environ.get("ANALYSE_MEDIA_FILS", "1")))
-    return creer(modele, os.environ.get("ANALYSE_MEDIA_TOKEN", ""))
+    jeton = os.environ.get("ANALYSE_MEDIA_TOKEN", "")
+    return creer(modele, jeton, os.environ.get("ANALYSE_MEDIA_VERSION", ""))

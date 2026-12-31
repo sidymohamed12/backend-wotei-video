@@ -12,8 +12,8 @@ services:
       PROXY_PLAGE: ${PROXY_PLAGE:-192.0.2.1/32}
       # En-tête où le proxy écrit l'adresse du visiteur. Lu seulement s'il vient de PROXY_PLAGE.
       PROXY_ENTETE_IP: ${PROXY_ENTETE_IP:-X-Forwarded-For}
-      # DetectionOnly note sans bloquer ; On bloque.
-      WAF_MODE: ${WAF_MODE:-DetectionOnly}
+      # On bloque ; DetectionOnly note sans bloquer.
+      WAF_MODE: ${WAF_MODE:-On}
       # Requêtes acceptées par adresse IP en 10 secondes, pour le site et l'API ensemble.
       LIMITE_PAR_IP: ${LIMITE_PAR_IP:-300}
     ports:
@@ -26,6 +26,13 @@ services:
       - ./docker/caddy:/etc/caddy:ro
       - caddy-data:/data
       - caddy-config:/config
+      - caddy-journaux:/journaux
+    # Les autres messages de Caddy restent dans Docker, qui sinon les garde sans limite.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
     depends_on:
       app:
         condition: service_healthy
@@ -157,6 +164,8 @@ networks:
 volumes:
   caddy-data:
   caddy-config:
+  # Journal du WAF, 14 jours au plus (docker/caddy-waf/serveur.caddy).
+  caddy-journaux:
   postgres-data:
   redis-data:
   app-logs:

@@ -1,11 +1,14 @@
-# Second serveur : l'analyse d'image seule. Installé par outils/serveur-analyse.sh (docs/second-serveur.md).
+# Second serveur : l'analyse d'image seule. Installé par outils/serveur-analyse.sh (docs/second-serveur.md), puis tenu à
+# jour par outils/deploiement/mise-a-jour-analyse.sh, qui écrit ANALYSE_MEDIA_IMAGE dans .env.
 name: jokko-analyse
 
 services:
   analyse-media:
-    image: jokko-analyse-media:serveur
+    image: ${ANALYSE_MEDIA_IMAGE:-jokko-analyse-media:serveur}
     environment:
       ANALYSE_MEDIA_TOKEN: ${ANALYSE_MEDIA_TOKEN:?}
+      # Rendue par /health/readiness : le premier serveur vérifie qu'il a la même (outils/deploiement/sante.sh).
+      ANALYSE_MEDIA_VERSION: ${ANALYSE_MEDIA_IMAGE:-}
       # Ce serveur ne fait que ça : ses deux processeurs servent à la même image.
       ANALYSE_MEDIA_FILS: ${ANALYSE_MEDIA_FILS:-2}
     ports:

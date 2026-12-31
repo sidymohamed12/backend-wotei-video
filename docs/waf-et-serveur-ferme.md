@@ -14,8 +14,8 @@ flowchart LR
 | Partie | État |
 |---|---|
 | WAF, inspection du corps, contrôle de `X-Forwarded-For` | dans le projet, vérifiés en local |
-| Mise en ligne du WAF | en ligne, en observation (`DetectionOnly`) |
-| Passage en blocage | à faire, après lecture des journaux du serveur (partie 2). Prêt : essayé en local |
+| Mise en ligne du WAF | en ligne depuis le 27/12/2026 |
+| Passage en blocage | décidé après lecture du journal le 31/12/2026. Actif dès que cette version est dans `preprod` |
 | Installation payante | même WAF, mêmes limites |
 | Adresse IP du serveur cachée | non : la zone DNS la publie. Préparé : [tunnel Cloudflare](tunnel-cloudflare.md) |
 | CloudFront et fermeture du serveur | écarté le 27/12/2026 pour garder une adresse facile à taper ; partie 3 jamais essayée |
@@ -26,7 +26,7 @@ Dans `.env.serveur`, puis relancer `outils/serveur-gratuit.sh`.
 
 | Variable | Rôle | Par défaut |
 |---|---|---|
-| `WAF_MODE` | `DetectionOnly` note sans bloquer, `On` bloque | `DetectionOnly` |
+| `WAF_MODE` | `On` bloque, `DetectionOnly` note sans bloquer | `On` |
 | `LIMITE_PAR_IP` | requêtes acceptées par adresse IP en 10 secondes, site et API ensemble. Au-delà : erreur 429 | `300` |
 | `PROXY_PLAGE` | plages d'où arrive le proxy, séparées par des espaces. **Jamais `0.0.0.0/0`** | vide : aucun proxy n'est cru |
 | `PROXY_ENTETE_IP` | en-tête où ce proxy écrit l'adresse du visiteur | `X-Forwarded-For` |
@@ -54,7 +54,7 @@ Contre un DDoS lancé depuis des milliers d'adresses, cela ne suffit pas : il fa
 ./outils/lire-waf.sh ubuntu@ADRESSE_IP ~/.ssh/jokko
 ```
 
-Le résumé se fait sur le serveur : ni les adresses IP des visiteurs, ni leurs textes n'en sortent. Les journaux repartent de zéro quand Caddy est recréé.
+Le résumé se fait sur le serveur : ni les adresses IP des visiteurs, ni leurs textes n'en sortent. Il couvre tout ce qui est gardé, mises en ligne comprises.
 
 | Ce que dit le résumé | Que faire |
 |---|---|
@@ -63,16 +63,40 @@ Le résumé se fait sur le serveur : ni les adresses IP des visiteurs, ni leurs 
 | `/api/v1/sanctions/{id}/contestations` | un visiteur a pu écrire un texte qui ressemble à du code. Voir plus bas |
 | `/api/v1/rencontres/{id}/images` | une vraie image refusée : ne pas passer en blocage, corriger la règle d'abord |
 
+### Où est le journal
+
+Dans le volume Docker `caddy-journaux`, à part des autres messages de Caddy : une mise en ligne ne l'efface pas.
+
+| Limite | Valeur |
+|---|---|
+| Durée | 14 jours au plus : un fichier par jour, effacé après 13 jours |
+| Taille | 30 fichiers de 10 Mo au plus, compressés sauf celui du jour |
+
+Il contient l'adresse IP des visiteurs dont une requête a paru suspecte. La page de confidentialité doit donc annoncer ces 14 jours : **changer l'un oblige à changer l'autre** (`docker/caddy-waf/serveur.caddy`).
+
 ## 2. Passer en blocage
 
-1. Mettre `WAF_MODE=On` dans `.env.serveur`, puis relancer `outils/serveur-gratuit.sh`.
+1. Le blocage est la valeur par défaut : la mise en ligne de cette version l'active. Si `WAF_MODE` est déjà écrit dans `.env.serveur`, y mettre `On`.
 2. Vérifier, sur son propre site seulement :
 
 ```bash
 ./outils/verifier-waf.sh https://ADRESSE_DU_SITE
 ```
 
-La dernière ligne doit être « Tout est conforme. » Si un vrai visiteur est bloqué, revenir à `DetectionOnly`, puis chercher le numéro de la règle dans les journaux. **Ne pas couper l'inspection du corps** : corriger la règle, pour la seule route concernée.
+La dernière ligne doit être « Tout est conforme. » Faire aussi un vrai appel entre deux appareils. Si un vrai visiteur est bloqué, mettre `WAF_MODE=DetectionOnly` dans `.env.serveur` et relancer `outils/serveur-gratuit.sh`, puis chercher le numéro de la règle dans les journaux. **Ne pas couper l'inspection du corps** : corriger la règle, pour la seule route concernée.
+
+### Ce que le journal a montré, du 29 au 31/12/2026
+
+43 heures, 2 200 requêtes suspectes, 2 079 à bloquer. Pendant ce temps, 25 vraies rencontres, dont 12 de plus de 20 s.
+
+| Où | À bloquer | Lecture |
+|---|---|---|
+| `/` | 73 | attaques PHP, SQL et Node.js |
+| `/api/v1/` et `/ws/` | 12 | recherche de fichiers comme `.env` ou `.git/config` |
+| Autres adresses | le reste | robots |
+| Images, entrée, contestations | 0 | aucune vraie requête gênée |
+
+Limite : peu de vrais visiteurs, et aucune contestation écrite dans la période. Les textes de contestation ont été essayés en local, voir plus bas. Relire le journal après les premiers jours de blocage.
 
 ## 3. En option : fermer le serveur derrière CloudFront
 

@@ -7,7 +7,7 @@ trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/jokko/etat" "$T/jokko/maj"
 printf '#!/bin/sh\ncat "%s/conteneurs"\n' "$T" > "$T/bin/docker"
 printf '#!/bin/sh\nprintf "Systeme 1 1 1 Capacite Monte\\n/dev/x 1 1 1 %%s%%%% /\\n" "$(cat "%s/disque")"\n' "$T" > "$T/bin/df"
-printf '#!/bin/sh\nexit "$(cat "%s/curl")"\n' "$T" > "$T/bin/curl"
+printf '#!/bin/sh\ncat "%s/reponse"\nexit "$(cat "%s/curl")"\n' "$T" "$T" > "$T/bin/curl"
 chmod +x "$T/bin/docker" "$T/bin/df" "$T/bin/curl"
 echecs=0
 
@@ -19,6 +19,8 @@ preparer() {
   touch "$T/jokko/maj/registre"
   : > "$T/jokko/.env"
   echo 0 > "$T/curl"
+  echo '{"status":"UP","image":"registre/analyse@sha256:aaa"}' > "$T/reponse"
+  rm -f "$T/jokko/maj/versions-differentes"
 }
 
 verifier() {
@@ -43,6 +45,14 @@ second_serveur() {
 }
 second_serveur; verifier "Détection de nudité sur un second serveur" ok
 second_serveur; echo 7 > "$T/curl"; verifier "Second serveur injoignable" second-serveur
+version() {
+  second_serveur
+  echo "ANALYSE_MEDIA_IMAGE=registre/analyse@sha256:$1" >> "$T/jokko/.env"
+}
+version aaa; verifier "Second serveur à la même version" ok
+version bbb; verifier "Versions différentes depuis peu" ok
+version bbb; touch -t 202601010000 "$T/jokko/maj/versions-differentes"; verifier "Versions différentes depuis longtemps" versions
+version aaa; touch -t 202601010000 "$T/jokko/maj/versions-differentes"; verifier "Versions de nouveau égales" ok
 sed -i.bak 's/^redis .*/redis exited Exited (1) 3 minutes ago/' "$T/conteneurs"; verifier "Redis arrêté" services
 : > "$T/conteneurs"; verifier "Aucun conteneur" "analyse-media services"
 touch -t 202601010000 "$T/jokko/maj/registre"; verifier "Mise en ligne arrêtée" deploiement

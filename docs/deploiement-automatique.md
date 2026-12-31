@@ -8,6 +8,7 @@ flowchart LR
   T --> I[Images privées sur ghcr.io]
   I -->|le serveur regarde chaque minute| S[Serveur]
   S -->|ok ou echec| G[Résultat sur GitHub]
+  I -->|il regarde aussi chaque minute| S2[Second serveur : analyse d'image]
 ```
 
 ## Installer, une seule fois
@@ -21,9 +22,15 @@ JOKKO doit déjà tourner sur le serveur ([guide](deploiement-gratuit.md)).
 ./outils/installer-deploiement.sh ubuntu@ADRESSE_IP ~/.ssh/jokko
 ```
 
-Le jeton va directement sur le serveur. Il ne passe ni par Git, ni par GitHub Actions.
+Avec un [second serveur](second-serveur.md), ajouter son adresse. Il reçoit le même jeton et se met ensuite à jour seul :
 
-À relancer quand le jeton expire, ou quand un fichier de `outils/deploiement/` change. La même commande installe le contrôle du serveur, lu par la [surveillance](surveillance.md).
+```bash
+./outils/installer-deploiement.sh ubuntu@ADRESSE_IP ~/.ssh/jokko ubuntu@ADRESSE_DU_SECOND
+```
+
+Le jeton va directement sur les serveurs. Il ne passe ni par Git, ni par GitHub Actions.
+
+À relancer quand le jeton expire. Sans rien coller, le jeton déjà en place est gardé. Les scripts `mise-a-jour.sh`, `sante.sh` et `mise-a-jour-analyse.sh` arrivent avec chaque version et se remplacent seuls ; relancer la commande seulement si les minuteries écrites dans `installer-deploiement.sh` changent. La même commande installe le contrôle du serveur, lu par la [surveillance](surveillance.md).
 
 ## Suivre une mise en ligne
 

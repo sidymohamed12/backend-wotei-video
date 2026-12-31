@@ -82,7 +82,7 @@ Comparaison sur 15 photos habillées (dont beaucoup de peaux foncées) et 8 imag
 | HaGRIDv2, personnes devant une caméra | 350 | 0,6 % | 0 | 0,39 |
 | Open Images, hommes torse nu | 57 | 3,5 % | 0 | 0,51 |
 
-- **Non mesuré : la part des vrais sexes visibles qui est trouvée**, faute de dataset où l'âge des personnes est contrôlé. Un sexe petit, sombre ou coupé par le cadre peut être manqué.
+- **Non mesuré : la part des vrais sexes visibles qui est trouvée**, faute de dataset où l'âge des personnes est contrôlé. Un sexe petit, sombre ou coupé par le cadre peut être manqué. L'outil de mesure est prêt ([guide](../mesure-nudite.md)), il manque les images.
 - **Risques acceptés par le projet** : licence AGPL-3.0, qui peut obliger à publier le code du service ; données d'entraînement du modèle non documentées, alors que le dataset NudeNet a contenu des images d'abus sur mineurs. Ce dataset reste interdit : seul le fichier du modèle est utilisé.
 - Essayés puis retirés le même jour, à la demande du projet : doigt d'honneur, torse nu, visage jeune et lecture d'une pièce d'identité. **Rien ne détecte un mineur** : il reste la case « 18 ans » et le signalement.
 

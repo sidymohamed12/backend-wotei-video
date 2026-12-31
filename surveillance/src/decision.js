@@ -18,6 +18,10 @@ const TEXTES = {
     'le second serveur ne répond plus : le premier analyse les images à sa place, le site supporte moins de monde',
     'le second serveur analyse de nouveau les images',
   ],
+  versions: [
+    'les deux serveurs n’ont pas la même version de la détection de nudité',
+    'les deux serveurs ont de nouveau la même version',
+  ],
   services: ['un service du serveur est arrêté', 'tous les services du serveur tournent'],
   deploiement: [
     'la mise en ligne automatique est arrêtée, ou son jeton GitHub a expiré',
