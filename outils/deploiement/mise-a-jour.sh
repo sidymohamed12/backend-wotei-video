@@ -7,6 +7,7 @@ DOSSIER=${1:?dossier de JOKKO}
 REGISTRE=${2:?registre des images}
 VERSION=${VERSION:-preprod}
 ATTENTE_DEMARRAGE=${ATTENTE_DEMARRAGE:-300}
+PROGRAMMES=${PROGRAMMES:-/usr/local/bin}
 
 cd "$DOSSIER"
 umask 077
@@ -89,6 +90,19 @@ sauvegarder_base() {
   ls -1t sauvegardes/*.dump | tail -n +6 | xargs -r rm --
 }
 
+# Les scripts du serveur suivent la version en ligne, celui-ci compris. L'échange se fait d'un coup : celui qui tourne
+# finit avec l'ancien fichier. Un script illisible n'est pas pris.
+installer_programmes() {
+  for nom in mise-a-jour sante; do
+    nouveau=$1/outils/deploiement/$nom.sh
+    # Une version d'avant ce mécanisme ne les contient pas.
+    [ -f "$nouveau" ] || continue
+    sh -n "$nouveau" || return 1
+    install -m 755 "$nouveau" "$PROGRAMMES/jokko-$nom.nouveau" || return 1
+    mv "$PROGRAMMES/jokko-$nom.nouveau" "$PROGRAMMES/jokko-$nom" || return 1
+  done
+}
+
 mettre_api_a_jour() {
   livraison=$TRAVAIL/api
   docker pull -q "$(lire "$livraison/images.env" APP_IMAGE)" > /dev/null || return 0
@@ -111,6 +125,7 @@ mettre_api_a_jour() {
   if poser_fichiers "$livraison" && demarrer; then
     ecrire_etat api "$numero ok"
     echo "API : version $numero en ligne"
+    installer_programmes "$livraison" || echo "Scripts du serveur : pas remplacés, les anciens restent" >&2
     # Le serveur ne sert qu'à JOKKO : les images qui ne tournent plus sont effacées.
     docker image prune -af > /dev/null
     return 0

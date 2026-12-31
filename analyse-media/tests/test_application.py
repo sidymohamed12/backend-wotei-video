@@ -110,7 +110,13 @@ def test_refuse_une_image_trop_lourde_ou_trop_grande(client):
 
 
 def test_dit_qu_il_est_pret(client):
-    assert client.get("/health/readiness").json() == {"status": "UP"}
+    assert client.get("/health/readiness").json() == {"status": "UP", "image": ""}
+
+
+def test_la_sante_dit_quelle_image_tourne():
+    noteur = SimpleNamespace(noter=lambda jpeg: 0.0)
+    with TestClient(creer(noteur, JETON, "registre/analyse@sha256:abc")) as client:
+        assert client.get("/health/readiness").json()["image"] == "registre/analyse@sha256:abc"
 
 
 def test_refuse_de_demarrer_sans_jeton():

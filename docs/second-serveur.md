@@ -36,6 +36,29 @@ Avant tout, le premier serveur doit avoir reçu cette version par `preprod`.
 
 Si le second a une autre clé SSH, l'ajouter à la fin. Le script essaie une vraie image avant de toucher au site. S'il échoue, le site reste comme il était. À la bascule, l'API redémarre : les appels en cours sont coupés un court moment.
 
+4. Pour qu'il se mette à jour à chaque fusion dans `preprod`, relancer le [déploiement automatique](deploiement-automatique.md#installer-une-seule-fois) avec les deux adresses. Laisser le jeton vide garde celui du premier serveur :
+
+```bash
+./outils/installer-deploiement.sh ubuntu@ADRESSE_DU_PREMIER ~/.ssh/jokko ubuntu@ADRESSE_DU_SECOND
+```
+
+## Mises à jour
+
+Le second serveur demande lui-même la dernière version à GitHub, chaque minute. Aucun port n'est ouvert pour cela.
+
+| Moment | Ce qui se passe |
+|---|---|
+| L'analyse n'a pas changé | rien ne redémarre |
+| Elle a changé | elle redémarre ; pendant ce temps, le premier serveur analyse les images |
+| La nouvelle version ne démarre pas | l'ancienne revient |
+| Les deux serveurs restent différents plus de 20 min | la [surveillance](surveillance.md) prévient |
+
+Ses journaux :
+
+```bash
+ssh -i ~/.ssh/jokko ubuntu@ADRESSE_DU_SECOND 'sudo journalctl -u jokko-mise-a-jour-analyse --since "1 hour ago" --no-pager'
+```
+
 ## Revenir à un seul serveur
 
 À faire **avant** de supprimer le second :
@@ -48,10 +71,7 @@ Supprimer ensuite la règle UDP `51820`.
 
 ## Relancer l'installation
 
-La même commande, sans risque, dans ces cas :
-
-- `analyse-media/` a changé : le déploiement automatique ne met à jour que le premier serveur ;
-- un serveur a changé d'adresse, ce qui arrive après « Stop » chez AWS. Corriger aussi la règle UDP.
+`serveur-analyse.sh`, sans risque, si un serveur a changé d'adresse, ce qui arrive après « Stop » chez AWS. Corriger aussi la règle UDP. La mise à jour automatique reprend dans la minute.
 
 Après un simple redémarrage, tout revient seul. Si c'est le premier serveur qui redémarre, la liaison peut mettre 1 à 2 minutes, et l'analyse se fait sur place en attendant.
 

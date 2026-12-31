@@ -33,7 +33,7 @@ function rejouer(suite) {
 test('tout va bien', async () => {
   const resultats = await controler(SITE, site(tout(`${SECONDES} ok`)), MAINTENANT);
   assert.ok(Object.values(resultats).every(Boolean));
-  assert.equal(Object.keys(resultats).length, 9);
+  assert.equal(Object.keys(resultats).length, 10);
 });
 
 test('lit les problèmes annoncés par le serveur', async () => {
