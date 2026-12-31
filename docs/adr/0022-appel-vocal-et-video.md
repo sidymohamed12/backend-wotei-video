@@ -1,6 +1,6 @@
 # 0022. Appel vocal ou vidéo
 
-Statut : accepté (29/12/2026, une fois en ligne).
+Statut : accepté (29/12/2026, une fois en ligne). **En pause** : Sidy garde le code sans proposer l'appel vocal (31/12/2026).
 
 ## Contexte
 
@@ -14,6 +14,11 @@ Toutes les rencontres étaient en vidéo. On veut pouvoir parler sans se montrer
 - **Ces messages ne passent pas par l'API.** Ils utilisent le canal de données WebRTC, comme l'état du micro et de la caméra. Chaque navigateur n'envoie que sa propre caméra : l'API n'a rien à autoriser.
 - **Un emplacement vidéo vide est réservé dès l'appel vocal.** Passer en vidéo ne renégocie rien et ne coupe pas le son.
 - **« Suivant » revient au vocal** : l'accord ne vaut que pour la rencontre en cours.
+
+## En pause (31/12/2026)
+
+- Le site ne propose que la vidéo tant que la variable `NG_APP_APPEL_VOCAL` ne vaut pas `true`. Le code reste dans l'API et sur le site, car il peut servir plus tard.
+- Pour l'activer : essayer d'abord un appel vocal puis le passage en vidéo entre deux vrais téléphones, mettre `true` dans la variable GitHub du site, et relancer une mise en ligne.
 
 ## Conséquences
 
