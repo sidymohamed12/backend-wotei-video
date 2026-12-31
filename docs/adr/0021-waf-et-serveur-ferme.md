@@ -25,7 +25,7 @@ Sidy veut un WAF et une protection contre les attaques par saturation, sans rien
 - Coraza et les règles OWASP sont compilés dans Caddy (`docker/caddy-waf`), versions fixées.
 - Le corps est toujours inspecté. Au-delà de 2 Mo, il est refusé, jamais lu à moitié.
 - Une image JPEG n'est pas du texte : la lire comme tel bloque de vraies images. Sur la seule route des images, son corps est inspecté tel quel et doit commencer comme un JPEG.
-- Le WAF démarre en observation (`DetectionOnly`), puis passe en blocage (`On`).
+- Le WAF démarre en observation (`DetectionOnly`), puis passe en blocage (`On`), valeur par défaut depuis le 31/12/2026.
 - `X-Forwarded-For` est vérifié deux fois : Caddy ne le croit que depuis `PROXY_PLAGE`, puis l'application ne le croit que depuis Caddy, dont l'adresse est fixe. Par défaut, personne n'est cru.
 - Caddy limite chaque adresse IP à 300 requêtes en 10 secondes, site et API ensemble, avant le WAF. En IPv6, c'est chaque réseau /64.
 - Caddy coupe les connexions lentes : 10 s pour les en-têtes, 30 s pour le corps. Un WebSocket ouvert n'est pas concerné.

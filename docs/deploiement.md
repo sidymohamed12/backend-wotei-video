@@ -125,7 +125,7 @@ La réponse attendue est `200`, avec `"pret":false`. En cas d'échec :
 docker compose --env-file .env -f docker-compose.prod.yml logs --tail 100 app analyse-media caddy
 ```
 
-Caddy a le même WAF et les mêmes limites que le serveur gratuit. Il commence par observer : lire les journaux quelques jours, puis mettre `WAF_MODE=On` dans `.env` ([guide](waf-et-serveur-ferme.md#2-passer-en-blocage)).
+Caddy a le même WAF et les mêmes limites que le serveur gratuit. Il bloque dès le départ. Pour observer d'abord : `WAF_MODE=DetectionOnly` dans `.env` ([guide](waf-et-serveur-ferme.md#2-passer-en-blocage)).
 
 ## 6. Brancher le site
 

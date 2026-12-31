@@ -57,8 +57,8 @@ RENCONTRE_RECROISER_MINUTES=
 # Sévérité de la détection de nudité, entre 0.01 et 0.6, avec un point. Plus bas = plus sévère
 SEUIL_SEVERITE=0.25
 
-# WAF : DetectionOnly note sans bloquer, On bloque (docs/waf-et-serveur-ferme.md)
-WAF_MODE=DetectionOnly
+# WAF : On bloque, DetectionOnly note sans bloquer (docs/waf-et-serveur-ferme.md)
+WAF_MODE=On
 # Serveur fermé derrière un tunnel Cloudflare (docs/tunnel-cloudflare.md)
 COMPOSE_PROFILES=
 TUNNEL_TOKEN=
