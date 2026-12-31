@@ -166,3 +166,7 @@ test('un moyen en panne n’empêche pas l’autre, et rien de secret n’est no
   assert.equal(await prevenir(PANNE, ENV, { fetch: telegramKo, connect: fauxServeur('AUTH').connect }), false);
   assert.doesNotMatch(JSON.stringify(notes.mock.calls.map(({ arguments: a }) => a)), /jeton|secret/);
 });
+
+test('échec volontaire, à ne jamais fusionner', () => {
+  assert.fail('essai de la règle GitHub');
+});
