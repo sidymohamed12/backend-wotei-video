@@ -54,7 +54,7 @@ Contre un DDoS lancé depuis des milliers d'adresses, cela ne suffit pas : il fa
 ./outils/lire-waf.sh ubuntu@ADRESSE_IP ~/.ssh/jokko
 ```
 
-Le résumé se fait sur le serveur : ni les adresses IP des visiteurs, ni leurs textes n'en sortent. Les journaux repartent de zéro quand Caddy est recréé.
+Le résumé se fait sur le serveur : ni les adresses IP des visiteurs, ni leurs textes n'en sortent. Il couvre tout ce qui est gardé, mises en ligne comprises.
 
 | Ce que dit le résumé | Que faire |
 |---|---|
@@ -62,6 +62,17 @@ Le résumé se fait sur le serveur : ni les adresses IP des visiteurs, ni leurs 
 | Une vraie route, avec des règles `941…`, `942…`, `932…` | sans doute une attaque. Comparer avec ce que cette route reçoit d'habitude |
 | `/api/v1/sanctions/{id}/contestations` | un visiteur a pu écrire un texte qui ressemble à du code. Voir plus bas |
 | `/api/v1/rencontres/{id}/images` | une vraie image refusée : ne pas passer en blocage, corriger la règle d'abord |
+
+### Où est le journal
+
+Dans le volume Docker `caddy-journaux`, à part des autres messages de Caddy : une mise en ligne ne l'efface pas.
+
+| Limite | Valeur |
+|---|---|
+| Durée | 14 jours au plus : un fichier par jour, effacé après 13 jours |
+| Taille | 30 fichiers de 10 Mo au plus, compressés sauf celui du jour |
+
+Il contient l'adresse IP des visiteurs dont une requête a paru suspecte. La page de confidentialité doit donc annoncer ces 14 jours : **changer l'un oblige à changer l'autre** (`docker/caddy-waf/serveur.caddy`).
 
 ## 2. Passer en blocage
 
