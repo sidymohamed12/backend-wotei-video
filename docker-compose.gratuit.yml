@@ -15,6 +15,7 @@ services:
       - ./etat:/etat:ro
       - caddy-data:/data
       - caddy-config:/config
+      - caddy-journaux:/journaux
 
   # Tunnel Cloudflare : le serveur appelle Cloudflare, aucun port n'est ouvert aux visiteurs (ADR 0024).
   # Éteint, sauf avec COMPOSE_PROFILES=tunnel dans .env.

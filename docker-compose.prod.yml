@@ -26,6 +26,13 @@ services:
       - ./docker/caddy:/etc/caddy:ro
       - caddy-data:/data
       - caddy-config:/config
+      - caddy-journaux:/journaux
+    # Les autres messages de Caddy restent dans Docker, qui sinon les garde sans limite.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
     depends_on:
       app:
         condition: service_healthy
@@ -157,6 +164,8 @@ networks:
 volumes:
   caddy-data:
   caddy-config:
+  # Journal du WAF, 14 jours au plus (docker/caddy-waf/serveur.caddy).
+  caddy-journaux:
   postgres-data:
   redis-data:
   app-logs:

@@ -29,6 +29,7 @@ Sidy veut un WAF et une protection contre les attaques par saturation, sans rien
 - `X-Forwarded-For` est vérifié deux fois : Caddy ne le croit que depuis `PROXY_PLAGE`, puis l'application ne le croit que depuis Caddy, dont l'adresse est fixe. Par défaut, personne n'est cru.
 - Caddy limite chaque adresse IP à 300 requêtes en 10 secondes, site et API ensemble, avant le WAF. En IPv6, c'est chaque réseau /64.
 - Caddy coupe les connexions lentes : 10 s pour les en-têtes, 30 s pour le corps. Un WebSocket ouvert n'est pas concerné.
+- Le journal du WAF est gardé 14 jours au plus, dans un volume à part (31/12/2026). Avant, il disparaissait à chaque mise en ligne, et il était impossible de juger les fausses alertes.
 - Le module de limite est fixé à un commit : sa dernière version publiée, `v0.1.0`, ignore en silence le regroupement IPv6.
 - Le port 80 ne sert qu'à passer en HTTPS. Le reste y est coupé, sauf depuis `PROXY_PLAGE`, vide aujourd'hui.
 - Le projet reste prêt pour un proxy devant le serveur, CloudFront ou un domaine acheté chez Cloudflare.

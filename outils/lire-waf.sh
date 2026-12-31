@@ -1,7 +1,8 @@
 #!/bin/sh
 # Résume ce que le WAF a bloqué, ou aurait bloqué en DetectionOnly. Ne change rien sur le serveur.
 #   ./outils/lire-waf.sh ubuntu@ADRESSE_IP [clé_ssh]
-#   docker logs CONTENEUR 2>&1 | ./outils/lire-waf.sh -       depuis des journaux déjà sous la main
+#   ./outils/lire-waf.sh - < waf.log                          depuis un journal déjà sous la main
+# Lit tout ce qui est gardé, 14 jours au plus, mises en ligne comprises.
 # Le tri se fait sur le serveur : ni les adresses IP des visiteurs, ni ce qu'ils ont écrit n'arrivent ici.
 set -eu
 SERVEUR=${1:?"Usage : $0 ubuntu@ADRESSE_IP [clé_ssh]"}
@@ -33,7 +34,7 @@ for ligne in sys.stdin:
         requete["regles"].add((numero, re.sub(r"\s+", " ", champ("msg"))[:70]))
 
 if not requetes:
-    sys.exit("Aucune requête suspecte dans ces journaux. Ils repartent de zéro quand Caddy est recréé.")
+    sys.exit("Aucune requête suspecte dans ces journaux.")
 import datetime
 jour = lambda t: datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%d/%m %H:%M")
 bloquees = [r for r in requetes.values() if r["bloquee"]]
@@ -65,4 +66,6 @@ fi
 # Le programme part par l'entrée standard : rien à protéger dans la ligne de commande distante.
 printf '%s\n' "$RESUME" | ssh ${CLE:+-i "$CLE"} -o ConnectTimeout=10 "$SERVEUR" '
   t=$(mktemp) && trap "rm -f $t" EXIT && cat > "$t"
-  sudo docker logs "$(sudo docker ps -qf label=com.docker.compose.project=jokko -f label=com.docker.compose.service=caddy)" 2>&1 < /dev/null | python3 "$t"'
+  caddy=$(sudo docker ps -qf label=com.docker.compose.project=jokko -f label=com.docker.compose.service=caddy)
+  # Les jours passés sont compressés.
+  sudo docker exec "$caddy" sh -c "cd /journaux && for f in *.gz; do [ ! -f \"\$f\" ] || zcat \"\$f\"; done; cat waf*.log" < /dev/null | python3 "$t"'

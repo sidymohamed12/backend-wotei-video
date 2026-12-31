@@ -2,6 +2,20 @@
 order coraza_waf first
 # Avant le WAF : un abus est refusé sans le faire travailler.
 order rate_limit before coraza_waf
+# Le journal du WAF a son propre fichier, dans un volume : il survit à une mise en ligne. Il contient des adresses IP,
+# donc rien n'y reste plus de 14 jours : un fichier par jour, gardé 13 jours. Au plus 30 fichiers de 10 Mo.
+log waf {
+	include http.handlers.waf
+	output file /journaux/waf.log {
+		roll_size 10MiB
+		roll_interval 24h
+		roll_keep 30
+		roll_keep_for 13d
+	}
+}
+log default {
+	exclude http.handlers.waf
+}
 servers {
 	# L'en-tête d'adresse n'est cru que s'il vient de ces plages, lu de droite à gauche : ce qu'un visiteur y a écrit
 	# lui-même est ignoré. Sans proxy réglé, elles ne correspondent à personne.
