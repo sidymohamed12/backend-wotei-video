@@ -36,7 +36,6 @@ Le site est en ligne sur `jokko.live`. Cette partie fait foi ; les suivantes son
 | JWT et tickets | un cookie signé (ADR 0013) |
 
 **Reste à faire**
-- passer le WAF en blocage, après lecture des journaux ([guide](../waf-et-serveur-ferme.md)) ;
 - installer la surveillance ;
 - installer le [second serveur d'analyse](../second-serveur.md) ;
 - décider du [tunnel Cloudflare](../tunnel-cloudflare.md) ;
