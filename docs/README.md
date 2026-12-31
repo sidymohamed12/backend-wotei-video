@@ -13,6 +13,7 @@ Vidéo-chat aléatoire au format [OmeTV](https://ome.tv/), pour le Sénégal d'a
 | Mettre en ligne sur le serveur actuel | [Déploiement gratuit](deploiement-gratuit.md), puis [automatique](deploiement-automatique.md) |
 | Passer à une installation payante | [Déploiement](deploiement.md) |
 | Analyser les images sur un second serveur | [Second serveur](second-serveur.md) |
+| Mesurer la détection de nudité | [Mesure](mesure-nudite.md) |
 | Régler le WAF et l'accès au serveur | [WAF et serveur fermé](waf-et-serveur-ferme.md) |
 | Être prévenu d'une panne | [Surveillance](surveillance.md) |
 | Savoir combien de monde le serveur supporte | [Test de charge](test-de-charge.md) |
