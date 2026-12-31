@@ -9,6 +9,8 @@ DISQUE_MAX=${DISQUE_MAX:-85}
 MEMOIRE_MIN=${MEMOIRE_MIN:-10}
 # La mise à jour contacte GitHub chaque minute. Une mise en ligne peut durer 20 min.
 DEPLOIEMENT_MAX_MIN=${DEPLOIEMENT_MAX_MIN:-60}
+# Les deux serveurs se mettent à jour chacun de son côté, à quelques minutes d'écart.
+VERSIONS_MAX_MIN=${VERSIONS_MAX_MIN:-20}
 MEMINFO=${MEMINFO:-/proc/meminfo}
 
 problemes=
@@ -36,7 +38,17 @@ if ! echo "$conteneurs" | grep -q '^analyse-media ' || en_panne '^analyse-media 
 analyse=$(sed -n 's/^ANALYSE_MEDIA_URL=//p' .env 2> /dev/null | tail -1)
 case $analyse in
   '' | http://analyse-media:*) ;;
-  *) curl -fsS -m 5 -o /dev/null "$analyse/health/readiness" 2> /dev/null || ajouter second-serveur ;;
+  *)
+    voulue=$(sed -n 's/^ANALYSE_MEDIA_IMAGE=.*@//p' .env | tail -1)
+    if ! reponse=$(curl -fsS -m 5 "$analyse/health/readiness" 2> /dev/null); then
+      ajouter second-serveur
+    # Sans empreinte dans .env, la version a été installée à la main : rien à comparer.
+    elif [ -z "$voulue" ] || echo "$reponse" | grep -qF "$voulue"; then
+      rm -f maj/versions-differentes
+    else
+      [ -e maj/versions-differentes ] || touch maj/versions-differentes
+      [ -n "$(find maj/versions-differentes -mmin "-$VERSIONS_MAX_MIN")" ] || ajouter versions
+    fi ;;
 esac
 if ! echo "$conteneurs" | grep -q '^app ' || en_panne '^(app|caddy|postgres|redis) '; then ajouter services; fi
 

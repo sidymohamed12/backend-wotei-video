@@ -4,7 +4,8 @@
 #   ./outils/serveur-analyse.sh ubuntu@IP_DU_PREMIER ubuntu@IP_DU_SECOND [clé_ssh] [clé_ssh_du_second]
 #   ./outils/serveur-analyse.sh --revenir ubuntu@IP_DU_PREMIER [clé_ssh]
 # L'analyse du premier serveur reste allumée : l'API y revient toute seule si le second ou la liaison tombe.
-# À relancer quand analyse-media/ change ou quand l'adresse d'un serveur change.
+# À relancer quand l'adresse d'un serveur change. Ensuite, chaque fusion dans preprod met aussi ce serveur à jour, une fois
+# outils/installer-deploiement.sh lancé avec les deux adresses.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -177,7 +178,7 @@ if [ "$(second "sudo docker image inspect -f '{{.Id}}' $IMAGE 2> /dev/null || tr
   docker save "$IMAGE" | gzip -1 | second 'gunzip | sudo docker load -q > /dev/null'
 fi
 second 'cat > jokko-analyse/docker-compose.yml' < "$TRAVAIL/docker-compose.analyse.yml"
-echo "ANALYSE_MEDIA_TOKEN=$JETON" | second 'umask 077 && cat > jokko-analyse/.env'
+echo "ANALYSE_MEDIA_TOKEN=$JETON" | second 'umask 077 && cat > jokko-analyse/.env && rm -f jokko-analyse/vu'
 second 'cd jokko-analyse && sudo docker compose up -d --wait --wait-timeout 120 && sudo docker image prune -f > /dev/null' < /dev/null
 
 echo "3/4 Essai d'une image, du premier serveur au second"

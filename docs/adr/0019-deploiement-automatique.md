@@ -12,6 +12,7 @@ Chaque fusion dans `preprod` doit être mise en ligne, pour l'API et pour le sit
 - Le serveur regarde chaque minute s'il y a une nouvelle version, puis l'installe lui-même (`outils/deploiement/mise-a-jour.sh`, lancé par systemd).
 - La petite image `jokko-livraison` est publiée en dernier. Elle contient les fichiers Compose et Caddy, et désigne les images de l'API par empreinte : tout change ensemble ou rien.
 - Avant l'API : copie de la base. Si la nouvelle version ne démarre pas, l'ancienne est remise.
+- La livraison contient aussi les scripts du serveur : ils se remplacent seuls après une mise en ligne réussie (31/12/2026). Le second serveur lit la même livraison ([ADR 0027](0027-analyse-second-serveur.md)).
 - Le serveur écrit le résultat à `/mise-en-ligne/`. GitHub Actions le lit, et devient rouge en cas d'échec.
 
 ## Conséquences
