@@ -14,7 +14,7 @@ function base64(texte) {
 
 function entete({ adresses, objet, corps }, expediteur) {
   return [
-    `From: JOKKO <${expediteur}>`,
+    `From: WOTEI <${expediteur}>`,
     `To: ${adresses.join(', ')}`,
     `Subject: =?UTF-8?B?${base64(objet)}?=`,
     `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`,

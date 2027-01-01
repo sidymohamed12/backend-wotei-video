@@ -15,7 +15,7 @@ const site = (pages) => async (adresse) => {
   return new Response(corps ?? '', { status: corps ? 200 : 503 });
 };
 const tout = (sante) => ({
-  '/': '<title>JOKKO</title>',
+  '/': '<title>Un nom</title><app-root></app-root>',
   '/api/v1/acces': '{"reglesVersion":"1"}',
   '/mise-en-ligne/sante.txt': sante,
 });
@@ -34,6 +34,13 @@ test('tout va bien', async () => {
   const resultats = await controler(SITE, site(tout(`${SECONDES} ok`)), MAINTENANT);
   assert.ok(Object.values(resultats).every(Boolean));
   assert.equal(Object.keys(resultats).length, 10);
+});
+
+test('une page qui n’est pas le site est une panne', async () => {
+  const pages = { ...tout(`${SECONDES} ok`), '/': '<title>Un nom</title>Maintenance' };
+  const resultats = await controler(SITE, site(pages), MAINTENANT);
+  assert.equal(resultats.site, false);
+  assert.equal(resultats.api, true);
 });
 
 test('lit les problèmes annoncés par le serveur', async () => {

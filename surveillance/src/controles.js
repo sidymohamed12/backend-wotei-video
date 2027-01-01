@@ -1,4 +1,6 @@
 const DELAI_MS = 10_000;
+/** La balise où Angular affiche le site. Jamais son nom : il a changé le 31/12/2026, et l'alerte est partie à tort. */
+const REPERE_SITE = '<app-root';
 /** Le serveur écrit son état chaque minute. Plus vieux, c'est que son contrôle est arrêté. */
 const AGE_MAX_MS = 5 * 60_000;
 
@@ -26,7 +28,7 @@ async function reussit(action) {
 /** Rend `{ nom: vrai si tout va bien }`. Un contrôle absent n'a pas pu être fait : son état ne change pas. */
 export async function controler(site, fetch, maintenant = Date.now()) {
   const [siteOk, apiOk, sante] = await Promise.all([
-    reussit(async () => (await lire(`${site}/`, fetch)).includes('JOKKO')),
+    reussit(async () => (await lire(`${site}/`, fetch)).includes(REPERE_SITE)),
     reussit(async () => 'reglesVersion' in JSON.parse(await lire(`${site}/api/v1/acces`, fetch))),
     lire(`${site}/mise-en-ligne/sante.txt`, fetch).catch(() => null),
   ]);

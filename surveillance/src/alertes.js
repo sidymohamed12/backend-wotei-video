@@ -6,8 +6,8 @@ export function rediger({ panne, texte, depuis, date }) {
   const heure = new Date(depuis).toISOString().slice(11, 16);
   const duree = Math.max(1, Math.round((date - depuis) / 60_000));
   return panne
-    ? { objet: `JOKKO en panne : ${texte}`, corps: `🔴 JOKKO : ${texte}.\nDepuis ${heure} UTC.` }
-    : { objet: `JOKKO rétabli : ${texte}`, corps: `🟢 JOKKO : ${texte}.\nLa panne a duré ${duree} min.` };
+    ? { objet: `WOTEI en panne : ${texte}`, corps: `🔴 WOTEI : ${texte}.\nDepuis ${heure} UTC.` }
+    : { objet: `WOTEI rétabli : ${texte}`, corps: `🟢 WOTEI : ${texte}.\nLa panne a duré ${duree} min.` };
 }
 
 export function destinataires(liste = '') {
