@@ -1,6 +1,6 @@
 # Surveillance
 
-Un message Telegram et un e-mail partent quand JOKKO tombe en panne, puis quand il revient. Raisons de ce choix : [ADR 0026](adr/0026-surveillance-exterieure.md).
+Un message Telegram et un e-mail partent quand WOTEI tombe en panne, puis quand il revient. Raisons de ce choix : [ADR 0026](adr/0026-surveillance-exterieure.md).
 
 ```mermaid
 flowchart LR
@@ -12,7 +12,7 @@ flowchart LR
 
 | Panne annoncée | Quand |
 |---|---|
-| Le site ne répond plus | la page d'accueil n'est pas rendue en 10 s |
+| Le site ne répond plus | la page d'accueil n'est pas rendue en 10 s, ou n'est pas celle du site (balise `<app-root>` absente) |
 | L'API ne répond plus | même chose pour l'API, donc aussi pour la base ou Redis arrêtés |
 | Le serveur ne donne plus son état | `sante.txt` a plus de 5 min |
 | Disque presque plein | plus de 85 % |
