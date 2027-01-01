@@ -22,7 +22,7 @@ COPY --from=modele /modele /modele
 COPY . .
 RUN uv run --no-sync ruff check . && uv run --no-sync pytest
 
-FROM python:3.12-slim-bookworm
+FROM python:3.15-slim-bookworm
 WORKDIR /app
 RUN useradd --system --no-create-home app
 ENV PATH=/app/.venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
